@@ -1,20 +1,10 @@
 // Typed PostHog event catalog. Every event name and its properties live here
 // before any call site uses them (catalog-first rule, see analytics.md).
 
-// Local declarations for now. Task 18.1 re-points these to lib/jupiter/xstocks
-// and the shared Protocol type.
-export type Protocol = "kamino" | "jupiter"
-export type LaunchTicker =
-  | "TSLAx"
-  | "SPYx"
-  | "QQQx"
-  | "NVDAx"
-  | "AAPLx"
-  | "GOOGLx"
-  | "METAx"
-  | "MSTRx"
-  | "HOODx"
-  | "CRCLx"
+import type { LaunchTicker, Protocol } from "@/lib/jupiter/xstocks"
+
+// Re-exported so existing importers of these types from events keep working.
+export type { LaunchTicker, Protocol }
 
 export type TxAction = "deposit_and_borrow" | "borrow" | "repay" | "withdraw"
 export type FeatureArea = "auth" | "compare" | "borrow" | "positions" | "system"

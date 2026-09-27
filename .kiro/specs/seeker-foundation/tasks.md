@@ -177,7 +177,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - Logos: copy and rename the 10 Aeras files to `public/logos/<ticker-lowercase>.png` (mapping in design §7)
     - _Requirements: 10.1, 10.3, 10.9_
 
-- [ ] 12. T10: Solana I/O (Card wave 2)
+- [x] 12. T10: Solana I/O (Card wave 2)
   - [x] 12.1 Port `lib/solana/send-confirm.ts`, `priority-fee.ts`, and `program-accounts.ts`
     - send-confirm: logic unchanged. `BuiltTransaction` gains `protocol?` and `label?`.
     - priority-fee: extract pure `clampPriorityFee`, inject `fetch`, and return bigint micro-lamports
@@ -188,18 +188,18 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - `connection.ts`: `getConnection()` singleton on `NEXT_PUBLIC_SOLANA_RPC_URL` with the client meter, plus `getClientMeter()`. It never imports analytics/client. The flush is wired in 17.1.
     - `connection.server.ts`: `server-only`, with `getServerConnection()` and `getServerMeter()`
     - _Requirements: 7.5, 8.4_
-  - [ ] 12.3 Write priority-fee clamp example tests (+test)
+  - [x] 12.3 Write priority-fee clamp example tests (+test)
     - `lib/solana/priority-fee.test.ts`: floor, cap, and zero or missing estimate cases for `clampPriorityFee`
     - _Requirements: 2.4_
   - [ ]* 12.4 Write property test for the priority-fee clamp
     - **Property 8: Compute-budget encoding round-trips and matches web3.js**, clamp clause `clampPriorityFee(e, l)·l ≤ MAX·10^6` (in `lib/solana/priority-fee.test.ts`)
     - **Validates: Requirements 2.4**
 
-- [ ] 13. T11: Analytics runtime and ingest proxy (Card wave 2)
+- [x] 13. T11: Analytics runtime and ingest proxy (Card wave 2)
   - [x] 13.1 Implement `lib/analytics/common.ts` and `client.ts`
     - `commonProps` (feature_area, app_env, session and distinct id). `capture` and `identifyWallet` run `sanitizeProps` and do nothing without `NEXT_PUBLIC_POSTHOG_KEY`.
     - _Requirements: 8.1, 8.6, 8.7, 8.8_
-  - [ ] 13.2 Implement `lib/analytics/server.ts`
+  - [x] 13.2 Implement `lib/analytics/server.ts`
     - `server-only`. Contains the posthog-node singleton and `captureServer`, which reads the `x-seeker-*` headers.
     - `withServerMetrics` emits `server_fn_invoked`, drains `getServerMeter()` into `rpc_usage`, and flushes in `after()`. Verify the Next 16 `after` import.
     - _Requirements: 8.1, 8.4, 8.6, 8.7, 8.8_
@@ -212,8 +212,8 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
   - Planner reviews the graph wave 2–3 handoffs and reruns typecheck, lint, format:check, and `bun test`. Confirm the 1.3 smoke result. If an SDK failed, re-card 15.1 or 16.1 onto its fallback before graph wave 4. Ensure all tests pass, ask the user if questions arise.
   - Planner commits each wave on branch `foundation` after the gate passes (one commit per wave), then ticks the checkboxes.
 
-- [ ] 15. T12: Jupiter Lend port (Card wave 3)
-  - [ ] 15.1 Port `lib/jupiter/borrow.ts`
+- [x] 15. T12: Jupiter Lend port (Card wave 3)
+  - [x] 15.1 Port `lib/jupiter/borrow.ts`
     - Keep `XSTOCK_BORROW_VAULTS` (77–80), `parseLiveVault` with `Math.expm1(bps/1e4)`, `findExistingNftId`, `fetchPositionState`, and the exchange-price reads.
     - Storage key becomes `seeker:borrow:<wallet>:<vaultId>`. Call `getCurrentPosition({ …, market: "main" })`.
     - `buildOperateTx` prepends `web3ComputeBudgetIxs` and returns `BuiltTransaction` with `lastValidBlockHeight`.
@@ -224,15 +224,15 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - Example: the storage key starts with `seeker:`
     - **Validates: Requirements 2.5, 10.4, 10.5**
 
-- [ ] 16. T13: Kamino builder (Card wave 3)
-  - [ ] 16.1 Implement `lib/kamino/sdk.ts` (`buildKaminoBorrow`)
+- [x] 16. T13: Kamino builder (Card wave 3)
+  - [x] 16.1 Implement `lib/kamino/sdk.ts` (`buildKaminoBorrow`)
     - Follow the flow in design §8: metered kit-v2 RPC, `KaminoMarket.load`, `getCurrentLedgerInstant`, noop signer, `buildDepositAndBorrowTxns` or `buildBorrowTxns` with `referrer`, compute-budget ixs first, a v0 message compressed with LUTs, and base64 wire output that keeps `lastValidBlockHeight`
     - If the tx is over 1232 bytes, split into setup and lending txs. If it's still too large, throw `TxTooLargeError`.
     - Confirm the ⚠ props and export names against the installed typings.
     - _Requirements: 5.5, 11.3_
 
-- [ ] 17. T14: Privy wallets, Signing_Path, and providers (Card wave 3)
-  - [ ] 17.1 Implement `lib/privy/{provider.tsx,wallet-pick.ts,wallet.ts,sign.ts}`, `lib/query/client.ts`, `app/providers.tsx`, and update `app/layout.tsx`
+- [x] 17. T14: Privy wallets, Signing_Path, and providers (Card wave 3)
+  - [x] 17.1 Implement `lib/privy/{provider.tsx,wallet-pick.ts,wallet.ts,sign.ts}`, `lib/query/client.ts`, `app/providers.tsx`, and update `app/layout.tsx`
     - provider: the config from design §5 (external wallets first, embedded wallet for users without one, solana-only, no EVM). Verify the `toSolanaWalletConnectors` export.
     - `pickActiveSolanaWallet` (pure) and the `useActiveSolanaWallet` hook
     - `useSignAndSend`: runs `toTxBytes`, `assertFeePayer`, Privy `signTransaction`, then `sendAndConfirm`, and emits the `tx_*` events. Never use `signAndSendTransaction`.
@@ -242,12 +242,12 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - `lib/privy/wallet-pick.test.ts`: none, embedded only, external only, and both (external wins)
     - _Requirements: 10.6_
 
-- [ ] 18. T15: Re-point analytics event types (Card wave 3)
-  - [ ] 18.1 Update `lib/analytics/events.ts` to import `LaunchTicker` and `Protocol` from `lib/jupiter/xstocks`
+- [x] 18. T15: Re-point analytics event types (Card wave 3)
+  - [x] 18.1 Update `lib/analytics/events.ts` to import `LaunchTicker` and `Protocol` from `lib/jupiter/xstocks`
     - Remove the local unions. The `EventMap` shape stays the same.
     - _Requirements: 8.3, 8.5_
 
-- [ ] 19. Checkpoint C: builders and Signing_Path
+- [x] 19. Checkpoint C: builders and Signing_Path
   - Planner reviews the graph wave 4 handoffs and reruns typecheck, lint, format:check, and `bun test`. Ensure all tests pass, ask the user if questions arise.
   - Planner commits the wave on branch `foundation` after the gate passes, then ticks the checkboxes.
 
