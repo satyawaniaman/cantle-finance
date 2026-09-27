@@ -111,7 +111,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
   - [x] 7.1 Port `lib/decimal.ts`, `lib/format.ts`, `lib/borrow/limit.ts`, and `lib/borrow/sort.ts` from Aeras
     - Keep the logic unchanged. Trim the venue and Trustware comments, and reformat to the Prettier config (design §7).
     - _Requirements: 10.1, 10.9_
-  - [ ] 7.2 Convert the Aeras tests for limit, sort, and decimal to `bun:test` (+test)
+  - [x] 7.2 Convert the Aeras tests for limit, sort, and decimal to `bun:test` (+test)
     - `lib/borrow/limit.test.ts`, `lib/borrow/sort.test.ts`, `lib/decimal.test.ts`, importing `describe`, `expect`, and `it` from `bun:test`. All must pass.
     - _Requirements: 10.2_
   - [ ]* 7.3 Write property test for scaled parsing
@@ -133,7 +133,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - `compute-budget.ts`: encode and decode for `[3, u64 LE]` and `[2, u32 LE]`, plus `web3ComputeBudgetIxs` and `kitComputeBudgetIxs`
     - `tx-bytes.ts`: base64 helpers, `toTxBytes`, `inspectWireTx`, `assertFeePayer`, and `MAX_TX_BYTES = 1232`. Export `type TxInput` from here. `lib/privy/sign.ts` re-exports it.
     - _Requirements: 2.4, 11.3, 11.4_
-  - [ ] 8.2 Write example tests for tx-bytes and compute-budget (+test)
+  - [x] 8.2 Write example tests for tx-bytes and compute-budget (+test)
     - `lib/solana/tx-bytes.test.ts`: `assertFeePayer` passes and throws on a known web3.js v0 tx, and `inspectWireTx` returns the right fields
     - `lib/solana/compute-budget.test.ts`: encoded bytes equal web3.js `ComputeBudgetProgram` data for sample values
     - _Requirements: 2.4, 11.4_
@@ -169,8 +169,8 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - `lib/analytics/rpc-meter.test.ts`: batch body parsing, per-route totals, and drain resets
     - _Requirements: 8.4, 8.8_
 
-- [ ] 11. T9: Registries and borrow table (Card wave 2)
-  - [ ] 11.1 Port `lib/jupiter/xstocks.ts`, `lib/kamino/reserves.ts`, `components/borrow-table.ts`, and `public/logos/*`
+- [x] 11. T9: Registries and borrow table (Card wave 2)
+  - [x] 11.1 Port `lib/jupiter/xstocks.ts`, `lib/kamino/reserves.ts`, `components/borrow-table.ts`, and `public/logos/*`
     - xstocks: the 10 Launch_Tickers with `protocols`, `LAUNCH_TICKERS`, `isKaminoOnly`, and `type LaunchTicker`/`Protocol` (Data Models)
     - reserves: market, LUT, USDC reserve, the 10 collateral reserves, and `KAMINO_ALLOWED_RESERVES`, importing `USDC_MINT` from `lib/solana/constants`
     - borrow-table: imports repointed, Aave and gold lines removed
@@ -178,12 +178,12 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - _Requirements: 10.1, 10.3, 10.9_
 
 - [ ] 12. T10: Solana I/O (Card wave 2)
-  - [ ] 12.1 Port `lib/solana/send-confirm.ts`, `priority-fee.ts`, and `program-accounts.ts`
+  - [x] 12.1 Port `lib/solana/send-confirm.ts`, `priority-fee.ts`, and `program-accounts.ts`
     - send-confirm: logic unchanged. `BuiltTransaction` gains `protocol?` and `label?`.
     - priority-fee: extract pure `clampPriorityFee`, inject `fetch`, and return bigint micro-lamports
     - program-accounts: `fallbackUrl` becomes a parameter
     - _Requirements: 2.4, 10.1, 10.9_
-  - [ ] 12.2 Implement `lib/solana/rpc.ts`, `connection.ts`, and `connection.server.ts`
+  - [x] 12.2 Implement `lib/solana/rpc.ts`, `connection.ts`, and `connection.server.ts`
     - `createMeteredRpcV5` (kit 5) and `createMeteredRpcV2` (the `@solana/kit-v2` alias). This is the one allowed kit-v2 import outside `lib/kamino/sdk.ts`.
     - `connection.ts`: `getConnection()` singleton on `NEXT_PUBLIC_SOLANA_RPC_URL` with the client meter, plus `getClientMeter()`. It never imports analytics/client. The flush is wired in 17.1.
     - `connection.server.ts`: `server-only`, with `getServerConnection()` and `getServerMeter()`
@@ -196,19 +196,19 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - **Validates: Requirements 2.4**
 
 - [ ] 13. T11: Analytics runtime and ingest proxy (Card wave 2)
-  - [ ] 13.1 Implement `lib/analytics/common.ts` and `client.ts`
+  - [x] 13.1 Implement `lib/analytics/common.ts` and `client.ts`
     - `commonProps` (feature_area, app_env, session and distinct id). `capture` and `identifyWallet` run `sanitizeProps` and do nothing without `NEXT_PUBLIC_POSTHOG_KEY`.
     - _Requirements: 8.1, 8.6, 8.7, 8.8_
   - [ ] 13.2 Implement `lib/analytics/server.ts`
     - `server-only`. Contains the posthog-node singleton and `captureServer`, which reads the `x-seeker-*` headers.
     - `withServerMetrics` emits `server_fn_invoked`, drains `getServerMeter()` into `rpc_usage`, and flushes in `after()`. Verify the Next 16 `after` import.
     - _Requirements: 8.1, 8.4, 8.6, 8.7, 8.8_
-  - [ ] 13.3 Implement `instrumentation-client.ts` and the `next.config.ts` rewrites
+  - [x] 13.3 Implement `instrumentation-client.ts` and the `next.config.ts` rewrites
     - `posthog.init` with `api_host: "/ingest"`, autocapture off, wrapped in try/catch, and skipped without a key
     - Add the three `/ingest` rewrites and `skipTrailingSlashRedirect: true`. No `proxy.ts`.
     - _Requirements: 8.2, 8.7_
 
-- [ ] 14. Checkpoint B: primitives and runtime
+- [x] 14. Checkpoint B: primitives and runtime
   - Planner reviews the graph wave 2–3 handoffs and reruns typecheck, lint, format:check, and `bun test`. Confirm the 1.3 smoke result. If an SDK failed, re-card 15.1 or 16.1 onto its fallback before graph wave 4. Ensure all tests pass, ask the user if questions arise.
   - Planner commits each wave on branch `foundation` after the gate passes (one commit per wave), then ticks the checkboxes.
 
