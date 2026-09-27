@@ -14,7 +14,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
 
 ## Tasks
 
-- [ ] 1. T0: Git branch, dependencies, tooling, and CI (Card wave 0)
+- [x] 1. T0: Git branch, dependencies, tooling, and CI (Card wave 0)
   - [x] 1.0 Create branch and commit the git-root move
     - Runs before anything else. No other executor starts until this sub-task's handoff is in.
     - From the workspace root, on `main`: `git checkout -b foundation`.
@@ -37,7 +37,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - `/.github/workflows/ci.yml` at the workspace root: on pull requests and pushes to `main`, with a `paths` filter of `seeker/**` and `.github/workflows/ci.yml`. Set `defaults.run.working-directory: seeker`. Steps: checkout, `oven-sh/setup-bun@v2` (1.3.11), `actions/cache@v4` on `~/.bun/install/cache` keyed on `hashFiles('seeker/bun.lock')`, `bun install --frozen-lockfile`, then typecheck, lint, `format:check`, and `bun test`. Any failing step fails the check (design §11).
     - Owned: `.gitignore` (i.e. `seeker/.gitignore`), `.prettierignore`, `vercel.json`, `/.github/workflows/ci.yml`
     - _Requirements: 9.1, 9.2, 9.3_
-  - [ ] 1.3 Run the SDK coexistence smoke check (early spike signal)
+  - [x] 1.3 Run the SDK coexistence smoke check (early spike signal)
     - Using `bun -e` (no files added to the repo), import `@kamino-finance/klend-sdk` (`KaminoMarket`, `KaminoAction`, `getCurrentLedgerInstant`), `@jup-ag/lend/borrow` (`getOperateIx` exists), `@jup-ag/lend-read`, and `@solana/kit-v2`.
     - Run `bun pm ls` and confirm which copies of `@solana/kit`, `@solana/compat`, and `@solana/web3.js` resolved.
     - Report the results in the handoff: pass or fail per SDK, resolved versions, and any errors. On failure, the Planner picks the design §9 fallback (server-only SDK or REST) before graph wave 4 starts. The final results go into `compat-spike.md` in 20.3.
@@ -103,12 +103,12 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - `vercel.md`: Root Directory = `seeker` (Vercel reads `seeker/vercel.json` and `seeker/bun.lock` from there; optional Ignored Build Step when nothing under `seeker/` changed), the bun install command, the Production/Preview env matrix, and that `SPIKE_WALLET_ADDRESS` is never set in Production
     - _Requirements: 5.3, 9.4_
 
-- [ ] 6. Checkpoint A: deps and docs
+- [x] 6. Checkpoint A: deps and docs
   - Planner confirms the 1.0 commit is on `foundation`, then reviews the graph wave 1 handoffs: steering is under 150 lines, `AGENTS.md` is under 100, `CLAUDE.md` contains only `@AGENTS.md`, the Next_Rule_Block is unchanged, and `bun install --frozen-lockfile` passes. Rerun typecheck and lint. Ensure all tests pass, ask the user if questions arise.
   - Planner commits the wave on branch `foundation` after the gate passes, then ticks the checkboxes.
 
 - [ ] 7. T5: Math port (Card wave 1)
-  - [ ] 7.1 Port `lib/decimal.ts`, `lib/format.ts`, `lib/borrow/limit.ts`, and `lib/borrow/sort.ts` from Aeras
+  - [x] 7.1 Port `lib/decimal.ts`, `lib/format.ts`, `lib/borrow/limit.ts`, and `lib/borrow/sort.ts` from Aeras
     - Keep the logic unchanged. Trim the venue and Trustware comments, and reformat to the Prettier config (design §7).
     - _Requirements: 10.1, 10.9_
   - [ ] 7.2 Convert the Aeras tests for limit, sort, and decimal to `bun:test` (+test)
@@ -128,7 +128,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - **Validates: Requirements 10.2**
 
 - [ ] 8. T6: Solana primitives (Card wave 1)
-  - [ ] 8.1 Implement `lib/solana/constants.ts`, `compute-budget.ts`, and `tx-bytes.ts`
+  - [x] 8.1 Implement `lib/solana/constants.ts`, `compute-budget.ts`, and `tx-bytes.ts`
     - Constants: USDC mint and decimals, the token, token-2022, and compute-budget program IDs, and the Solscan base. All base58 strings. No `@solana/spl-token`.
     - `compute-budget.ts`: encode and decode for `[3, u64 LE]` and `[2, u32 LE]`, plus `web3ComputeBudgetIxs` and `kitComputeBudgetIxs`
     - `tx-bytes.ts`: base64 helpers, `toTxBytes`, `inspectWireTx`, `assertFeePayer`, and `MAX_TX_BYTES = 1232`. Export `type TxInput` from here. `lib/privy/sign.ts` re-exports it.
@@ -148,7 +148,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - **Validates: Requirements 2.4, 11.3**
 
 - [ ] 9. T7: Env module (Card wave 1)
-  - [ ] 9.1 Implement `lib/env/schema.ts`, `client.ts`, `server.ts`, and `.env.example`
+  - [x] 9.1 Implement `lib/env/schema.ts`, `client.ts`, `server.ts`, and `.env.example`
     - Zod schemas and `parseEnv` as in design §2. The error names every failing key.
     - `client.ts` uses literal `process.env.NEXT_PUBLIC_*` reads. `server.ts` starts with `import "server-only"`. There are separate browser and server Helius URLs.
     - `.env.example`: every variable with an empty value and a one-line comment
@@ -159,7 +159,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - _Requirements: 7.1, 7.2_
 
 - [ ] 10. T8: Analytics core (Card wave 1)
-  - [ ] 10.1 Implement `lib/analytics/events.ts`, `sanitize.ts`, and `rpc-meter.ts`
+  - [x] 10.1 Implement `lib/analytics/events.ts`, `sanitize.ts`, and `rpc-meter.ts`
     - `events.ts`: `EventMap` (funnel, cost, and revenue events), `BorrowRevenueProps`, and `EVENT_AREA`, as in design §3. Declare `Protocol` and `LaunchTicker` locally as string unions for now (18.1 re-points them).
     - `sanitize.ts`: drop PII keys and redact email-looking values
     - `rpc-meter.ts`: `createRpcMeter`, `methodsFromJsonRpcBody` (single and batch), and `meteredFetch`
@@ -269,7 +269,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - _Requirements: 7.3, 11.2, 11.5, 11.6_
 
 - [ ] 21. T17: Live check scripts (Card wave 4)
-  - [ ] 21.1 Implement the `scripts/lib/check.mts` helper
+  - [x] 21.1 Implement the `scripts/lib/check.mts` helper
     - `check(label, ok, detail)`, a failure counter, and `finish()`, which calls `process.exit(failures ? 1 : 0)`
     - _Requirements: 10.8_
   - [ ] 21.2 Implement `scripts/jupiter-vaults-check.mts` and `scripts/kamino-reserves-check.mts`
