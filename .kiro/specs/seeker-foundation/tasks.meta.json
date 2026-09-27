@@ -1,0 +1,117 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.0 Create branch and commit the git-root move": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517336467
+      }
+    ],
+    "1.1 Pin dependencies and add scripts in `package.json`, then run `bun install`": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517336615
+      }
+    ],
+    "1.2 Add the ignore files, Vercel config, and CI workflow": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517336664
+      }
+    ],
+    "2.1 Write the always-included steering docs": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517337686
+      }
+    ],
+    "2.2 Write the fileMatch steering docs": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517338585
+      }
+    ],
+    "2. T1: Steering docs (Card wave 1, runs in graph wave 1)": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517338619
+      }
+    ],
+    "3.1 Write the planner and executor skills": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517339957
+      }
+    ],
+    "3.2 Write the domain skills": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517340803
+      }
+    ],
+    "3. T2: Skills (Card wave 1, runs in graph wave 1)": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517340830
+      }
+    ],
+    "4.1 Rewrite `AGENTS.md` around the existing Next_Rule_Block and create `CLAUDE.md`": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517342255
+      }
+    ],
+    "4.2 Write `docs/roadmap.md`": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517343551
+      }
+    ],
+    "4. T3: AGENTS.md, CLAUDE.md, and roadmap (Card wave 1, runs in graph wave 1)": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517343578
+      }
+    ],
+    "5.1 Write `docs/integrations/kamino.md` and `jupiter-lend.md`": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517346573
+      }
+    ],
+    "5.2 Write `docs/integrations/privy.md`, `helius.md`, `posthog.md`, and `vercel.md`": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517347191
+      }
+    ],
+    "5. T4: Integration docs (Card wave 1, runs in graph wave 1)": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517347219
+      }
+    ],
+    "6. Checkpoint A: deps and docs": [
+      {
+        "executionId": "b93e7b9a-7d87-4914-a94f-8bbc44ede3da",
+        "chatSessionId": "sess_412ac387-959d-4b32-8bc0-d45b5046ab8a",
+        "timestamp": 1790517347413
+      }
+    ]
+  }
+}

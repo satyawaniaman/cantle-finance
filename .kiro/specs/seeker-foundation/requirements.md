@@ -2,15 +2,15 @@
 
 ## Introduction
 
-Seeker is a web-first Solana app that compares live borrow terms (max LTV, borrow APY, liquidation threshold, available liquidity) for a chosen xStock on Kamino and Jupiter Lend, lets the user execute a USDC borrow on the protocol they pick (the app builds an unsigned transaction via the protocol SDK and the user's wallet signs it), and tracks the resulting position and health factor. Seeker is a comparison layer only and does not move or refinance positions across protocols.
+Cantle is a web-first Solana app that compares live borrow terms (max LTV, borrow APY, liquidation threshold, available liquidity) for a chosen xStock on Kamino and Jupiter Lend, lets the user execute a USDC borrow on the protocol they pick (the app builds an unsigned transaction via the protocol SDK and the user's wallet signs it), and tracks the resulting position and health factor. Cantle is a comparison layer only and does not move or refinance positions across protocols.
 
-This spec covers the Day-1 foundation that lets planner and executor agents build Seeker quickly. It includes AI context (Kiro steering, skills, shared AGENTS.md), a roadmap of future specs, pinned dependencies, quality tooling, bun test, a typed env module, PostHog analytics, Vercel and GitHub Actions CI, modules copied and adapted from Aeras, and an SDK compatibility spike. Product features (comparison UI, borrow execution, position tracking) are out of scope and are listed in the roadmap.
+This spec covers the Day-1 foundation that lets planner and executor agents build Cantle quickly. It includes AI context (Kiro steering, skills, shared AGENTS.md), a roadmap of future specs, pinned dependencies, quality tooling, bun test, a typed env module, PostHog analytics, Vercel and GitHub Actions CI, modules copied and adapted from Aeras, and an SDK compatibility spike. Product features (comparison UI, borrow execution, position tracking) are out of scope and are listed in the roadmap.
 
 Target 2-week plan (context for the roadmap): days 1–5 read layer and comparison UI, days 6–10 execution, days 11–14 position tracking, polish, and beta.
 
 ## Glossary
 
-- **Seeker_App**: The Next.js 16.3.4 application in `seeker/` (React 19.2.8, shadcn base-nova on Base UI, Tailwind 4, bun).
+- **Cantle_App**: The Next.js 16.3.4 application in `seeker/` (React 19.2.8, shadcn base-nova on Base UI, Tailwind 4, bun).
 - **Repo**: The workspace root `rwa-borrowing-solana/`, which contains `seeker/` and `.kiro/`.
 - **Aeras_Source**: The source project at `/Users/amansatyawani/Desktop/aeras-finance` that modules are copied from.
 - **Steering_Docs**: Markdown files in `.kiro/steering/` that give AI agents persistent project context.
@@ -22,14 +22,14 @@ Target 2-week plan (context for the roadmap): days 1–5 read layer and comparis
 - **Task_Card**: A self-contained unit of work written by a Planner for one Executor.
 - **Wave**: A set of Task_Cards with no dependencies on each other that can run in parallel.
 - **Done_Gate**: The set of checks a Task_Card must pass before it counts as complete.
-- **Roadmap_Doc**: A document listing future Seeker specs in rough order.
+- **Roadmap_Doc**: A document listing future Cantle specs in rough order.
 - **Integration_Docs**: Reference documents for Kamino, Jupiter Lend, Privy, Helius, and PostHog integration details.
-- **Env_Module**: The typed, validated environment variable module in the Seeker_App.
+- **Env_Module**: The typed, validated environment variable module in the Cantle_App.
 - **Analytics_Module**: The PostHog client and server wrappers plus the typed event catalog.
 - **Event_Catalog**: The typed definition of every analytics event name and its properties.
-- **Ingest_Proxy**: The Next.js route that reverse-proxies PostHog traffic through the Seeker_App domain.
+- **Ingest_Proxy**: The Next.js route that reverse-proxies PostHog traffic through the Cantle_App domain.
 - **CI_Workflow**: The GitHub Actions workflow that runs on pull requests.
-- **Ported_Module**: A module copied from Aeras_Source and adapted for the Seeker_App.
+- **Ported_Module**: A module copied from Aeras_Source and adapted for the Cantle_App.
 - **Compat_Spike**: The SDK compatibility experiment that proves the Kamino and Jupiter SDKs coexist and produce signable transactions.
 - **Signing_Path**: The single client code path that takes serialized unsigned transaction bytes and has the connected wallet sign and send them.
 - **Live_Check_Script**: A `seeker/scripts/*-check.mts` script that queries a live API or chain and asserts expected shape and values.
@@ -61,12 +61,12 @@ Target 2-week plan (context for the roadmap): days 1–5 read layer and comparis
 
 ### Requirement 2: Steering documents
 
-**User Story:** As an agent working on Seeker, I want concise steering docs, so that I make decisions consistent with product scope, stack, and Solana safety rules.
+**User Story:** As an agent working on Cantle, I want concise steering docs, so that I make decisions consistent with product scope, stack, and Solana safety rules.
 
 #### Acceptance Criteria
 
 1. THE Steering_Docs SHALL include a product document covering the target user, the Kamino vs Jupiter Lend comparison scope, the 2-week plan, the non-goals (automatic moving or refinancing of positions across protocols, mobile at launch), and the Launch_Tickers with the "Kamino only" tag rule.
-2. THE product document SHALL state that the Seeker_App never moves or refinances a user position across protocols automatically, and that every transaction is built for the protocol the user explicitly picked.
+2. THE product document SHALL state that the Cantle_App never moves or refinances a user position across protocols automatically, and that every transaction is built for the protocol the user explicitly picked.
 3. THE Steering_Docs SHALL include a tech-stack and structure document that lists the Pinned_Versions of core packages, the directory layout (`app/`, `components/`, `hooks/`, `lib/<domain>/`, `scripts/`), naming and import conventions, TanStack Query usage conventions, and the server-only vs client module split.
 4. THE Steering_Docs SHALL include a Solana transaction rules document that requires: confirmation by blockhash and last-valid-block-height (no bare-signature confirmation), no capped `maxRetries` on send, a priority fee on every transaction, bigint math for on-chain amounts, and awareness of the operate-vs-liquidate oracle price difference.
 5. THE Solana transaction rules document SHALL define rate-basis normalization: Jupiter nominal bps converted to APY via `Math.expm1`, and Kamino `borrowApy` used as APY, so both protocols display on the same basis.
@@ -115,11 +115,11 @@ Target 2-week plan (context for the roadmap): days 1–5 read layer and comparis
 
 #### Acceptance Criteria
 
-1. THE Seeker_App SHALL declare Pinned_Versions for Privy, Solana (`@solana/kit`, `@solana/compat`, `@solana/web3.js`), Kamino (`@kamino-finance/klend-sdk`), Jupiter (`@jup-ag/lend-read`, `@jup-ag/lend`), PostHog (`posthog-js`, `posthog-node`), and TanStack Query packages.
-2. THE Seeker_App SHALL provide a `test` script that runs `bun test`.
-3. THE Seeker_App SHALL provide a `format:check` script that runs `prettier --check`.
-4. THE Seeker_App SHALL keep the existing ESLint flat config and Prettier settings (no semicolons, double quotes, es5 trailing commas, Tailwind plugin).
-5. WHEN `bun run typecheck`, `bun run lint`, `bun run format:check`, and `bun test` are run on the foundation branch, THE Seeker_App SHALL pass all four.
+1. THE Cantle_App SHALL declare Pinned_Versions for Privy, Solana (`@solana/kit`, `@solana/compat`, `@solana/web3.js`), Kamino (`@kamino-finance/klend-sdk`), Jupiter (`@jup-ag/lend-read`, `@jup-ag/lend`), PostHog (`posthog-js`, `posthog-node`), and TanStack Query packages.
+2. THE Cantle_App SHALL provide a `test` script that runs `bun test`.
+3. THE Cantle_App SHALL provide a `format:check` script that runs `prettier --check`.
+4. THE Cantle_App SHALL keep the existing ESLint flat config and Prettier settings (no semicolons, double quotes, es5 trailing commas, Tailwind plugin).
+5. WHEN `bun run typecheck`, `bun run lint`, `bun run format:check`, and `bun test` are run on the foundation branch, THE Cantle_App SHALL pass all four.
 
 ### Requirement 7: Environment handling
 
@@ -129,8 +129,8 @@ Target 2-week plan (context for the roadmap): days 1–5 read layer and comparis
 
 1. THE Env_Module SHALL expose separate client and server env objects, where the client object contains only `NEXT_PUBLIC_` variables.
 2. IF a required env variable is missing or malformed, THEN THE Env_Module SHALL throw an error that names the variable.
-3. IF server-only env is imported from a client module, THEN THE Seeker_App SHALL fail the build.
-4. THE Seeker_App SHALL include a `.env.example` that lists every variable name with an empty value and a one-line comment.
+3. IF server-only env is imported from a client module, THEN THE Cantle_App SHALL fail the build.
+4. THE Cantle_App SHALL include a `.env.example` that lists every variable name with an empty value and a one-line comment.
 5. THE Env_Module SHALL define separate variables for the browser Helius RPC URL (domain-allowlisted key) and the server Helius RPC URL.
 
 ### Requirement 8: Analytics (PostHog)
@@ -140,7 +140,7 @@ Target 2-week plan (context for the roadmap): days 1–5 read layer and comparis
 #### Acceptance Criteria
 
 1. THE Analytics_Module SHALL provide a client capture function and a server capture function, both typed against the Event_Catalog.
-2. THE Seeker_App SHALL route client PostHog traffic through the Ingest_Proxy on the Seeker_App domain.
+2. THE Cantle_App SHALL route client PostHog traffic through the Ingest_Proxy on the Cantle_App domain.
 3. THE Event_Catalog SHALL define funnel events for: wallet connected, ticker selected, comparison viewed, transaction build started, transaction built, transaction sign requested, transaction signed, transaction confirmed, transaction failed.
 4. THE Event_Catalog SHALL define cost-attribution events or properties for: Helius RPC calls by method and route, Privy login (for MAU), server function invocation by route, and SDK transaction builds by protocol.
 5. THE Event_Catalog SHALL define revenue properties on borrow events: protocol, xStock ticker, USDC borrow amount, and referrer account when set.
@@ -161,17 +161,17 @@ Target 2-week plan (context for the roadmap): days 1–5 read layer and comparis
 
 ### Requirement 10: Ported modules from Aeras
 
-**User Story:** As a developer, I want proven Aeras modules copied into Seeker, so that the read and execution layers start from working code.
+**User Story:** As a developer, I want proven Aeras modules copied into Cantle, so that the read and execution layers start from working code.
 
 #### Acceptance Criteria
 
-1. THE Seeker_App SHALL contain Ported_Modules adapted from Aeras_Source: `lib/borrow/limit.ts`, `lib/borrow/sort.ts`, `lib/solana/send-confirm.ts`, `lib/solana/priority-fee.ts`, `lib/solana/program-accounts.ts`, `lib/decimal.ts`, `lib/format.ts`, `lib/jupiter/xstocks.ts`, `lib/jupiter/borrow.ts`, `lib/kamino/reserves.ts`, `components/borrow-table.ts`, `lib/privy/provider.tsx`, and `lib/privy/sign.ts`.
-2. THE Seeker_App SHALL contain the tests for `limit`, `sort`, and `decimal`, converted from vitest to bun test and passing.
+1. THE Cantle_App SHALL contain Ported_Modules adapted from Aeras_Source: `lib/borrow/limit.ts`, `lib/borrow/sort.ts`, `lib/solana/send-confirm.ts`, `lib/solana/priority-fee.ts`, `lib/solana/program-accounts.ts`, `lib/decimal.ts`, `lib/format.ts`, `lib/jupiter/xstocks.ts`, `lib/jupiter/borrow.ts`, `lib/kamino/reserves.ts`, `components/borrow-table.ts`, `lib/privy/provider.tsx`, and `lib/privy/sign.ts`.
+2. THE Cantle_App SHALL contain the tests for `limit`, `sort`, and `decimal`, converted from vitest to bun test and passing.
 3. THE `lib/jupiter/xstocks.ts` Ported_Module SHALL contain the Launch_Tickers, and `seeker/public/logos` SHALL contain a logo for each Launch_Ticker.
 4. THE `lib/jupiter/borrow.ts` Ported_Module SHALL keep the vault registry, `parseLiveVault` with nominal bps to APY conversion via `Math.expm1`, and position NFT discovery.
 5. THE Ported_Modules SHALL use the localStorage key prefix `seeker:` in place of `aeras:`.
 6. THE `lib/privy/provider.tsx` and `lib/privy/sign.ts` Ported_Modules SHALL use a connected external Solana wallet (Phantom, Solflare, Backpack) as the primary signer and a Privy embedded wallet as the fallback for email or social login.
-7. THE Seeker_App SHALL contain Live_Check_Scripts that verify the Jupiter vault registry against Jupiter_Vaults_API and the Kamino reserves in Kamino_Market against the Launch_Tickers.
+7. THE Cantle_App SHALL contain Live_Check_Scripts that verify the Jupiter vault registry against Jupiter_Vaults_API and the Kamino reserves in Kamino_Market against the Launch_Tickers.
 8. IF a Live_Check_Script finds a Launch_Ticker missing from a registry or a mismatched vault or reserve address, THEN THE Live_Check_Script SHALL print the mismatch and exit with a non-zero code.
 9. THE Ported_Modules SHALL exclude Aeras code for embedded-only Privy logic, Supabase, Trustware, EVM venues, perps, Rain, terminal and news, strategies, looping, viem, and legal pages.
 
@@ -182,7 +182,7 @@ Target 2-week plan (context for the roadmap): days 1–5 read layer and comparis
 #### Acceptance Criteria
 
 1. THE Compat_Spike SHALL install `@kamino-finance/klend-sdk`, `@jup-ag/lend-read`, and `@jup-ag/lend` at Pinned_Versions alongside their required `@solana/kit` majors and `@solana/web3.js` v1.
-2. WHEN `bun run build` runs, THE Seeker_App SHALL bundle each SDK in both a client component and a server route without errors.
+2. WHEN `bun run build` runs, THE Cantle_App SHALL bundle each SDK in both a client component and a server route without errors.
 3. THE Compat_Spike SHALL produce serialized unsigned transaction bytes for a USDC borrow from Kamino (klend-sdk) and from Jupiter Lend (`@jup-ag/lend`, re-verifying the `getOperateIx` export path).
 4. THE Compat_Spike SHALL pass the serialized bytes from both protocols through the one Signing_Path.
 5. THE Compat_Spike SHALL record in the Integration_Docs the resolved package versions, any dependency overrides, the bundle size impact, and the go / no-go result for each SDK.

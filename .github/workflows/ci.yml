@@ -1,0 +1,27 @@
+name: CI
+on:
+  pull_request:
+    paths: ["seeker/**", ".github/workflows/ci.yml"]
+  push:
+    branches: [main]
+    paths: ["seeker/**", ".github/workflows/ci.yml"]
+defaults:
+  run:
+    working-directory: seeker
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.11
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('seeker/bun.lock') }}
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun test

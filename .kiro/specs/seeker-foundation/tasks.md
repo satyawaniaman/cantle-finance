@@ -4,17 +4,26 @@
 
 This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun). It follows the design's Work Breakdown. Each top-level task is one design card (T0–T17), and each sub-task is sized to be handed to one Executor. The Task Dependency Graph at the end schedules the sub-tasks into waves. No two sub-tasks in the same wave write the same file, so Executors can run a whole wave in parallel. The Planner verifies at each checkpoint.
 
-- Order: T0 (the only owner of `package.json` and `bun.lock`) runs in wave 0 alongside all docs, steering, and skills work. None of those depend on it.
-- Spike risk: 1.3 runs an SDK coexistence smoke check as soon as the install finishes (wave 1). The full compat spike (task 20) runs at the earliest wave its dependencies allow, and it ends with an explicit go / no-go decision for each SDK.
+- Order: 1.0 runs alone in graph wave 0. It creates branch `foundation` and commits the staged git-root move, and no other executor starts until it is done. T0's remaining work (the only owner of `package.json` and `bun.lock`) then runs in graph wave 1 alongside all docs, steering, and skills work. None of those depend on it.
+- Spike risk: 1.3 runs an SDK coexistence smoke check as soon as the install finishes (graph wave 2). The full compat spike (task 20) runs at the earliest wave its dependencies allow, and it ends with an explicit go / no-go decision for each SDK.
 - Build first, test after: tests are written after the module they cover. The ported math tests (Req 10.2) and the tx serialization and priority-fee example tests are required. All property tests and the other example tests are optional (`*`).
 - Done_Gate for each code sub-task: `bun run typecheck` and `bun run lint`. Sub-tasks tagged "(+test)" must also pass `bun test`. Run `bun run format` before handoff. For docs-only sub-tasks, the gate is the line limits plus Planner review.
-- Open decisions use the design defaults: the git root stays at `seeker/`, CI lives at `seeker/.github/workflows/ci.yml`, build happens on the server and signing on the client, and the PostHog host defaults to US through env.
-- Paths are relative to `seeker/` unless they start with `.kiro/`.
+- Git root (D1, resolved): the git root is the workspace root `rwa-borrowing-solana/`. It was moved from `seeker/.git` with history kept, and the restructure is staged but not yet committed (1.0 commits it). CI lives at `/.github/workflows/ci.yml` and runs in `seeker/`. Vercel's Root Directory is `seeker`.
+- Other open decisions use the design defaults: build happens on the server and signing on the client, and the PostHog host defaults to US through env.
+- Paths are relative to `seeker/` unless they start with `/` (workspace root) or `.kiro/`.
 
 ## Tasks
 
-- [ ] 1. T0: Dependencies, tooling, and CI (Card wave 0)
-  - [ ] 1.1 Pin dependencies and add scripts in `package.json`, then run `bun install`
+- [ ] 1. T0: Git branch, dependencies, tooling, and CI (Card wave 0)
+  - [x] 1.0 Create branch and commit the git-root move
+    - Runs before anything else. No other executor starts until this sub-task's handoff is in.
+    - From the workspace root, on `main`: `git checkout -b foundation`.
+    - Commit exactly the already-staged restructure with message `chore: move git root to workspace folder`. Don't stage, edit, or add anything else first.
+    - Verify `git status` is clean except ignored files. If unstaged or untracked changes remain, stop and file a blocker report instead of adding them.
+    - This is the only commit an executor ever makes. Don't push.
+    - Owned: git state only
+    - _Requirements: 6.5_
+  - [x] 1.1 Pin dependencies and add scripts in `package.json`, then run `bun install`
     - Add every package from design §1 at its exact version (no `^` or `~`), including the alias `"@solana/kit-v2": "npm:@solana/kit@2.3.0"`. Include the dev deps `@types/bun`, `@types/bn.js`, and `fast-check`. Set `"packageManager": "bun@1.3.11"`.
     - Add these scripts: `format`, `format:check`, `typecheck`, `test` (`bun test`), `check:jupiter`, `check:kamino`, and `spike:check`, exactly as in design §1.
     - Run `bun install` and commit `bun.lock`. Only edit `tsconfig.json` if `scripts/**/*.mts` or `bun:test` types don't typecheck.
@@ -22,29 +31,34 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - Leave the ESLint flat config and `.prettierrc` unchanged.
     - Owned: `package.json`, `bun.lock`, `tsconfig.json` (only if needed), and formatting-only changes to existing `.ts`/`.tsx` files
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 11.1_
-  - [ ] 1.2 Add the ignore files, Vercel config, and CI workflow
-    - `.gitignore`: add `!.env.example`. `.prettierignore`: add `.next`, `bun.lock`, and `public`.
-    - `vercel.json`: `{ "$schema": …, "regions": ["iad1"] }`
-    - `.github/workflows/ci.yml`: on pull requests and pushes to `main`. Steps: checkout, `oven-sh/setup-bun@v2` (1.3.11), `bun install --frozen-lockfile`, then typecheck, lint, `format:check`, and `bun test`. Any failing step fails the check (design §11).
-    - Owned: `.gitignore`, `.prettierignore`, `vercel.json`, `.github/workflows/ci.yml`
+  - [x] 1.2 Add the ignore files, Vercel config, and CI workflow
+    - `seeker/.gitignore`: add `!.env.example` (the root `/.gitignore` already has it, so leave it alone). `.prettierignore`: add `.next`, `bun.lock`, and `public`.
+    - `vercel.json` stays in `seeker/`: `{ "$schema": …, "regions": ["iad1"] }`
+    - `/.github/workflows/ci.yml` at the workspace root: on pull requests and pushes to `main`, with a `paths` filter of `seeker/**` and `.github/workflows/ci.yml`. Set `defaults.run.working-directory: seeker`. Steps: checkout, `oven-sh/setup-bun@v2` (1.3.11), `actions/cache@v4` on `~/.bun/install/cache` keyed on `hashFiles('seeker/bun.lock')`, `bun install --frozen-lockfile`, then typecheck, lint, `format:check`, and `bun test`. Any failing step fails the check (design §11).
+    - Owned: `.gitignore` (i.e. `seeker/.gitignore`), `.prettierignore`, `vercel.json`, `/.github/workflows/ci.yml`
     - _Requirements: 9.1, 9.2, 9.3_
   - [ ] 1.3 Run the SDK coexistence smoke check (early spike signal)
     - Using `bun -e` (no files added to the repo), import `@kamino-finance/klend-sdk` (`KaminoMarket`, `KaminoAction`, `getCurrentLedgerInstant`), `@jup-ag/lend/borrow` (`getOperateIx` exists), `@jup-ag/lend-read`, and `@solana/kit-v2`.
     - Run `bun pm ls` and confirm which copies of `@solana/kit`, `@solana/compat`, and `@solana/web3.js` resolved.
-    - Report the results in the handoff: pass or fail per SDK, resolved versions, and any errors. On failure, the Planner picks the design §9 fallback (server-only SDK or REST) before wave 3 starts. The final results go into `compat-spike.md` in 20.3.
+    - Report the results in the handoff: pass or fail per SDK, resolved versions, and any errors. On failure, the Planner picks the design §9 fallback (server-only SDK or REST) before graph wave 4 starts. The final results go into `compat-spike.md` in 20.3.
     - Owned: none
     - _Requirements: 11.1, 11.6_
 
-- [ ] 2. T1: Steering docs (Card wave 1, runs in graph wave 0)
-  - [ ] 2.1 Write the always-included steering docs
+- [x] 2. T1: Steering docs (Card wave 1, runs in graph wave 1)
+  - [x] 2.1 Write the always-included steering docs
     - `.kiro/steering/product.md`, `agent-workflow.md`, `tech.md`, and `solana-tx-rules.md`, each with `inclusion: always` front matter
     - `agent-workflow.md`: the Planner and Executor roles and their limits, the Task_Card fields, wave rules (disjoint ownership, contracts land in an earlier wave, only T0 edits `package.json`), Executor read order, Done_Gate, handoff and blocker report formats, and the Planner verification step (design §13)
+    - `agent-workflow.md` also covers:
+      - Git workflow: branch `foundation`. Only the Planner commits, once per wave, after the full gate passes. Executors never commit (1.0 is the one exception). No push to `main`, no force push.
+      - Handoff and blocker reports go to `.kiro/specs/seeker-foundation/handoffs/<task-id>.md`, one file per task.
+      - Only the Planner edits `tasks.md` checkboxes.
+      - Shared working tree: executors in a wave share one tree, so fix only errors in owned files and list other failures in the handoff.
     - `product.md`: target user, comparison scope, the 2-week plan, non-goals, the no-refinance and user-picked-protocol rule, and the Launch_Tickers table with the "Kamino only" tag rule
     - `tech.md`: pinned versions, directory layout, naming and `@/` imports, TanStack Query conventions and key format, and the server-only vs client split
     - `solana-tx-rules.md`: blockhash plus `lastValidBlockHeight` confirmation, no capped `maxRetries`, a priority fee on every tx, bigint amounts, operate vs liquidate oracle price, rate-basis normalization, and `assertFeePayer`
     - Each doc stays under 150 lines.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.1, 2.2, 2.3, 2.4, 2.5, 2.9_
-  - [ ] 2.2 Write the fileMatch steering docs
+  - [x] 2.2 Write the fileMatch steering docs
     - `.kiro/steering/protocols.md`, `analytics.md`, and `design.md`, with the `fileMatchPattern` values from the design's Directory Layout (patterns are relative to the workspace root)
     - `protocols.md`: Kamino (market, USDC reserve, LUT, klend usage, kit-v2 boundary, referrer) and Jupiter Lend (lend-read vs lend, vaults API, vault registry, NFT discovery, `market: "main"`)
     - `analytics.md`: `object_action` snake_case names, the catalog-first rule, common properties, PII rules, and the no-per-call-events metering rule
@@ -52,42 +66,46 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - Each doc stays under 150 lines.
     - _Requirements: 2.6, 2.7, 2.8, 2.9_
 
-- [ ] 3. T2: Skills (Card wave 1, runs in graph wave 0)
-  - [ ] 3.1 Write the planner and executor skills
+- [x] 3. T2: Skills (Card wave 1, runs in graph wave 1)
+  - [x] 3.1 Write the planner and executor skills
     - `.kiro/skills/plan-tasks/SKILL.md`: the Task_Card template and a wave plus mermaid dependency-graph template
     - `.kiro/skills/execute-task/SKILL.md`: the six steps from design §13
     - Each has front matter (`name`, `description`), then "When to use", then numbered steps.
     - _Requirements: 1.10, 1.11, 4.4, 4.5_
-  - [ ] 3.2 Write the domain skills
+  - [x] 3.2 Write the domain skills
     - `.kiro/skills/add-xstock-or-market/SKILL.md`, `write-live-check-script/SKILL.md`, and `add-analytics-event/SKILL.md`, with content from design §14
     - Same structure as 3.1
     - _Requirements: 4.1, 4.2, 4.3, 4.5_
 
-- [ ] 4. T3: AGENTS.md and roadmap (Card wave 1, runs in graph wave 0)
-  - [ ] 4.1 Rewrite `AGENTS.md` around the existing Next_Rule_Block
+- [x] 4. T3: AGENTS.md, CLAUDE.md, and roadmap (Card wave 1, runs in graph wave 1)
+  - [x] 4.1 Rewrite `AGENTS.md` around the existing Next_Rule_Block and create `CLAUDE.md`
     - Keep the `<!-- BEGIN:nextjs-agent-rules -->` … `<!-- END:… -->` block byte for byte at the top. Check with `git diff`, which must show no changes inside the block.
     - Add: project one-liner, the commands (dev, build, lint, format, format:check, typecheck, test, check:*, spike:check), the Done_Gate, the no-refinance rule, the key tx rules, a planner/executor summary linking `../.kiro/steering/agent-workflow.md`, and links to the steering docs, skills, and `docs/roadmap.md`
+    - Add the git workflow rules: branch `foundation`, only the Planner commits (once per wave, after the gate), executors never commit, no push to `main`, no force push. Also state the handoff location `.kiro/specs/seeker-foundation/handoffs/<task-id>.md`.
     - Under 100 lines
+    - Create `seeker/CLAUDE.md` containing only `@AGENTS.md`.
+    - Owned: `AGENTS.md`, `CLAUDE.md`
     - _Requirements: 1.12, 3.1, 3.2, 3.3_
-  - [ ] 4.2 Write `docs/roadmap.md`
+  - [x] 4.2 Write `docs/roadmap.md`
     - Specs 0–6 from design §15. Each gets a one-paragraph scope, its dependencies, and its day range.
     - _Requirements: 5.1, 5.2_
 
-- [ ] 5. T4: Integration docs (Card wave 1, runs in graph wave 0)
-  - [ ] 5.1 Write `docs/integrations/kamino.md` and `jupiter-lend.md`
+- [x] 5. T4: Integration docs (Card wave 1, runs in graph wave 1)
+  - [x] 5.1 Write `docs/integrations/kamino.md` and `jupiter-lend.md`
     - Packages and pinned versions, market, reserve, LUT, vault addresses and API endpoints, pitfalls (kit-v2 boundary, `currentLedgerInstant`, `market: "main"`, expm1 rate basis, operate oracle price), and links to the Ported_Modules
     - Kamino referrer: how `referrer: some(address(...))` is set through klend-sdk, the first-init-only caveat, `ReferrerTokenState`, and the open ⚠ items
     - Jupiter referral: marked "not supported (open)", with the four sources checked from design §12
     - _Requirements: 5.3, 5.4, 5.5_
-  - [ ] 5.2 Write `docs/integrations/privy.md`, `helius.md`, `posthog.md`, and `vercel.md`
+  - [x] 5.2 Write `docs/integrations/privy.md`, `helius.md`, `posthog.md`, and `vercel.md`
     - Packages, versions, endpoints, pitfalls, and module links for each
     - `helius.md`: the browser key (domain-allowlisted) vs the server key, and the rpc-meter approach
     - `posthog.md`: `/ingest` rewrites, the no-key no-op, and switching to EU through `NEXT_PUBLIC_POSTHOG_HOST`
-    - `vercel.md`: root directory (`.` for now, `seeker` if D1 changes), the bun install command, the Production/Preview env matrix, and that `SPIKE_WALLET_ADDRESS` is never set in Production
+    - `vercel.md`: Root Directory = `seeker` (Vercel reads `seeker/vercel.json` and `seeker/bun.lock` from there; optional Ignored Build Step when nothing under `seeker/` changed), the bun install command, the Production/Preview env matrix, and that `SPIKE_WALLET_ADDRESS` is never set in Production
     - _Requirements: 5.3, 9.4_
 
 - [ ] 6. Checkpoint A: deps and docs
-  - Planner reviews the wave 0 handoffs: steering is under 150 lines, `AGENTS.md` is under 100, the Next_Rule_Block is unchanged, and `bun install --frozen-lockfile` passes. Rerun typecheck and lint. Ensure all tests pass, ask the user if questions arise.
+  - Planner confirms the 1.0 commit is on `foundation`, then reviews the graph wave 1 handoffs: steering is under 150 lines, `AGENTS.md` is under 100, `CLAUDE.md` contains only `@AGENTS.md`, the Next_Rule_Block is unchanged, and `bun install --frozen-lockfile` passes. Rerun typecheck and lint. Ensure all tests pass, ask the user if questions arise.
+  - Planner commits the wave on branch `foundation` after the gate passes, then ticks the checkboxes.
 
 - [ ] 7. T5: Math port (Card wave 1)
   - [ ] 7.1 Port `lib/decimal.ts`, `lib/format.ts`, `lib/borrow/limit.ts`, and `lib/borrow/sort.ts` from Aeras
@@ -191,7 +209,8 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - _Requirements: 8.2, 8.7_
 
 - [ ] 14. Checkpoint B: primitives and runtime
-  - Planner reviews the wave 1–2 handoffs and reruns typecheck, lint, format:check, and `bun test`. Confirm the 1.3 smoke result. If an SDK failed, re-card 15.1 or 16.1 onto its fallback before wave 3. Ensure all tests pass, ask the user if questions arise.
+  - Planner reviews the graph wave 2–3 handoffs and reruns typecheck, lint, format:check, and `bun test`. Confirm the 1.3 smoke result. If an SDK failed, re-card 15.1 or 16.1 onto its fallback before graph wave 4. Ensure all tests pass, ask the user if questions arise.
+  - Planner commits each wave on branch `foundation` after the gate passes (one commit per wave), then ticks the checkboxes.
 
 - [ ] 15. T12: Jupiter Lend port (Card wave 3)
   - [ ] 15.1 Port `lib/jupiter/borrow.ts`
@@ -229,7 +248,8 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - _Requirements: 8.3, 8.5_
 
 - [ ] 19. Checkpoint C: builders and Signing_Path
-  - Planner reviews the wave 3 handoffs and reruns typecheck, lint, format:check, and `bun test`. Ensure all tests pass, ask the user if questions arise.
+  - Planner reviews the graph wave 4 handoffs and reruns typecheck, lint, format:check, and `bun test`. Ensure all tests pass, ask the user if questions arise.
+  - Planner commits the wave on branch `foundation` after the gate passes, then ticks the checkboxes.
 
 - [ ] 20. T16: Compat spike, the key risk (Card wave 4)
   - [ ] 20.1 Implement the spike route and dev page
@@ -259,27 +279,30 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
 
 - [ ] 22. Final checkpoint: full gate
   - On the merged tree, run `bun run typecheck`, `bun run lint`, `bun run format:check`, `bun test`, and `bun run build`. All must pass. Confirm `compat-spike.md` has a go / no-go for each SDK. Ensure all tests pass, ask the user if questions arise.
+  - Planner commits the final waves on branch `foundation` after the gate passes (one commit per wave), then ticks the checkboxes. No push to `main`.
   - _Requirements: 6.5, 9.1_
 
 ## Notes
 
 - Tasks marked `*` are optional and can be skipped for speed. They are still scheduled in the graph.
-- Card waves follow the design's Work Breakdown. The graph below is the leaf-level schedule. Docs (T1–T4) have no dependencies, so they run in graph wave 0 alongside T0. `scripts/lib/check.mts` (21.1) is pulled forward so the spike script can use it. `lib/analytics/server.ts` (13.2) runs one wave after `connection.server.ts` because it consumes `getServerMeter()`.
+- Card waves follow the design's Work Breakdown. The graph below is the leaf-level schedule. Graph wave 0 holds only 1.0 (branch plus the git-root commit), and every other sub-task waits for it. Docs (T1–T4) have no other dependencies, so they run in graph wave 1 alongside the rest of T0. `scripts/lib/check.mts` (21.1) is pulled forward so the spike script can use it. `lib/analytics/server.ts` (13.2) runs one wave after `connection.server.ts` because it consumes `getServerMeter()`.
 - The property tests for one file (for example P1–P3 in `limit.test.ts`) are split across waves so no two sub-tasks in a wave write the same file.
-- The earliest spike signal is the 1.3 smoke check (wave 1). The full spike (20.x) runs in waves 4–5, the earliest point once both builders and the Signing_Path exist.
+- The earliest spike signal is the 1.3 smoke check (graph wave 2). The full spike (20.x) runs in graph waves 5–6, the earliest point once both builders and the Signing_Path exist.
 - Executors stop and file a blocker report if a sub-task needs a file it doesn't own or a contract change.
+- Git rules: work happens on branch `foundation`. Executors never commit (except 1.0), never edit `tasks.md`, and write handoffs to `.kiro/specs/seeker-foundation/handoffs/<task-id>.md`. The Planner commits once per wave after the full gate passes and ticks the checkboxes. Nobody pushes to `main` or force-pushes.
 
 ## Task Dependency Graph
 
 ```json
 {
   "waves": [
-    { "id": 0, "tasks": ["1.1", "1.2", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2", "5.1", "5.2"] },
-    { "id": 1, "tasks": ["1.3", "7.1", "8.1", "9.1", "10.1", "21.1"] },
-    { "id": 2, "tasks": ["7.2", "8.2", "9.2", "10.2", "11.1", "12.1", "12.2", "13.1", "13.3"] },
-    { "id": 3, "tasks": ["7.3", "7.6", "8.3", "8.5", "12.3", "13.2", "15.1", "16.1", "17.1", "18.1"] },
-    { "id": 4, "tasks": ["7.4", "8.4", "12.4", "15.2", "17.2", "20.1", "20.2", "21.2"] },
-    { "id": 5, "tasks": ["7.5", "20.3"] }
+    { "id": 0, "tasks": ["1.0"] },
+    { "id": 1, "tasks": ["1.1", "1.2", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2", "5.1", "5.2"] },
+    { "id": 2, "tasks": ["1.3", "7.1", "8.1", "9.1", "10.1", "21.1"] },
+    { "id": 3, "tasks": ["7.2", "8.2", "9.2", "10.2", "11.1", "12.1", "12.2", "13.1", "13.3"] },
+    { "id": 4, "tasks": ["7.3", "7.6", "8.3", "8.5", "12.3", "13.2", "15.1", "16.1", "17.1", "18.1"] },
+    { "id": 5, "tasks": ["7.4", "8.4", "12.4", "15.2", "17.2", "20.1", "20.2", "21.2"] },
+    { "id": 6, "tasks": ["7.5", "20.3"] }
   ]
 }
 ```

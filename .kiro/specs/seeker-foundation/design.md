@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is the Day-1 foundation for Seeker. It adds AI context (steering, skills, AGENTS.md, roadmap, integration docs), pinned dependencies, quality tooling, a typed env module, PostHog analytics, CI, modules ported from Aeras, and a Kamino + Jupiter SDK compatibility spike. It ships no product UI. The only UI is a dev-only `/spike` page.
+This is the Day-1 foundation for Cantle. It adds AI context (steering, skills, AGENTS.md, roadmap, integration docs), pinned dependencies, quality tooling, a typed env module, PostHog analytics, CI, modules ported from Aeras, and a Kamino + Jupiter SDK compatibility spike. It ships no product UI. The only UI is a dev-only `/spike` page.
 
 The work is organized so the planner/executor model can run it: every section maps to Task_Cards with disjoint file ownership, grouped into waves (see [Work Breakdown](#work-breakdown-waves-and-file-ownership)).
 
@@ -10,8 +10,8 @@ The work is organized so the planner/executor model can run it: every section ma
 
 | Fact | Source checked |
 |---|---|
-| The git root is `seeker/` (`seeker/.git`). The workspace root `.kiro/` is outside the repo and is not tracked. | `git rev-parse --show-toplevel` → `.../rwa-borrowing-solana/seeker` |
-| Next 16 renamed `middleware.ts` to `proxy.ts` (Node runtime only). Seeker doesn't need a proxy file: the PostHog ingest proxy uses `rewrites`. | `node_modules/next/dist/docs/01-app/02-guides/upgrading/version-16.md` §"middleware to proxy" |
+| The git root is the workspace root `rwa-borrowing-solana/` (moved from `seeker/.git`, history kept: `a01e336` on `main`, remote `satyawaniaman/rwa-solana`). `.kiro/` is versioned alongside `seeker/`. The move is staged but not committed (T0 commits it). A root `.gitignore` exists; `seeker/.gitignore` still applies inside `seeker/`. | `rwa-borrowing-solana/.git`, `git status` |
+| Next 16 renamed `middleware.ts` to `proxy.ts` (Node runtime only). Cantle doesn't need a proxy file: the PostHog ingest proxy uses `rewrites`. | `node_modules/next/dist/docs/01-app/02-guides/upgrading/version-16.md` §"middleware to proxy" |
 | `skipTrailingSlashRedirect` still exists in Next 16 config. `instrumentation-client.ts` is a supported root file convention. | `next/dist/server/config-shared.d.ts`, `docs/.../file-conventions/instrumentation-client.md` |
 | `@kamino-finance/klend-sdk@12.0.0` depends on `@solana/kit ^2.3.0` and `@solana/compat ^2.3.0`. It takes props objects (`KaminoAction.buildDepositAndBorrowTxns(props)`) with `referrer?: Option<Address>` and a required `currentLedgerInstant` from `getCurrentLedgerInstant(rpc)`. | npm registry and `dist/classes/actionTypes.d.ts`, `dist/utils/ledger.d.ts` |
 | `@jup-ag/lend-read@0.0.14` depends on `@solana/kit ^5.0.0` and `@solana/web3.js ^1.98.0`. | npm registry |
@@ -59,9 +59,14 @@ Key decisions:
 ## Directory Layout
 
 ```
-rwa-borrowing-solana/                      (workspace root, NOT in git; see Open Decision D1)
+rwa-borrowing-solana/                      (git root; D1 resolved)
+├── .git/
+├── .gitignore                             .DS_Store, .env*, !.env.example, .kiro/tmp_*
+├── .github/workflows/ci.yml
 ├── .kiro/
+│   ├── settings/mcp.json
 │   ├── specs/seeker-foundation/           requirements.md, design.md, tasks.md, .config.kiro
+│   │   └── handoffs/<task-id>.md          one executor handoff report per task
 │   ├── steering/
 │   │   ├── product.md                     inclusion: always
 │   │   ├── agent-workflow.md              inclusion: always
@@ -76,10 +81,10 @@ rwa-borrowing-solana/                      (workspace root, NOT in git; see Open
 │       ├── add-xstock-or-market/SKILL.md
 │       ├── write-live-check-script/SKILL.md
 │       └── add-analytics-event/SKILL.md
-└── seeker/                                (git root)
+└── seeker/                                (Vercel Root Directory)
     ├── AGENTS.md
+    ├── CLAUDE.md                          contains only `@AGENTS.md`
     ├── .env.example
-    ├── .github/workflows/ci.yml
     ├── vercel.json
     ├── instrumentation-client.ts          posthog-js init (no-op without key)
     ├── next.config.ts                     /ingest rewrites + skipTrailingSlashRedirect
@@ -177,7 +182,7 @@ No `overrides` block by default. If the spike finds a runtime clash between hois
 }
 ```
 
-The existing ESLint flat config and `.prettierrc` stay as they are (Req 6.4). Other changes: add `!.env.example` to `.gitignore`, and add `.next`, `bun.lock`, and `public` to `.prettierignore`. bun loads `.env.local` automatically for scripts, so scripts need no dotenv.
+The existing ESLint flat config and `.prettierrc` stay as they are (Req 6.4). Other changes: add `!.env.example` to `seeker/.gitignore` (the root `.gitignore` already has it), and add `.next`, `bun.lock`, and `public` to `.prettierignore`. bun loads `.env.local` automatically for scripts, so scripts need no dotenv.
 
 ### 2. Env module (Req 7)
 
@@ -348,7 +353,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   appearance: {
     walletChainType: "solana-only",
     walletList: ["detected_solana_wallets", "phantom", "solflare", "backpack", "wallet_connect"],
-    landingHeader: "Sign in to Seeker",
+    landingHeader: "Sign in to Cantle",
   },
   externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },   // ⚠ verify export in 3.45
   embeddedWallets: {
@@ -359,7 +364,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }}>
 ```
 
-Removed from the Aeras version: the EVM chains, legal links, the access-token registrar, and `showWalletUIs: false`. Seeker keeps Privy's confirmation UI for embedded wallets.
+Removed from the Aeras version: the EVM chains, legal links, the access-token registrar, and `showWalletUIs: false`. Cantle keeps Privy's confirmation UI for embedded wallets.
 
 **`lib/privy/wallet-pick.ts`**: a pure resolver with no Privy import, so bun can test it.
 
@@ -416,7 +421,7 @@ export function kitComputeBudgetIxs(p: { units: number; microLamports: bigint })
 
 ### 7. Ported modules (Req 10)
 
-| Source (Aeras) | Target (Seeker) | Changes |
+| Source (Aeras) | Target (Cantle) | Changes |
 |---|---|---|
 | `lib/borrow/limit.ts` + test | `lib/borrow/limit.ts` + test | Logic unchanged. Test: `vitest` → `bun:test` (`import { describe, expect, it } from "bun:test"`). Prettier reformat (no semis). Add fast-check properties 1–3. |
 | `lib/borrow/sort.ts` + test | same | Venue comment reduced to Kamino and Jupiter Lend. Test converted to bun. |
@@ -499,14 +504,19 @@ Bundle impact: Next 16 `next build` no longer prints per-route sizes. Measure by
 
 ### 11. CI and hosting (Req 9)
 
-`seeker/.github/workflows/ci.yml`. The repo root is `seeker/`, so the workflow lives there and needs no `working-directory`:
+Root `.github/workflows/ci.yml` (the git root is the workspace root). All `run` steps execute in `seeker/`:
 
 ```yaml
 name: CI
 on:
   pull_request:
+    paths: ["seeker/**", ".github/workflows/ci.yml"]
   push:
     branches: [main]
+    paths: ["seeker/**", ".github/workflows/ci.yml"]
+defaults:
+  run:
+    working-directory: seeker
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -515,6 +525,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.11
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('seeker/bun.lock') }}
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run lint
@@ -522,13 +536,13 @@ jobs:
       - run: bun test
 ```
 
-Any failed step fails the job, which reports a failed check on the PR (Req 9.2). `next build` isn't in CI because it needs real env. Vercel preview builds cover it.
+Any failed step fails the job, which reports a failed check on the PR (Req 9.2). The `paths` filter skips docs-only `.kiro/` changes but always runs for `seeker/**`. Don't mark this check as required in branch protection while the filter is on, or PRs that skip it will hang as pending. `next build` isn't in CI because it needs real env. Vercel preview builds cover it.
 
-`seeker/vercel.json`: `{ "$schema": "https://openapi.vercel.sh/vercel.json", "regions": ["iad1"] }`. `iad1` is a default near PostHog US and Helius, and can be changed.
+`seeker/vercel.json` (stays in `seeker/`, next to the app): `{ "$schema": "https://openapi.vercel.sh/vercel.json", "regions": ["iad1"] }`. `iad1` is a default near PostHog US and Helius, and can be changed.
 
 `docs/integrations/vercel.md` documents:
 
-- Root directory: `.` while the git root is `seeker/`, or `seeker` if D1 moves the git root up. Req 9.4 assumes the latter.
+- Project Root Directory: `seeker` (Req 9.4). Vercel reads `seeker/vercel.json` and `seeker/bun.lock` from there. Optionally set "Ignored Build Step" to skip builds when nothing under `seeker/` changed.
 - Framework preset and the bun install command.
 - An env matrix:
   - Production and Preview: `NEXT_PUBLIC_APP_ENV` (`production` / `preview`), Privy app id, the Helius browser URL with that domain allowlisted, `SOLANA_RPC_URL`, the PostHog key and host, and the Kamino referrer.
@@ -572,11 +586,18 @@ Acceptance checks:
 - Only T0 edits `package.json` or `bun.lock`.
 - The planner draws a dependency graph (mermaid) per plan.
 
+**Git workflow.**
+
+- The user doesn't create the branch. T0 starts by creating branch `foundation` from `main` and making the first commit, `chore: move git root to workspace folder`, containing exactly the already-staged restructure. It makes no other change before that commit.
+- After that, only the planner commits: one commit per wave, at the checkpoint, after the full gate passes. Executors never commit (T0's restructure commit is the one exception).
+- Agents never push to `main` and never force-push.
+- Only the planner edits `tasks.md` checkboxes.
+
 **Executor read order (Req 1.5):** `seeker/AGENTS.md`, then the always-included steering, then the steering matched for its files, then the Task_Card, then the card's read-first files.
 
-**Done_Gate (Req 1.6):** `bun run typecheck` and `bun run lint` pass. `bun test` must also pass when the card touches tx build/sign/send, risk, or decimal math. Executors run `bun run format` before handoff, and CI also runs `format:check`. During a parallel wave, a gate failure only blocks the handoff if it originates in the card's owned files. Failures from other files go in the report.
+**Done_Gate (Req 1.6):** `bun run typecheck` and `bun run lint` pass. `bun test` must also pass when the card touches tx build/sign/send, risk, or decimal math. Executors run `bun run format` before handoff, and CI also runs `format:check`. Executors in a wave share one working tree, so typecheck or lint may show errors from other executors' in-progress files. Fix only errors in owned files. A gate failure only blocks the handoff if it originates in the card's owned files. Failures from other files go in the report. The planner runs the full gate at the checkpoint.
 
-**Handoff report (Req 1.7):**
+**Handoff report (Req 1.7):** written to `.kiro/specs/seeker-foundation/handoffs/<task-id>.md`, one file per task, so parallel executors never write the same file. Blocker reports go in the same file.
 
 ```markdown
 ## Handoff T<id>
@@ -596,9 +617,9 @@ Acceptance checks:
 - State: <what is done, what is untouched>
 ```
 
-**Planner verification (Req 1.9):** after each wave, the planner reviews every handoff, resolves blockers (re-card or amend a contract in a follow-up wave), commits the wave, and reruns the full Done_Gate plus `format:check` on the merged tree before starting the next wave.
+**Planner verification (Req 1.9):** after each wave, the planner reviews every handoff file, resolves blockers (re-card or amend a contract in a follow-up wave), reruns the full Done_Gate plus `format:check` on the merged tree, then ticks the `tasks.md` checkboxes and makes the wave's single commit on `foundation` before starting the next wave.
 
-`execute-task/SKILL.md` steps (Req 1.11): (1) read in the order above, (2) restate the goal and owned files, (3) implement within owned files, (4) write or port tests if gated, (5) run `bun run format` and the Done_Gate, (6) write the handoff report, or a blocker report if needed.
+`execute-task/SKILL.md` steps (Req 1.11): (1) read in the order above, (2) restate the goal and owned files, (3) implement within owned files, (4) write or port tests if gated, (5) run `bun run format` and the Done_Gate, (6) write the handoff report (or a blocker report) to `handoffs/<task-id>.md`. Don't commit and don't edit `tasks.md`.
 
 ### 14. Other steering and skill content
 
@@ -619,7 +640,7 @@ Acceptance checks:
 - `write-live-check-script`: the `scripts/<name>-check.mts` pattern with `scripts/lib/check.mts`, a live fetch, shape and value assertions, and a non-zero exit code.
 - `add-analytics-event`: add an `EventMap` entry and an `EVENT_AREA` mapping, call `capture` or `captureServer`, and note which funnel or cost dashboard uses it.
 
-Every `SKILL.md` has front matter (`name`, `description`), then "When to use", then numbered steps (Req 4.5). Steering docs stay under 150 lines each. `AGENTS.md` stays under 100 lines, keeps the Next_Rule_Block at the top byte for byte, and links to `../.kiro/steering/*`, `../.kiro/skills/*`, and `docs/roadmap.md`.
+Every `SKILL.md` has front matter (`name`, `description`), then "When to use", then numbered steps (Req 4.5). Steering docs stay under 150 lines each. `AGENTS.md` stays under 100 lines, keeps the Next_Rule_Block at the top byte for byte, and links to `../.kiro/steering/*`, `../.kiro/skills/*`, and `docs/roadmap.md`. These relative links resolve on GitHub now that `.kiro/` is in the repo. It also states the git workflow rules from §13. `seeker/CLAUDE.md` contains only `@AGENTS.md`, because Claude Code reads `CLAUDE.md` while Cursor and Codex read `AGENTS.md`.
 
 ### 15. Roadmap (`docs/roadmap.md`) (Req 5.1, 5.2)
 
@@ -631,7 +652,7 @@ Every `SKILL.md` has front matter (`name`, `description`), then "When to use", t
 | 3 | seeker-positions-health | 11–13 | 2 | Obligation and position-NFT discovery, health factor from live params, position cards, repay/withdraw links to the originating protocol |
 | 4 | seeker-referrals-revenue | 12–14 | 2 | Kamino referrer init and fee tracking, revenue dashboard in PostHog, Jupiter status follow-up |
 | 5 | seeker-alerts | after beta | 3 | Health-factor alerts (email/push), scheduled checks |
-| 6 | seeker-mobile | after beta | 1–3 | Mobile wallet adapter / Seeker device support |
+| 6 | seeker-mobile | after beta | 1–3 | Mobile wallet adapter / Solana Seeker device support |
 
 Day 14 is polish and beta. Specs 3 and 4 overlap on days 12–13.
 
@@ -744,7 +765,7 @@ For any `microLamports` in [0, 2^64) and `units` in [0, 1_400_000], `decodeCompu
 
 ## Testing Strategy
 
-Seeker builds first, not test-first. Tests land in the same Task_Card as the module, after the implementation. All tests use `bun test` (no vitest). Property tests use `fast-check` with `numRuns ≥ 100` and are tagged `// Feature: seeker-foundation, Property N: <title>`.
+Cantle builds first, not test-first. Tests land in the same Task_Card as the module, after the implementation. All tests use `bun test` (no vitest). Property tests use `fast-check` with `numRuns ≥ 100` and are tagged `// Feature: seeker-foundation, Property N: <title>`.
 
 | File | Kind | Covers |
 |---|---|---|
@@ -762,14 +783,14 @@ Not unit-tested: SDK builders and RPC I/O (covered by `spike:check`, the live ch
 
 ## Work Breakdown (waves and file ownership)
 
-Paths are relative to `seeker/` unless they start with `.kiro/`. The tasks phase expands each row into a Task_Card.
+Paths are relative to `seeker/` unless they start with `.kiro/` or `/` (the `/` prefix means the workspace root). The tasks phase expands each row into a Task_Card.
 
 | Wave | Card | Owned files | Consumes |
 |---|---|---|---|
-| 0 | T0 deps & tooling | `package.json`, `bun.lock`, `.gitignore`, `.prettierignore`, `vercel.json`, `.github/workflows/ci.yml` | none |
+| 0 | T0 deps & tooling | First: create branch `foundation` and commit the staged restructure (§13 git workflow). Then: `package.json`, `bun.lock`, `.gitignore`, `.prettierignore`, `vercel.json`, `/.github/workflows/ci.yml` | none |
 | 1 | T1 steering | `.kiro/steering/*.md` (7) | design §13–14 |
 | 1 | T2 skills | `.kiro/skills/*/SKILL.md` (5) | design §13–14 |
-| 1 | T3 AGENTS + roadmap | `AGENTS.md`, `docs/roadmap.md` | design §13, §15 |
+| 1 | T3 AGENTS + roadmap | `AGENTS.md`, `CLAUDE.md`, `docs/roadmap.md` | design §13, §15 |
 | 1 | T4 integration docs | `docs/integrations/{kamino,jupiter-lend,privy,helius,posthog,vercel}.md` | design §1, §11, §12 |
 | 1 | T5 math port | `lib/decimal.ts`, `lib/format.ts`, `lib/borrow/{limit,sort}.ts` + tests | T0 |
 | 1 | T6 solana primitives | `lib/solana/{constants,compute-budget,tx-bytes}.ts` + tests | T0 |
@@ -788,6 +809,6 @@ Paths are relative to `seeker/` unless they start with `.kiro/`. The tasks phase
 
 ## Open Decisions (for review)
 
-- **D1: Git root.** `.kiro/` sits outside `seeker/.git`, so steering, skills, and specs aren't versioned, and the `AGENTS.md` links to `../.kiro` break on GitHub. The recommendation is to move the git root up to `rwa-borrowing-solana/` before T0. In that case, CI moves to `.github/workflows/ci.yml` with `defaults.run.working-directory: seeker`, and the Vercel root directory becomes `seeker` (which matches Req 9.4). This design assumes the current layout until you decide.
+- **D1: Git root. RESOLVED:** the git root is the workspace root `rwa-borrowing-solana/`. `.kiro/` is versioned, CI lives at the root `.github/workflows/ci.yml` with `working-directory: seeker`, and the Vercel Root Directory is `seeker`. T0 commits the staged move on branch `foundation`.
 - **D2: Build location.** Build on the server and sign on the client is the recommended default for the execution spec. The spike measures both.
 - **D3: PostHog region.** US (`us.i.posthog.com`) is assumed. EU only changes `NEXT_PUBLIC_POSTHOG_HOST` and `ui_host`.
