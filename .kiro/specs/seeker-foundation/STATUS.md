@@ -42,6 +42,18 @@ Gate on `62985d5`: typecheck, lint, format:check pass; `bun test` 82 passed.
     tx lands.
   - Whether the xStocks market needs `scopeRefreshConfig`.
 
+## Decisions (user, latest)
+
+- Waitlist storage: **Vercel Postgres (Neon)**, one table. Emails never go to PostHog.
+- `app.cantlefinance.xyz`: **waitlist plus a read-only comparison table** once
+  the read layer exists. Borrowing stays locked until the execution spec ships.
+- Work runs from a fresh planner chat. `main` and `foundation` are both at the
+  docs commit; keep working on `foundation` and fast-forward `main` when asked.
+- Suggested order:
+  1. Wave 5 and the marketing/app split spec, in parallel.
+  2. Wave 6 (the spike) once keys are in `.env.local`.
+  3. Vercel + domains (user), then the read-layer + comparison spec.
+
 ## Next spec: marketing / app split (not started)
 
 - `cantlefinance.xyz` serves a `(marketing)` route group: landing page and blog.
