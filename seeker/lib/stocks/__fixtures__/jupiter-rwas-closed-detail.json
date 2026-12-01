@@ -1,0 +1,30 @@
+{
+  "symbol": "SAP",
+  "slug": "sap",
+  "assetClass": "equities",
+  "name": "SAP SE",
+  "exchange": "NYSE",
+  "price": 241.2,
+  "priceChange24h": -0.42,
+  "updatedAt": "2026-12-01T19:07:23.462Z",
+  "marketSession": {
+    "state": "closed",
+    "exchange": "NYSE",
+    "timezone": "America/New_York",
+    "asOf": "2026-12-01T21:00:00Z",
+    "nextOpen": "2026-12-02T14:30:00Z",
+    "nextClose": "2026-12-02T21:00:00Z",
+    "updatedAt": "2026-12-01T21:00:00.000Z"
+  },
+  "variants": [
+    {
+      "mint": "SAPmissing11111111111111111111111111111111",
+      "issuer": "xstocks",
+      "price": 241.1,
+      "liquidity": 10234.5,
+      "executionKind": "pool",
+      "tradingStatus": "active",
+      "redemption": { "supported": true, "method": "cash" }
+    }
+  ]
+}

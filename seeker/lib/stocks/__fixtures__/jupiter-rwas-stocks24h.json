@@ -1,0 +1,33 @@
+{
+  "assets": [
+    {
+      "id": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "symbol": "NVDAx",
+      "usdPrice": 156.17275482835794,
+      "liquidity": 2887423.834077513,
+      "updatedAt": "2026-12-01T19:09:01.000Z",
+      "scaledUiConfig": {
+        "multiplier": 1,
+        "newMultiplier": 1,
+        "newMultiplierEffectiveAt": "2026-12-01T00:00:00.000Z",
+        "usdPricePrescaled": 156.17275482835794
+      }
+    },
+    {
+      "id": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+      "symbol": "NVDAon",
+      "usdPrice": 156.3754598658389,
+      "liquidity": 2442.462461230636,
+      "updatedAt": "2026-12-01T19:08:55.000Z",
+      "scaledUiConfig": null
+    },
+    {
+      "id": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+      "symbol": "NVDA",
+      "usdPrice": 156.27188050666751,
+      "liquidity": 1548808.8193054528,
+      "updatedAt": "2026-12-01T18:50:00.000Z",
+      "scaledUiConfig": null
+    }
+  ]
+}

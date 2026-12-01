@@ -1,0 +1,48 @@
+{
+  "symbol": "NVDA",
+  "slug": "nvda",
+  "assetClass": "equities",
+  "name": "Nvidia Corp",
+  "exchange": "NASDAQ",
+  "price": 155.935,
+  "priceChange24h": 2.218944608325133,
+  "updatedAt": "2026-12-01T19:07:23.462Z",
+  "marketSession": {
+    "state": "open",
+    "exchange": "NASDAQ",
+    "timezone": "America/New_York",
+    "asOf": "2026-12-01T19:08:04Z",
+    "nextOpen": "2026-12-02T14:30:00Z",
+    "nextClose": "2026-12-01T21:00:00Z",
+    "updatedAt": "2026-12-01T19:08:04.979Z"
+  },
+  "variants": [
+    {
+      "mint": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+      "issuer": "backpack",
+      "price": 156.27188050666751,
+      "liquidity": 1548808.8193054528,
+      "executionKind": "pool",
+      "tradingStatus": "active",
+      "redemption": { "supported": true, "method": "in-kind" }
+    },
+    {
+      "mint": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+      "issuer": "ondo",
+      "price": 156.3754598658389,
+      "liquidity": 2442.462461230636,
+      "executionKind": "rfq",
+      "tradingStatus": "active",
+      "redemption": { "supported": true, "method": "cash" }
+    },
+    {
+      "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "issuer": "xstocks",
+      "price": 156.17275482835794,
+      "liquidity": 2887423.834077513,
+      "executionKind": "pool",
+      "tradingStatus": "active",
+      "redemption": { "supported": true, "method": "cash" }
+    }
+  ]
+}
