@@ -18,7 +18,7 @@ unless they start with `.kiro/`. Handoffs go to
 
 ## Wave 0 — sources, decisions, contracts (gate: user sign-off)
 
-- [ ] 0.1 Source and legal pinning (research, no app code)
+- [x] 0.1 Source and legal pinning (research, no app code)
   - For each issuer in scope: the official list URL/API, its format, how a
     token is proven to be theirs (mint authority / scaled-UI authority /
     vanity suffix), and the Solana mint source for Backpack, Ondo, xStocks
@@ -36,7 +36,7 @@ unless they start with `.kiro/`. Handoffs go to
   - Acceptance: every row has a source URL and a checked date. The fee path,
     Jupiter Data API contract and catalog scale are signed off before Wave 1.
 
-- [ ] 0.2 Steering and shared contracts (Planner)
+- [x] 0.2 Steering and shared contracts (Planner)
   - `product.md`: the four rules in design.md "Product rules"; launch scope
     "Solana execution, all-issuer registry".
   - `protocols.md`: a "Tokenized stocks" section (Token-2022 ScaledUiAmount,
