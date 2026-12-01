@@ -25,6 +25,7 @@ import { parseFeeBps, softBase58 } from "@/lib/fees/env-parse"
 import { isTokenAccountFrozen } from "@/lib/fees/mint-extensions"
 import type { FeeConfig } from "@/lib/fees/types"
 import { XSTOCKS } from "@/lib/jupiter/xstocks"
+import { executableVariants } from "@/lib/stocks/registry"
 import { KAMINO_MAIN_RESERVES } from "@/lib/kamino/reserves"
 import { getAssociatedTokenAddress, tokenProgramId } from "@/lib/solana/ata"
 import { swapTokens } from "@/lib/swap/tokens"
@@ -56,9 +57,14 @@ export function feeMints(): FeeMint[] {
     mints.push({ mint: r.mint, tokenProgram: TOKEN_PROGRAM_ID })
     mints.push({ mint: r.mint, tokenProgram: TOKEN_2022_PROGRAM_ID })
   }
-  // Swap output mints (the platform fee is charged in the output mint).
+  // Swap fee mints. Stock buys use input cash mints and stock sells use
+  // output cash mints, but every executable stock mint is still enumerated so
+  // mintFeeBlockers is evaluated for stock→stock and stock-denominated edges.
   for (const s of swapTokens()) {
     mints.push({ mint: s.mint, tokenProgram: tokenProgramId(s.tokenProgram) })
+  }
+  for (const variant of executableVariants()) {
+    mints.push({ mint: variant.address, tokenProgram: TOKEN_2022_PROGRAM_ID })
   }
   const seen = new Set<string>()
   return mints.filter((m) => {

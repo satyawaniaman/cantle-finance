@@ -6,10 +6,7 @@
 import { NextResponse } from "next/server"
 
 import { withServerMetrics } from "@/lib/analytics/server"
-import {
-  withCompliance,
-  type ComplianceCtx,
-} from "@/lib/compliance/guard.server"
+import { withCompliance } from "@/lib/compliance/guard.server"
 import { ApiError } from "@/lib/errors/messages"
 import { logError } from "@/lib/errors/redact"
 import { quoteToDto } from "@/lib/swap/metis"
@@ -22,7 +19,7 @@ export const dynamic = "force-dynamic"
 
 const ROUTE = "api/swap/quote"
 
-async function handler(req: Request, ctx: ComplianceCtx): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   const p = new URL(req.url).searchParams
   const query = swapQuoteQuery.safeParse({
     input: p.get("input") ?? undefined,
@@ -34,12 +31,9 @@ async function handler(req: Request, ctx: ComplianceCtx): Promise<Response> {
   const input = swapTokenByMint(query.data.input)
   const output = swapTokenByMint(query.data.output)
   if (!input || !output) throw new ApiError("invalid_request", 400)
-  if (ctx.geo === "xstock_restricted" && (input.xstock || output.xstock)) {
-    throw new ApiError("xstock_restricted", 451)
-  }
-
   try {
-    const { feeBps } = await swapFeeAccount(output)
+    const feeToken = output.stock && !input.stock ? input : output
+    const { feeBps } = await swapFeeAccount(input, output)
     const quote = await metisQuote({
       inputMint: input.mint,
       outputMint: output.mint,
@@ -47,7 +41,7 @@ async function handler(req: Request, ctx: ComplianceCtx): Promise<Response> {
       slippageBps: query.data.slippageBps,
       platformFeeBps: feeBps,
     })
-    return NextResponse.json(quoteToDto(quote), {
+    return NextResponse.json(quoteToDto(quote, feeToken.mint), {
       headers: { "cache-control": "no-store" },
     })
   } catch (err) {

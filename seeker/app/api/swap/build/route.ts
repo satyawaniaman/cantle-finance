@@ -43,10 +43,13 @@ async function handler(req: Request, ctx: ComplianceCtx): Promise<Response> {
     owner: body.owner,
     termsVersion: body.termsVersion,
     touchesXStock: input.xstock || output.xstock,
+    issuer: input.stock?.issuer ?? output.stock?.issuer ?? null,
+    action: "stock_swap",
   })
 
   try {
-    const { feeBps, feeAccount } = await swapFeeAccount(output)
+    const feeToken = output.stock && !input.stock ? input : output
+    const { feeBps, feeAccount } = await swapFeeAccount(input, output)
     const built = await buildSwapTx({
       owner: body.owner,
       inputMint: input.mint,
@@ -59,13 +62,14 @@ async function handler(req: Request, ctx: ComplianceCtx): Promise<Response> {
       priority: serverPriority(),
     })
     const sim = await simulateOrThrow([built.tx], body.owner, ROUTE)
-    const quote = quoteToDto(built.quote)
+    const quote = quoteToDto(built.quote, feeToken.mint)
     const preview: SwapPreviewDto = {
       ...quote,
       lines: swapFeeLines({
         quote,
         outputDecimals: output.decimals,
         outputSymbol: output.symbol,
+        feeDecimals: feeToken.decimals,
         cuLimit: built.cuLimit,
         priorityMicroLamports: built.priorityMicroLamports,
       }).map(feeLineToDto),

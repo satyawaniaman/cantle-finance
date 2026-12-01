@@ -4,7 +4,8 @@
 // xStock-restricted visitors (§16.2); $CANTLE joins when
 // NEXT_PUBLIC_CANTLE_MINT is set.
 import { softBase58 } from "@/lib/fees/env-parse"
-import { XSTOCKS } from "@/lib/jupiter/xstocks"
+import { assetByTicker, executableVariants } from "@/lib/stocks/registry"
+import type { IssuerId } from "@/lib/stocks/types"
 import { USDC_MINT } from "@/lib/solana/constants"
 
 export const WSOL_MINT = "So11111111111111111111111111111111111111112"
@@ -17,7 +18,10 @@ export interface SwapToken {
   tokenProgram: "token" | "token-2022"
   /** Public path under /public, or null (the UI shows a monogram). */
   logo: string | null
-  xstock: boolean
+  /** Registry identity for a tokenized-stock variant; null for ordinary tokens. */
+  stock: { ticker: string; issuer: IssuerId; variantId: string } | null
+  /** Derived compatibility flag for existing callers: true iff `stock` is set. */
+  readonly xstock: boolean
 }
 
 const BASE_TOKENS: readonly SwapToken[] = [
@@ -121,18 +125,44 @@ function t(
   tokenProgram: "token" | "token-2022",
   logo: string | null
 ): SwapToken {
-  return { symbol, name, mint, decimals, tokenProgram, logo, xstock: false }
+  return {
+    symbol,
+    name,
+    mint,
+    decimals,
+    tokenProgram,
+    logo,
+    stock: null,
+    get xstock() {
+      return this.stock !== null
+    },
+  }
 }
 
-const XSTOCK_TOKENS: readonly SwapToken[] = XSTOCKS.map((x) => ({
-  symbol: x.symbol,
-  name: x.name,
-  mint: x.mint,
-  decimals: x.decimals,
-  tokenProgram: x.tokenProgram,
-  logo: x.logo,
-  xstock: true,
-}))
+function stockToken(
+  variant: ReturnType<typeof executableVariants>[number]
+): SwapToken {
+  const asset = assetByTicker(variant.ticker)
+  const stock = {
+    ticker: variant.ticker,
+    issuer: variant.issuer,
+    variantId: variant.id,
+  }
+  return {
+    symbol: variant.symbol,
+    name: asset?.name ?? variant.symbol,
+    mint: variant.address,
+    decimals: variant.decimals,
+    tokenProgram: variant.tokenProgram ?? "token-2022",
+    logo: asset?.logo || null,
+    stock,
+    get xstock() {
+      return this.stock !== null
+    },
+  }
+}
+
+const STOCK_TOKENS: readonly SwapToken[] = executableVariants().map(stockToken)
 
 /** $CANTLE (6 decimals, SPL Token) once NEXT_PUBLIC_CANTLE_MINT is set. */
 function cantleToken(): SwapToken | null {
@@ -148,20 +178,25 @@ function cantleToken(): SwapToken | null {
     decimals: 6,
     tokenProgram: "token",
     logo: "/brand/cantle-icon.png",
-    xstock: false,
+    stock: null,
+    get xstock() {
+      return this.stock !== null
+    },
   }
 }
 
 export function swapTokens(): SwapToken[] {
   const cantle = cantleToken()
-  return [...BASE_TOKENS, ...XSTOCK_TOKENS, ...(cantle ? [cantle] : [])]
+  return [...BASE_TOKENS, ...STOCK_TOKENS, ...(cantle ? [cantle] : [])]
 }
 
 export function swapTokenByMint(mint: string): SwapToken | undefined {
   return swapTokens().find((x) => x.mint === mint)
 }
 
-/** The list a visitor may use: no xStocks when restricted. */
-export function visibleSwapTokens(xstockRestricted: boolean): SwapToken[] {
-  return swapTokens().filter((x) => !xstockRestricted || !x.xstock)
+/** The list a visitor may use. Tokenized stocks are not geographically
+ * blocked; the boolean parameter remains only for legacy callers. */
+export function visibleSwapTokens(_xstockRestricted = false): SwapToken[] {
+  void _xstockRestricted
+  return swapTokens()
 }

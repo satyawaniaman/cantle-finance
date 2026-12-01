@@ -126,7 +126,10 @@ export function routeLabel(q: MetisQuote): string {
   return labels.length > 0 ? labels.join(" → ") : "Jupiter"
 }
 
-export function quoteToDto(q: MetisQuote): SwapQuoteDto {
+export function quoteToDto(
+  q: MetisQuote,
+  feeMint = q.outputMint
+): SwapQuoteDto {
   const fee = q.platformFee
   return {
     inputMint: q.inputMint,
@@ -139,7 +142,7 @@ export function quoteToDto(q: MetisQuote): SwapQuoteDto {
     routeLabel: routeLabel(q),
     platformFee:
       fee && fee.feeBps > 0
-        ? { bps: fee.feeBps, amountAtomic: fee.amount, mint: q.outputMint }
+        ? { bps: fee.feeBps, amountAtomic: fee.amount, mint: feeMint }
         : null,
     swapUsdValue: num(q.swapUsdValue),
     contextSlot: q.contextSlot ?? 0,
@@ -154,6 +157,8 @@ export function swapFeeLines(args: {
   quote: SwapQuoteDto
   outputDecimals: number
   outputSymbol: string
+  /** Decimals of the direction-aware fee mint; defaults to outputDecimals. */
+  feeDecimals?: number
   cuLimit: number
   priorityMicroLamports: bigint
 }): FeeLine[] {
@@ -165,7 +170,7 @@ export function swapFeeLines(args: {
       label: `Cantle swap fee (${(fee.bps / 100).toFixed(2)}%)`,
       amountAtomic: BigInt(fee.amountAtomic),
       mint: fee.mint,
-      decimals: args.outputDecimals,
+      decimals: args.feeDecimals ?? args.outputDecimals,
       bps: fee.bps,
     })
   }

@@ -7,11 +7,7 @@ import { z } from "zod"
 import { atomicString, base58Address } from "@/lib/markets/dto"
 import { routeLabel, type MetisQuote } from "@/lib/swap/metis"
 import { executableVariants, assetByTicker } from "@/lib/stocks/registry"
-import {
-  atomicToShares,
-  rankBySharesOut,
-  SHARE_SCALE,
-} from "@/lib/stocks/shares"
+import { atomicToShares, rankBySharesOut } from "@/lib/stocks/shares"
 import type { TokenVariant } from "@/lib/stocks/types"
 
 export const stockRoutesQuerySchema = z.object({

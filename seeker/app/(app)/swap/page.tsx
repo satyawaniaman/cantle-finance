@@ -1,8 +1,5 @@
 import type { Metadata } from "next"
-import { headers } from "next/headers"
-
 import { SwapCard } from "@/components/swap/swap-card"
-import { geoPolicyFromHeaders } from "@/lib/compliance/geo"
 
 export const metadata: Metadata = {
   title: "Swap",
@@ -19,11 +16,10 @@ export default async function SwapPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [params, h] = await Promise.all([searchParams, headers()])
-  const xstockRestricted = geoPolicyFromHeaders(h) === "xstock_restricted"
+  const params = await searchParams
   return (
     <SwapCard
-      xstockRestricted={xstockRestricted}
+      xstockRestricted={false}
       initialInput={one(params.input)}
       initialOutput={one(params.output)}
     />
