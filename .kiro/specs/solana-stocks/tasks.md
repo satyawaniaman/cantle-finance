@@ -4,8 +4,12 @@ Design: `.kiro/specs/solana-stocks/design.md`. Paths are relative to `seeker/`
 unless they start with `.kiro/`. Handoffs go to
 `.kiro/specs/solana-stocks/handoffs/<task-id>.md`.
 
-- Branch `foundation`. No new dependencies in this spec (Hermes and Jupiter
-  are plain `fetch`). Only card 1.1 touches `package.json` (scripts only).
+- Branch `foundation`. No new dependencies in this spec (Jupiter Data API is
+  plain `fetch`). Only card 1.1 touches `package.json` (scripts only).
+- Locked user decisions: best-shares auto-select with manual override; no
+  geographic blocking (wallet sanctions screening remains); stock-buy fees in
+  the input mint; Jupiter Data API primary; all tokenized assets with at
+  least one verified variant.
 - Done_Gate per card: `bun run typecheck`, `bun run lint`, `bun run format`.
   `bun test` is required for 1.3, 1.4, 2.1, 2.2, 2.3, 4.3 (decimal/share math,
   compliance, tx build). Planner checkpoints add `format:check` and
@@ -15,18 +19,22 @@ unless they start with `.kiro/`. Handoffs go to
 ## Wave 0 — sources, decisions, contracts (gate: user sign-off)
 
 - [ ] 0.1 Source and legal pinning (research, no app code)
-  - For each of the six issuers: the official list URL/API, its format, how
-    a token is proven to be theirs (mint authority / scaled-UI authority /
-    vanity suffix), and the Solana mints for Backpack, Ondo, xStocks.
-  - From each Solana issuer's terms: excluded jurisdictions, with links and
-    quoted text. Ondo and Backpack are new; re-confirm Backed's list.
-  - Pyth Hermes feed ids for every Solana-executable ticker; session/hours
-    semantics; which tickers have no feed (→ fair value `—`).
-  - Confirm Metis ExactIn accepts an input-mint `feeAccount`; if not, record
-    the per-mint treasury ATA fallback and its rent cost.
+  - For each issuer in scope: the official list URL/API, its format, how a
+    token is proven to be theirs (mint authority / scaled-UI authority /
+    vanity suffix), and the Solana mint source for Backpack, Ondo, xStocks
+    and Shift.
+  - From each issuer's terms/docs: eligibility, redemption, trading-hours and
+    corporate-action links to display. These are disclosure inputs, not
+    geo-blocking inputs.
+  - Jupiter Data API coverage and contract: `/v1/rwas`, `/v1/rwas/{ticker}`,
+    `/v2/assets/stocks/24h`, pagination, schema stability, rate limits,
+    authentication requirements, update cadence and market-session semantics.
+  - Confirm Metis ExactIn accepts an input-mint `feeAccount` with a live
+    quote/build; if not, record the per-mint treasury ATA fallback and its
+    rent cost.
   - Owned: `.kiro/specs/solana-stocks/sources.md`
-  - Acceptance: every row has a source URL and a checked date. **User
-    confirms the jurisdiction lists and the fee approach before 1.4 merges.**
+  - Acceptance: every row has a source URL and a checked date. The fee path,
+    Jupiter Data API contract and catalog scale are signed off before Wave 1.
 
 - [ ] 0.2 Steering and shared contracts (Planner)
   - `product.md`: the four rules in design.md "Product rules"; launch scope
@@ -56,19 +64,24 @@ unless they start with `.kiro/`. Handoffs go to
     `executableVariants()`, `issuerCoverage(ticker)`.
   - `lib/stocks/registry.test.ts`: unique ids and mints; every executable
     variant is Solana + verified + token-2022 with decimals from chain; every
-    variant's ticker exists; current 10 xStocks mints are present unchanged.
-  - Asset logos `public/logos/stocks/*`.
+    variant's ticker exists; current 10 xStocks mints are present unchanged;
+    every asset has at least one variant (zero-variant Jupiter rows are not
+    written to the launch registry).
+  - Asset icons come from Jupiter Data API URLs with initials fallback; no
+    500+ hand-downloaded logo files.
   - `package.json`: `stocks:sync`, `check:stocks` scripts only.
   - Owned: the files above, `package.json`
 
 - [ ] 1.2 Issuer records                              Depends on: 0.1, 0.2
-  - `lib/stocks/issuers.ts`: the six `Issuer` records with `facts` (each
-    with source + checkedAt) from 0.1; `blockedCountries` imported from
-    `lib/compliance/issuer-geo.ts` (1.4).
-  - Issuer logos `public/logos/issuers/*`.
+  - `lib/stocks/issuers.ts`: base `Issuer` records for xStocks, Ondo,
+    Backpack, Robinhood, Coinbase, bStocks and Shift, with `facts` (each
+    with source + checkedAt) from 0.1. `blockedCountries` is informational
+    copy data only and does not come from compliance enforcement code.
+  - Generated registry sync may add future Solana issuers with a minimal
+    record; missing facts render as "not reviewed yet", never invented copy.
+  - Issuer logos `public/logos/issuers/*` for known issuers, initials
+    fallback for generated future issuers.
   - Owned: `lib/stocks/issuers.ts`, `public/logos/issuers/**`
-  - Note: imports `ISSUER_BLOCKED_COUNTRIES` whose signature is fixed here:
-    `Record<IssuerId, readonly string[]>`.
 
 - [ ] 1.3 Share math                                  Depends on: 0.2
   - `lib/stocks/shares.ts`: `parseMultiplier(s): bigint` (1e18 scale,
@@ -81,28 +94,33 @@ unless they start with `.kiro/`. Handoffs go to
     pending-timestamp boundary, ranking ties, rounding never overstates.
   - Owned: `lib/stocks/shares.ts`, `lib/stocks/shares.test.ts`
 
-- [ ] 1.4 Per-issuer compliance                       Depends on: 0.1 (user-confirmed lists), 0.2
-  - `lib/compliance/issuer-geo.ts` (zero imports, proxy-safe):
-    `ISSUER_BLOCKED_COUNTRIES`, `restrictedIssuers(country, region)`.
-  - `geo.ts`: `xstock_restricted` derived from the xStocks list (no
-    behaviour change for lending).
-  - `pipeline.ts`: `checkBuild({ owner, termsVersion, issuers })` refuses
-    when any touched issuer is restricted for the visitor (451).
-  - `terms.ts` + `terms-gate.tsx`: per-issuer attestation, stored per issuer;
-    existing xStock attestation migrates to `xstocks`.
-  - Tests: `geo.test.ts`, `pipeline.test.ts` cover each issuer, US
-    territories, missing country, and the unchanged lending policy.
-  - Owned: `lib/compliance/issuer-geo.ts`, `lib/compliance/geo.ts`,
+- [ ] 1.4 Compliance posture and disclosures           Depends on: 0.1, 0.2
+  - `lib/compliance/issuer-policy.ts` (zero imports, proxy-safe): issuer
+    policy types, an empty default restriction set for secondary-market
+    swaps, and helpers that keep the policy configurable.
+  - `geo.ts`/`pipeline.ts`: remove stock-swap country/issuer blocking while
+    preserving wallet sanctions screening, terms checks, rate limits and the
+    ability to re-enable restrictions later. Decide and document the lending
+    policy explicitly in Wave 0.
+  - `terms.ts` + `terms-gate.tsx`: replace per-country/issuer blocking copy
+    with user responsibility for issuer eligibility/redemption terms.
+  - Tests: sanctions path unchanged, missing country allowed, stock mints not
+    refused because of geography, existing non-stock safety controls intact.
+  - Owned: `lib/compliance/issuer-policy.ts`, `lib/compliance/geo.ts`,
     `lib/compliance/geo.test.ts`, `lib/compliance/pipeline.ts`,
     `lib/compliance/pipeline.test.ts`, `lib/compliance/terms.ts`,
     `components/compliance/terms-gate.tsx`, `hooks/use-terms.ts`
 
-- [ ] 1.5 Fair value                                   Depends on: 0.1, 0.2
-  - `lib/stocks/fair-value.server.ts`: Hermes REST `latest_price_updates`
-    for many feeds in one call, 15 s cache, confidence and publish-time
-    checks, market session; stale or missing → `null` with a reason.
-  - `lib/stocks/fair-value.test.ts` with recorded fixtures.
-  - Owned: those two files, `lib/stocks/__fixtures__/hermes-*.json`
+- [ ] 1.5 Jupiter stock market data                   Depends on: 0.1, 0.2
+  - `lib/stocks/jupiter-data.server.ts`: plain-fetch Jupiter Data API client
+    for `/v1/rwas`, `/v1/rwas/{ticker}` and `/v2/assets/stocks/24h`; zod
+    schemas, pagination, cache, timeout, redacted errors.
+  - `lib/stocks/fair-value.server.ts`: adapter exposing fair value, market
+    session, token liquidity/price, execution kind and redemption metadata
+    from Jupiter Data API; stale or missing → `null` with a reason.
+  - `lib/stocks/fair-value.test.ts` with recorded fixtures, including RFQ
+    Ondo rows, closed-market rows and missing/stale data.
+  - Owned: those files plus `lib/stocks/__fixtures__/jupiter-rwas-*.json`
 
 ## Wave 2 — server read layer and Solana execution plumbing
 
@@ -116,13 +134,13 @@ unless they start with `.kiro/`. Handoffs go to
     7d spark) and `app/api/stocks/[ticker]/route.ts` (one asset, every
     variant incl. non-Solana with `executable: false`).
   - `hooks/use-stocks.ts`: `useStocks()`, `useStock(ticker)`.
-  - Read routes use `withCompliance("read")`; restricted issuers' variants
-    are still listed but flagged `restricted: true` (no quotes).
+  - Read routes use `withCompliance("read")`; all variants are still listed;
+    issuer eligibility notes are disclosure metadata, not blocks.
   - Owned: the files above
 
 - [ ] 2.2 Route comparison                            Depends on: 1.1, 1.3, 1.4
   - `lib/stocks/routes.server.ts`: for an input token, amount and real
-    asset, quote Metis once per executable, unrestricted variant (parallel,
+    asset, quote Metis once per executable variant (parallel,
     capped at 4, 8 s timeout each), convert `outAmount` to real shares with
     the live multiplier, rank, label `best`, include fee, price impact,
     route label, quote time. Sell direction: variant → USDC/SOL.
@@ -132,15 +150,15 @@ unless they start with `.kiro/`. Handoffs go to
     where the larger token amount loses), failures become `no_route` rows.
   - Owned: the files above
 
-- [ ] 2.3 Swap and fee plumbing                       Depends on: 1.1, 1.4, 0.1 (fee decision)
+- [ ] 2.3 Swap and fee plumbing                       Depends on: 1.1, 1.4, 0.1 (verified fee path)
   - `lib/swap/tokens.ts`: stock entries come from `executableVariants()`;
     `SwapToken` gains `stock: { ticker, issuer, variantId } | null`
     (replaces `xstock: boolean`; keep a derived `xstock` getter for callers).
-  - `app/api/swap/quote/route.ts`, `app/api/swap/build/route.ts`: per-issuer
-    checks via `checkBuild({ issuers })`; builds the exact selected mint.
+  - `app/api/swap/quote/route.ts`, `app/api/swap/build/route.ts`: compliance
+    checks via `checkBuild`; builds the exact selected mint.
   - `lib/swap/fee.server.ts`, `lib/fees/config.server.ts`: fee mint per the
     0.1 decision; `mintFeeBlockers` run for every stock mint.
-  - `app/(app)/swap/page.tsx`: pass restricted issuers instead of a boolean.
+  - `app/(app)/swap/page.tsx`: pass issuer/variant metadata instead of a boolean.
   - Tests: existing swap/metis tests pass; new cases for an Ondo (9 dec) and
     Backpack (6 dec) mint.
   - Owned: the files above
@@ -181,16 +199,19 @@ spec design. Each card ships its own `loading.tsx`/skeletons.
   - Owned: `app/(app)/issuers/page.tsx`, `app/(app)/issuers/[id]/page.tsx`,
     `app/(app)/issuers/loading.tsx`, `components/issuers/issuer-card.tsx`,
     `components/issuers/issuer-facts.tsx`, `components/issuers/issuer-assets.tsx`
-  - Acceptance: six issuers; "What you hold" with source + checked date;
-    asset table by depth with "Priced now" filter; information-only note.
+  - Acceptance: every registry issuer; "What you hold" with source + checked
+    date; asset table by depth with "Priced now" filter; information-only
+    eligibility/redemption note.
 
 - [ ] 3.4 Variant-aware swap and trade card           Depends on: 2.2, 2.3
   - Token picker: asset search, chain chips, variant rows (issuer, chain,
     truncated mint, check), "Your tokens" first when connected, "Popular"
-    otherwise; restricted issuers hidden with a one-line note.
+    otherwise; issuer eligibility shown as information, never a geo block.
   - Routes panel: ranked variants by real shares, `Most shares` label,
     fee/impact/ETA, refresh countdown; disconnected empty state with
-    Connect; the user's selection drives the build; CTA names the variant.
+    Connect. Default mode auto-selects the current best route while always
+    showing its exact issuer/mint; the user can pin another variant. The
+    selected exact mint drives the build; CTA names the variant.
   - `StockTradeCard({ ticker })` for the detail page (Buy/Sell).
   - Owned: `components/swap/swap-card.tsx`, `components/swap/token-select.tsx`,
     `components/swap/swap-preview.tsx`, `components/swap/routes-panel.tsx`,
@@ -236,14 +257,14 @@ spec design. Each card ships its own `loading.tsx`/skeletons.
   - Smoke: `/stocks`, a ticker per issuer, `/issuers`, each issuer, `/swap`
     with a stock output, APIs 200; unknown ticker 404.
   - Manual walkthrough, disconnected and connected, mirroring the Anystock
-    matrix: no fake zeros, quotes skeleton, CTA names variant, restricted
-    issuer hidden and refused server-side, reduced motion, mobile width.
+    matrix: no fake zeros, quotes skeleton, CTA names variant, issuer
+    eligibility disclosure visible, reduced motion, mobile width.
 
 ## Waves
 
 | Wave | Cards | Gate |
 |---|---|---|
-| 0 | 0.1, 0.2 | User confirms jurisdictions + fee approach |
+| 0 | 0.1, 0.2 | User confirms data contract + catalog scope |
 | 1 | 1.1, 1.2, 1.3, 1.4, 1.5 | Done_Gate + tests |
 | 2 | 2.1, 2.2, 2.3, 2.4 | Done_Gate + tests |
 | 3 | 3.1, 3.2, 3.3, 3.4, 3.5 | Done_Gate |
@@ -270,10 +291,10 @@ flowchart LR
 
 ## Definition of "Solana parity" (release criteria)
 
-For each of xStocks, Ondo and Backpack, every verified Solana variant:
+For every verified Solana issuer in the registry (currently xStocks, Ondo, Backpack and Shift), every verified Solana variant:
 1. is in the registry with proof and passes `check:stocks`;
 2. appears on `/stocks`, its asset page, its issuer page and the picker;
 3. is quoted and ranked by real shares on `/api/stocks/routes`;
 4. can be bought and sold (build + simulate) through the exact mint chosen;
 5. shows in the account panel in real shares using the live multiplier;
-6. is refused server-side for visitors its issuer excludes.
+6. displays issuer eligibility/redemption links and passes server-side sanctions screening without geographic blocking.

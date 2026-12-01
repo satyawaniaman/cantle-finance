@@ -2,17 +2,51 @@
 
 Status: plan, 2026-12-01. Research: `.kiro/specs/cantle-app/handoffs/anystock-ux-research.md`.
 
+## Locked product decisions (2026-12-01)
+
+These decisions supersede any conflicting text below:
+
+1. **Best-shares auto-select.** Cantle automatically selects the verified
+   Solana variant yielding the most real shares after price impact and fees.
+   The user can override the issuer/variant. The exact issuer, chain, symbol
+   and mint are always visible, and the build uses the exact variant shown;
+   there is never a silent issuer substitution at build time.
+2. **No geographic blocking.** Cantle is wallet-based and does not geo-block
+   countries or issuers. Compliance controls become configurable rather than
+   deleted: wallet sanctions screening, terms/risk disclosure, issuer
+   eligibility links and server-side transaction controls remain. Issuer
+   jurisdiction information is displayed as risk/eligibility information, not
+   used to block secondary-market swaps.
+3. **Swap fee mint.** For stock buys the platform fee is collected in the
+   input mint (normally USDC or SOL). For stock sells it is collected in the
+   output mint (also normally USDC or SOL). Wave 0 verifies the input-fee
+   path with a live Metis build.
+4. **Jupiter Data API primary.** Jupiter Data API (`https://datapi.jup.ag`)
+   is the primary fair-value and stock market-data source. Issuer official
+   lists and on-chain reads remain provenance/verification; Pyth is an
+   optional fallback/cross-check, not a launch dependency.
+5. **All tokenized assets.** The launch catalog targets every real asset
+   with at least one verified token variant, not a 44-asset Anystock-sized
+   subset. Current Jupiter data exposes about 1,729 real-asset rows, 549
+   assets with variants and 732 Solana variants across Backpack, Ondo,
+   xStocks and Shift. Registry sync must therefore be generated/data-driven,
+   not hand-curated.
+
 ## Goal
 
 Cantle treats a tokenized stock as **one real asset with many issuer × chain
 token variants**, the way Anystock does. At launch:
 
-- **Registry and UX are complete for all six issuers and all their chains**:
-  Backpack Securities, Ondo Global Markets, xStocks (Backed), Robinhood,
-  Coinbase, bStocks (BTech).
-- **Execution is Solana only**, at parity across the three Solana issuers:
-  xStocks, Ondo, Backpack. Every verified Solana variant can be quoted,
-  compared and bought or sold through Jupiter Metis.
+- **Registry and UX are complete for every supported issuer and chain**:
+  at minimum Backpack Securities, Ondo Global Markets, xStocks (Backed),
+  Robinhood, Coinbase and bStocks (BTech), plus additional Solana-executable
+  issuers surfaced by Jupiter's stock registry (currently Shift) when they
+  pass verification.
+- **Execution is Solana only**, at parity across every verified Solana
+  issuer in the registry (currently xStocks, Ondo, Backpack and Shift).
+  Every verified Solana variant can be quoted, compared and bought or sold
+  through Jupiter Metis when a route exists; illiquid/unroutable variants
+  show explicit reasons instead of pretending liquidity.
 - Variants on Ethereum, Base, BNB and Robinhood Chain are listed with issuer,
   chain, contract, explorer link and proof, and are marked "Solana only for
   now". No EVM wallet, signing, price read, or bridge in this spec.
@@ -48,12 +82,12 @@ Consequences:
 
 ## Product rules (new, go into `product.md`)
 
-- **The user picks the variant.** Consistent with "user picks the protocol":
-  Cantle ranks every Solana variant by real shares and labels the best one,
-  but the build uses the variant the user selected on screen. The CTA names
-  it: "Buy 0.0638 NVDA · xStocks". No silent issuer switch at build time; if
-  the selected variant's fresh quote is worse than the reviewed one beyond
-  slippage, the build fails, it does not reroute.
+- **Best-shares auto-select, manual override.** Cantle ranks every verified
+  Solana variant by real shares received and selects the best one by default.
+  The user can pin another issuer/variant. The CTA names the exact token:
+  "Buy 0.0638 NVDA · xStocks". No silent issuer switch at build time; if the
+  selected variant's fresh quote is worse than the reviewed one beyond
+  slippage, the build fails or asks for review, it does not reroute.
 - **Verified-only.** A variant is counted, quoted or routed only when it is on
   the issuer's official list *and* its on-chain fingerprint matches. Anything
   else is shown under "Not quoted right now" with a reason, never routed.
@@ -64,9 +98,9 @@ Consequences:
 ## Data model (`lib/stocks/types.ts`, pure)
 
 ```ts
-export type IssuerId = "xstocks" | "ondo" | "backpack" | "robinhood" | "coinbase" | "bstocks"
+export type IssuerId = "xstocks" | "ondo" | "backpack" | "robinhood" | "coinbase" | "bstocks" | "shift"
 export type ChainId = "solana" | "ethereum" | "base" | "bnb" | "robinhood"
-export type AssetKind = "stock" | "etf" | "private"
+export type AssetKind = "stock" | "etf" | "commodity" | "private"
 
 export interface Issuer {
   id: IssuerId
@@ -78,7 +112,7 @@ export interface Issuer {
   logo: string
   /** Plain-language "What you hold" rows, each with a source and checkedAt. */
   facts: readonly IssuerFact[]
-  /** ISO-3166 alpha-2 codes the issuer does not offer to. Legal-reviewed. */
+  /** Issuer-published exclusions, informational only; not used for geo-blocking. */
   blockedCountries: readonly string[]
 }
 export interface IssuerFact {
@@ -147,11 +181,11 @@ display only (`solana-tx-rules.md`).
 
 | Data | Source | Notes |
 |---|---|---|
-| Variant list | Each issuer's official list (Wave 0 pins the exact URL/API per issuer) | Committed as `lib/stocks/registry.data.ts`, regenerated by `bun run stocks:sync`, never fetched at request time |
+| Variant list | Each issuer's official list plus Jupiter RWA/token data as cross-check (Wave 0 pins the exact URL/API per issuer) | Committed as `lib/stocks/registry.data.ts`, regenerated by `bun run stocks:sync`, never fetched at request time |
 | Cross-check | Jupiter token API tags (`xstocks`, `ondo`, `backpack` + `verified`), on-chain mint read | Mismatch → `fingerprint_mismatch`, not routed |
 | Multiplier | Mint account ScaledUiAmountConfig (live) | Honour `newMultiplierEffectiveTimestamp` |
 | Token price | Jupiter price v3 (already used, `lib/jupiter/api.server.ts`) | |
-| Fair value | Pyth equity feeds via Hermes REST (no new dependency) | Session-aware; stale → `—` |
+| Fair value and stock market data | Jupiter Data API (`datapi.jup.ag`) primary | `/v1/rwas`, `/v1/rwas/{ticker}`, `/v2/assets/stocks/24h`; session-aware; stale → `—` |
 | Depth | Jupiter token API `liquidity` | Display; ranking uses real quotes |
 | Route | Jupiter Metis `/quote` per variant | Only Metis (product.md). Multi-aggregator (DFlow/Titan/OKX) is out of scope |
 
@@ -170,26 +204,39 @@ event props).
 
 ## Compliance
 
-- `geo.ts` gains a per-issuer rule: `restrictedIssuers(country): Set<IssuerId>`
-  from `Issuer.blockedCountries`. The existing `xstock_restricted` policy is
-  kept for lending (it means "xStocks restricted") and computed from the same
-  data.
-- Every stock route and build checks the variant's issuer, not a global flag.
-- The terms gate's xStock attestation becomes a per-issuer attestation
-  ("I am not a person the issuer excludes"), recorded per issuer.
-- **The blocked-country lists for Ondo and Backpack are a legal input.** Wave 0
-  collects them from issuer terms with sources; the user confirms before
-  Wave 1 merges. Agents never guess a jurisdiction rule.
+Product decision: **no geographic blocking**. Cantle is wallet-based and does
+not use country or issuer geo rules to hide or refuse secondary-market stock
+swaps. This matches the wallet-native product direction and Jupiter's public
+stance that trading on Jupiter itself does not require KYC, while issuer
+terms still apply.
+
+Required posture:
+
+- Keep the compliance pipeline configurable; do not rip it out. Geo/issuer
+  restriction sets are empty for stock swapping, but the machinery remains
+  available if policy changes.
+- Wallet sanctions screening still runs server-side before every transaction
+  build. This is distinct from country geo-blocking.
+- Terms and risk copy state that Cantle routes secondary-market swaps only,
+  does not issue or redeem tokenized stocks, does not determine user
+  eligibility, and that issuer terms may restrict holding or redemption.
+- Issuer pages and asset variant rows link to issuer eligibility/redemption
+  terms. This information is disclosure, not a block.
+- Existing xStock lending behaviour is re-evaluated in Wave 0: either the
+  same unrestricted policy applies there too, or the lending-only restriction
+  is explicitly documented as a venue constraint. No silent inconsistency.
 
 ## Fees
 
 Today the swap platform fee is charged in the output mint (treasury ATA per
-mint). With ~90 Solana stock mints that means ~90 Token-2022 treasury ATAs.
-Plan: for stock **buys** charge the fee in the input mint (USDC/SOL — ATAs
-already exist); for stock **sells** the output is already USDC/SOL. Wave 0
-confirms Metis accepts an input-mint `feeAccount` for ExactIn; if not,
-fallback is per-mint treasury ATAs created by the user (ops script builds them
-unsigned). `mintFeeBlockers` must pass for every stock mint either way.
+mint). With hundreds of Solana stock mints that would mean hundreds of
+Token-2022 treasury ATAs. Locked decision: for stock **buys** charge the fee
+in the input mint (normally USDC/SOL — ATAs already exist); for stock
+**sells** charge it in the output mint (also normally USDC/SOL). Wave 0
+verifies the input-mint `feeAccount` path with a live Metis quote/build. If
+Jupiter rejects it, the fallback is per-mint treasury ATAs created by the
+user (ops script builds them unsigned). `mintFeeBlockers` must pass for every
+stock mint either way.
 
 ## UX surfaces
 
