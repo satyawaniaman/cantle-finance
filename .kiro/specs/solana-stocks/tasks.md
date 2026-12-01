@@ -124,7 +124,7 @@ unless they start with `.kiro/`. Handoffs go to
 
 ## Wave 2 — server read layer and Solana execution plumbing
 
-- [ ] 2.1 Snapshots API                               Depends on: 1.1, 1.3, 1.5
+- [x] 2.1 Snapshots API                               Depends on: 1.1, 1.3, 1.5
   - `lib/stocks/snapshot.server.ts`: one batched `getMultipleAccounts` for
     every executable mint (multiplier, paused), Jupiter price v3 and token
     API liquidity, fair value, premium, reasons. 30 s cache.
@@ -138,7 +138,7 @@ unless they start with `.kiro/`. Handoffs go to
     issuer eligibility notes are disclosure metadata, not blocks.
   - Owned: the files above
 
-- [ ] 2.2 Route comparison                            Depends on: 1.1, 1.3, 1.4
+- [x] 2.2 Route comparison                            Depends on: 1.1, 1.3, 1.4
   - `lib/stocks/routes.server.ts`: for an input token, amount and real
     asset, quote Metis once per executable variant (parallel,
     capped at 4, 8 s timeout each), convert `outAmount` to real shares with
@@ -150,7 +150,7 @@ unless they start with `.kiro/`. Handoffs go to
     where the larger token amount loses), failures become `no_route` rows.
   - Owned: the files above
 
-- [ ] 2.3 Swap and fee plumbing                       Depends on: 1.1, 1.4, 0.1 (verified fee path)
+- [x] 2.3 Swap and fee plumbing                       Depends on: 1.1, 1.4, 0.1 (verified fee path)
   - `lib/swap/tokens.ts`: stock entries come from `executableVariants()`;
     `SwapToken` gains `stock: { ticker, issuer, variantId } | null`
     (replaces `xstock: boolean`; keep a derived `xstock` getter for callers).
@@ -163,7 +163,7 @@ unless they start with `.kiro/`. Handoffs go to
     Backpack (6 dec) mint.
   - Owned: the files above
 
-- [ ] 2.4 Balances in real shares and lending compat  Depends on: 1.1, 1.3
+- [x] 2.4 Balances in real shares and lending compat  Depends on: 1.1, 1.3
   - `lib/solana/balances.server.ts`: known mints from the registry; each
     stock balance carries `variantId`, `multiplier`, `sharesScaled`.
   - `lib/jupiter/xstocks.ts`: `XSTOCKS` derived from registry variants whose
