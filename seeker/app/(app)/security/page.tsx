@@ -57,7 +57,9 @@ export default function SecurityPage() {
         ) ?? null,
       kind: "account" as const,
     },
-  ]
+  ].flatMap((row) =>
+    row.address === null ? [] : [{ ...row, address: row.address }]
+  )
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -66,10 +68,14 @@ export default function SecurityPage() {
       />
       <ControlList />
       <AuditsTable />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <AddressesCard rows={rows} />
+      {rows.length === 0 ? (
         <ReportCard />
-      </div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <AddressesCard rows={rows} />
+          <ReportCard />
+        </div>
+      )}
     </div>
   )
 }

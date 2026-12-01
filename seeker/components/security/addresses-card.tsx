@@ -1,10 +1,10 @@
 import { IconExternalLink } from "@tabler/icons-react"
 
-// Cantle's public addresses (design §20.2), each with a Solscan link or
-// "Not configured yet".
+// Cantle's configured public addresses (design §20.2), each with a Solscan
+// link. Rows whose env var is unset are filtered out by the page.
 export interface AddressRow {
   label: string
-  address: string | null
+  address: string
   kind: "account" | "token"
 }
 
@@ -25,21 +25,15 @@ export function AddressesCard({ rows }: { rows: readonly AddressRow[] }) {
           >
             <dt className="text-muted-foreground">{r.label}</dt>
             <dd className="min-w-0 font-mono">
-              {r.address ? (
-                <a
-                  href={`https://solscan.io/${r.kind}/${r.address}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 break-all text-primary"
-                >
-                  {r.address}
-                  <IconExternalLink aria-hidden className="size-3.5 shrink-0" />
-                </a>
-              ) : (
-                <span className="font-sans text-muted-foreground">
-                  Not configured yet
-                </span>
-              )}
+              <a
+                href={`https://solscan.io/${r.kind}/${r.address}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 break-all text-primary"
+              >
+                {r.address}
+                <IconExternalLink aria-hidden className="size-3.5 shrink-0" />
+              </a>
             </dd>
           </div>
         ))}

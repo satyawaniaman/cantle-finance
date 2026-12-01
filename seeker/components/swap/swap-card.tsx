@@ -401,7 +401,7 @@ export function SwapCard({
         ) : null}
 
         <p className="text-xs text-muted-foreground">
-          Routed by Jupiter. Cantle adds a{" "}
+          Cantle adds a{" "}
           {quoted?.platformFee
             ? `${(quoted.platformFee.bps / 100).toFixed(2)}%`
             : "small"}{" "}

@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  IconLayoutDashboard,
-  IconPigMoney,
-  IconRefresh,
-  IconWallet,
-} from "@tabler/icons-react"
+import { IconPigMoney, IconRefresh, IconWallet } from "@tabler/icons-react"
 import { useState } from "react"
 
 import {
@@ -36,10 +31,10 @@ import type { MarketId } from "@/lib/markets/types"
 import { useActiveSolanaWallet } from "@/lib/privy/wallet"
 
 // The right-rail account panel (design §3.7, AC-5e.1, AC-5e.2): a venue
-// filter and an Overview toggle, the overview card, then "Positions |
-// Wallet" underline tabs holding the deposited and borrowed lists and the
-// wallet balances. Sticky beside the table from lg. Disconnected, it asks
-// the visitor to connect; connected with no positions, to deposit.
+// filter, the overview card, then "Positions | Wallet" underline tabs
+// holding the deposited and borrowed lists and the wallet balances. Sticky
+// beside the table from lg. Disconnected, it asks the visitor to connect;
+// connected with no positions, to deposit.
 
 type VenueFilter = "all" | MarketId
 
@@ -63,7 +58,6 @@ export function AccountPanel() {
   const positions = usePositions(owner)
   const balances = useBalances(owner)
   const [venue, setVenue] = useState<VenueFilter>("all")
-  const [overview, setOverview] = useState(true)
   const enter = useFirstLoadEnter(!positions.isPending)
 
   if (owner === null) {
@@ -119,22 +113,13 @@ export function AccountPanel() {
                 ))}
               </SelectContent>
             </Select>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-pressed={overview}
-              onClick={() => setOverview((o) => !o)}
-            >
-              <IconLayoutDashboard aria-hidden />
-              Overview
-            </Button>
           </div>
         </div>
 
         {positions.isPending ? (
           <div aria-busy="true">
             <span className="sr-only">Loading positions</span>
-            {overview ? <OverviewSkeleton /> : null}
+            <OverviewSkeleton />
           </div>
         ) : positions.isError ? (
           <div
@@ -162,14 +147,14 @@ export function AccountPanel() {
               className="py-8"
             />
           </div>
-        ) : overview ? (
+        ) : (
           <div
             className={enter.className}
             onAnimationEnd={enter.onAnimationEnd}
           >
             <OverviewCard positions={shown} />
           </div>
-        ) : null}
+        )}
 
         {degraded.length > 0 ? (
           <p

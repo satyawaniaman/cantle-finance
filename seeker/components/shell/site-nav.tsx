@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 
-// The top nav (design.md "Layout"): the Cantle mark, five primary links,
+// The top nav (design.md "Layout"): the Cantle mark, three primary links,
 // and a "Resources" menu with Security, Docs, the content routes and the
 // X / Telegram links. The active link is brighter text, with no pill. On the
 // right: refresh, network status and the wallet button. Below lg every
