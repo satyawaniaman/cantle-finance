@@ -39,10 +39,6 @@ Describe these in the present tense, as features of the app.
   shows that state in words and won't build a transaction against a stale or
   paused market.
 
-### Pools
-- Every venue market and vault Cantle supports, with its TVL and your
-  equity in it.
-
 ### Portfolio and health
 - Your positions on Kamino and Jupiter Lend in one panel: deposits, debt,
   health factor, and wallet balances, on current on-chain values.
@@ -51,6 +47,23 @@ Describe these in the present tense, as features of the app.
 - Swap tokens, including buying tokenized stocks, through Jupiter's
   routing. Cantle doesn't run its own router.
 - The quote, including every fee, is shown before you sign.
+
+### $CANTLE
+- See "Token" below. The $CANTLE page shows price, FDV, annualized revenue,
+  a revenue chart, every buyback, and staking.
+
+### Security
+- Venue audits, Cantle's non-custodial design, treasury and multisig
+  addresses, and a bug bounty contact.
+
+## After launch
+
+Cut from the minimal launch on 2026-12-01 (fast-follow). Don't describe
+these as live features until they ship.
+
+### Pools
+- Every venue market and vault Cantle supports, with its TVL and your
+  equity in it.
 
 ### Rewards
 - Points for app activity, from transactions that confirmed on-chain and
@@ -61,18 +74,10 @@ Describe these in the present tense, as features of the app.
 - Don't state a points-to-token conversion. Say "no relationship between
   points and the token exists at launch".
 
-### $CANTLE
-- See "Token" below. The $CANTLE page shows price, FDV, annualized revenue,
-  a revenue chart, every buyback, and staking.
-
-### Security
-- Venue audits, Cantle's non-custodial design, treasury and multisig
-  addresses, and a bug bounty contact.
-
 ## Token
 
 - **$CANTLE**: fixed supply **1,000,000,000**.
-- Launches **4 November 2026** as a **direct open-market launch** in a
+- Launches **22 December 2026** as a **direct open-market launch** in a
   **Meteora DAMM v2** pool with a **flat 2% trading fee** — no fee scheduler.
   No presale, no private round, no ICO — nothing is sold before launch.
 - Team allocation: **5% of supply, vested linearly over 6 months, no cliff**.

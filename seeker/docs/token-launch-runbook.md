@@ -6,8 +6,8 @@ and never signs or sends. Signing happens in Squads (or, for referrer
 state creation, with the ops wallet). Agents never run any of these steps
 against production; the owners do.
 
-Launch facts (from `lib/token/cantle.ts`, matching the launch post): 4
-November 2026, Meteora DAMM v2, 1,000,000,000 $CANTLE fixed supply, 2%
+Launch facts (from `lib/token/cantle.ts`, matching the launch post): 22
+December 2026, Meteora DAMM v2, 1,000,000,000 $CANTLE fixed supply, 2%
 pool fee, 5% team vested linearly over six months with no cliff, no
 presale.
 
@@ -154,8 +154,9 @@ the vault. Import into Squads and execute. Nothing to withdraw while
 
 ## 12. Points database
 
-Before setting `DATABASE_URL` in production, the owner runs
+Rewards is not part of the launch (fast-follow, cut on 2026-12-01): its
+routes, UI and cron were removed, and `lib/points` is kept for when it
+ships. `bun run migrate:points`, `DATABASE_URL` and `CRON_SECRET` are needed
+only then. Before setting `DATABASE_URL` in production, the owner runs
 `bun run migrate:points` once against that database (agents never run it).
-It only creates tables and indexes (`if not exists`). Without
-`DATABASE_URL`, Rewards shows "Rewards are not live yet" and every rewards
-route answers 503.
+It only creates tables and indexes (`if not exists`).

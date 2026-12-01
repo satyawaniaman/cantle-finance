@@ -33,23 +33,20 @@ stays native on the venue that holds it.
    Lend); a summary strip (total deposits, total borrows, TVL); grouped,
    sortable asset rows with Asset/price, Deposits, Borrows, Max LTV /
    liquidation threshold, Deposit APY, and Borrow APY, with tooltips.
-3. **Pools**: every venue market or vault with its TVL and "your equity".
-4. **Full lifecycle** in an action box: deposit, withdraw, borrow, repay.
+3. **Full lifecycle** in an action box: deposit, withdraw, borrow, repay.
    The preview shows amounts, each fee as its own line, health factor
    before and after, liquidation price, and rate impact where available.
-5. **Account panel and portfolio** (right rail): per-venue positions,
+4. **Account panel and portfolio** (right rail): per-venue positions,
    deposited and borrowed lists, health factor, and Token-2022-aware
    wallet balances.
-6. **Swap** (`/swap`): Jupiter Metis with Cantle's platform fee.
-7. **Rewards**: off-chain points with points/day, rank, a pseudonymous
-   leaderboard (truncated wallets), and referral codes.
-8. **$CANTLE**: token price and FDV, annualized revenue, a revenue chart, the
+5. **Swap** (`/swap`): Jupiter Metis with Cantle's platform fee.
+6. **$CANTLE**: token price and FDV, annualized revenue, a revenue chart, the
    buyback table, and staking.
-9. **Security**: venue audits, Cantle's non-custodial design, treasury and
+7. **Security**: venue audits, Cantle's non-custodial design, treasury and
    multisig addresses, bug bounty contact.
-10. **Compliance**: ToS, privacy, and risk pages; the terms gate; geo-block;
-    sanctions screening (see `single-app.md`).
-11. Content routes: docs, blog, whitepaper, about, legal.
+8. **Compliance**: ToS, privacy, and risk pages; the terms gate; geo-block;
+   sanctions screening (see `single-app.md`).
+9. Content routes: docs, blog, whitepaper, about, legal.
 
 ## Comparison
 
@@ -72,7 +69,7 @@ on one APY basis (`solana-tx-rules.md`: Jupiter nominal bps →
 - Small fees: the Kamino referrer share, a Cantle origination fee on
   borrows, and a swap platform fee. The fee rules are in
   `solana-tx-rules.md`, "Revenue fees".
-- **$CANTLE** (1B fixed supply, launching 4 Nov 2026 in a Meteora DAMM v2
+- **$CANTLE** (1B fixed supply, launching 22 Dec 2026 in a Meteora DAMM v2
   pool, 5% to the team vested linearly over 6 months, per
   `content/blog/cantle-token-launch.tsx`). Value accrual:
   - A weekly buyback from a share of fee revenue, executed from a Squads
@@ -88,6 +85,9 @@ on one APY basis (`solana-tx-rules.md`: Jupiter nominal bps →
   investment advice, no promise of returns" disclosure.
 
 ## Points
+
+Fast-follow: not live at launch. `lib/points` is kept; the routes and UI
+were removed on 2026-12-01.
 
 - Off-chain, in Postgres. Points accrue only from confirmed transactions that
   the server verifies: fetch the signature, check it succeeded, check the
@@ -108,7 +108,8 @@ on one APY basis (`solana-tx-rules.md`: Jupiter nominal bps →
 ## Not in this launch (fast-follow)
 
 cantleSOL via Sanctum, Kamino Multiply/leverage, a curated Kamino vault,
-bridge-in (Mayan/deBridge), TP/SL orders. See `seeker/docs/roadmap.md`.
+bridge-in (Mayan/deBridge), TP/SL orders, the Pools page, and
+Rewards/points (UI, API, cron). See `seeker/docs/roadmap.md`.
 
 ## Non-goals
 

@@ -14,7 +14,7 @@ const POST = join(
 )
 
 const STRINGS: string[] = [
-  "4 November 2026",
+  "22 December 2026",
   "Meteora DAMM v2",
   "1,000,000,000",
   "2%",

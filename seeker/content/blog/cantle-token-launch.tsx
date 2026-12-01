@@ -13,7 +13,7 @@ import type { BlogPostMeta } from "@/content/blog"
 
 export const meta: BlogPostMeta = {
   slug: "cantle-token-launch",
-  title: "$CANTLE launches 4 November on Meteora DAMM v2",
+  title: "$CANTLE launches 22 December on Meteora DAMM v2",
   description:
     "One billion tokens, a direct open-market launch and a flat 2% pool fee — no presale, no private round, no ICO. What is decided, and what publishes at launch.",
   date: "2026-10-13",
@@ -23,14 +23,14 @@ export default function CantleTokenLaunch() {
   return (
     <>
       <Callout>
-        Update, 30 October 2026: $CANTLE&apos;s mechanics (weekly buybacks,
-        burns, and staker rewards) are now documented in{" "}
-        <TextLink href="/docs/token">the token docs</TextLink>. Waitlist points
-        are now Rewards points, and they still do not convert into $CANTLE.
+        Update, 1 December 2026: the launch date is now 22 December 2026.
+        Everything else below is unchanged. $CANTLE&apos;s mechanics (weekly
+        buybacks, burns, and staker rewards) are documented in{" "}
+        <TextLink href="/docs/token">the token docs</TextLink>.
       </Callout>
 
       <Lead>
-        $CANTLE goes from a plan to a market on 4 November 2026: one billion
+        $CANTLE goes from a plan to a market on 22 December 2026: one billion
         tokens, launched straight into a public liquidity pool on Solana. No
         presale, no private round, no ICO — the first buyer and the millionth
         trade on the same market.
@@ -42,7 +42,7 @@ export default function CantleTokenLaunch() {
           <Strong>Supply.</Strong> <Num>1,000,000,000</Num> $CANTLE, fixed.
         </ListItem>
         <ListItem>
-          <Strong>Date.</Strong> 4 November 2026.
+          <Strong>Date.</Strong> 22 December 2026.
         </ListItem>
         <ListItem>
           <Strong>Venue.</Strong> A Meteora DAMM v2 liquidity pool — a direct
@@ -81,9 +81,9 @@ export default function CantleTokenLaunch() {
         market are the team&apos;s, and those vest over six months.
       </P>
       <P>
-        One thing worth saying directly: Rewards points do not convert into
-        $CANTLE. Points track app activity. They are not a claim on the token,
-        and no relationship between the two exists at launch.
+        One thing worth saying directly: Points, including waitlist points, do
+        not convert into $CANTLE. They are not a claim on the token, and no
+        relationship between the two exists at launch.
       </P>
 
       <H2>What publishes at launch</H2>
@@ -114,7 +114,7 @@ export default function CantleTokenLaunch() {
 
       <Callout variant="warning">
         Nothing on this site is an offer to sell, or a solicitation to buy, any
-        token or security. Anyone selling a Cantle token before 4 November is
+        token or security. Anyone selling a Cantle token before 22 December is
         not us.
       </Callout>
     </>

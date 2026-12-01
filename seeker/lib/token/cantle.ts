@@ -3,7 +3,7 @@
 // it, so the page and the announcement cannot drift apart.
 
 export const CANTLE_LAUNCH = {
-  date: "2026-11-04",
+  date: "2026-12-22",
   venue: "Meteora DAMM v2",
   totalSupply: 1_000_000_000,
   poolFeePct: 2,
@@ -13,7 +13,7 @@ export const CANTLE_LAUNCH = {
 } as const
 
 export const CANTLE_LAUNCH_COPY = {
-  date: "4 November 2026",
+  date: "22 December 2026",
   venue: "Meteora DAMM v2",
   supply: "1,000,000,000",
   poolFee: "2%",
