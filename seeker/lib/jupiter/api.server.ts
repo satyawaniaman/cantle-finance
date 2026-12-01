@@ -109,3 +109,54 @@ export async function fetchUsdPrices(
   }
   return out
 }
+
+const liquidityCache = new Map<string, { at: number; usd: number | null }>()
+const TOKEN_SEARCH_MINTS_PER_CALL = 100
+
+/**
+ * Total liquidity in USD per mint from the Jupiter Token API
+ * (`/tokens/v2/search`), cached on the same cadence as price v3. Mint batches
+ * are the API's documented maximum of 100 addresses; a missing row or a
+ * non-finite liquidity value maps to null. Display/depth only — never a
+ * substitute for a real swap quote.
+ */
+export async function fetchTokenLiquidity(
+  mints: readonly string[]
+): Promise<Map<string, number | null>> {
+  const now = Date.now()
+  const out = new Map<string, number | null>()
+  const missing: string[] = []
+  for (const mint of new Set(mints)) {
+    const hit = liquidityCache.get(mint)
+    if (hit && now - hit.at < PRICE_TTL_MS) out.set(mint, hit.usd)
+    else missing.push(mint)
+  }
+
+  for (let i = 0; i < missing.length; i += TOKEN_SEARCH_MINTS_PER_CALL) {
+    const ids = missing.slice(i, i + TOKEN_SEARCH_MINTS_PER_CALL)
+    const rows = await jupiterGetJson<unknown>(
+      `/tokens/v2/search?query=${ids.join(",")}`
+    )
+    if (!Array.isArray(rows))
+      throw new JupiterApiError("/tokens/v2/search", null)
+    const byMint = new Map<string, number | null>()
+    for (const row of rows) {
+      if (typeof row !== "object" || row === null) continue
+      const id = (row as { id?: unknown }).id
+      const liquidity = (row as { liquidity?: unknown }).liquidity
+      if (typeof id !== "string") continue
+      byMint.set(
+        id,
+        typeof liquidity === "number" && Number.isFinite(liquidity)
+          ? liquidity
+          : null
+      )
+    }
+    for (const mint of ids) {
+      const value = byMint.get(mint) ?? null
+      liquidityCache.set(mint, { at: now, usd: value })
+      out.set(mint, value)
+    }
+  }
+  return out
+}
