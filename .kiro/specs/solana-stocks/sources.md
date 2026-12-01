@@ -321,11 +321,18 @@ amounts are verified by simulation in the first Wave 1 integration test
   staleness flag.
 - **S2 — partially resolved.** A Jupiter Portal API key is required for
   production (portal.jup.ag; one key covers every Jupiter API; env var
-  `JUPITER_API_KEY` already wired). Recommended tier Developer (10 RPS);
+  `JUPITER_API_KEY` already wired). **Key type: Server key** — every Jupiter
+  call in Cantle is made server-side (`lib/**/*.server.ts`), never from the
+  browser/app, and only Server keys use the organization's rate limits.
+  Publishable keys are for embedding in user-facing clients and only get
+  keyless rate limits plus attribution — wrong fit for this architecture.
+  Never expose the Server key client-side; it stays in `.env.local` /
+  deployment secrets, uncommitted. Recommended tier Developer (10 RPS);
   keyless 0.5 RPS is per-IP and unworkable because the server proxies all
-  users. Owner/tier purchase deferred to launch ops. Fair-value staleness:
-  displays flip to `—` when stocks24h `updatedAt` is older than 15 minutes;
-  missing `marketSession` means unknown session, never assume open.
+  users. Free tier is fine for development. Owner/tier purchase deferred to
+  launch ops. Fair-value staleness: displays flip to `—` when stocks24h
+  `updatedAt` is older than 15 minutes; missing `marketSession` means unknown
+  session, never assume open.
 - **S5 — resolved: confirmed.** Fee previews recompute in input-mint terms
   (bps × input amount) rather than echoing the quote's output-denominated
   `platformFee.amount`; exact on-chain fee amounts are simulation-verified in
