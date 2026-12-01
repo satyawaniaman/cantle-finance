@@ -38,8 +38,12 @@ export type FeatureArea =
  */
 export interface BorrowRevenueProps {
   protocol: Protocol
-  /** Any asset symbol, not only an xStock. */
+  /** Any asset symbol, not only a tokenized stock. */
   ticker: string
+  /** Registry issuer when the asset is a tokenized-stock variant. */
+  issuer?: string | null
+  /** Registry variant id (`issuer:chain:address`) for tokenized-stock legs. */
+  variant_id?: string | null
   /** The market the tx was built for, or "swap" / "staking". */
   market_id: MarketId | "swap" | "staking"
   action: TxAction

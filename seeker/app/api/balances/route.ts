@@ -44,6 +44,12 @@ async function handler(req: Request): Promise<Response> {
         tokenProgram: t.tokenProgram,
         amountAtomic: t.amountAtomic.toString(),
         usd: t.usd,
+        stock: t.stock
+          ? {
+              ...t.stock,
+              sharesScaled: t.stock.sharesScaled?.toString() ?? null,
+            }
+          : null,
       })),
     },
     { headers: { "cache-control": "no-store" } }

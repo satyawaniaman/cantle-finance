@@ -1,9 +1,10 @@
-// The curated xStock catalog: the 10 Launch_Tickers Cantle supports at launch.
-// Users never supply arbitrary mints; everything goes through this registry.
-//
-// Every row is Backed Finance issuance, verified against Jupiter's token API
-// (`verified` + `xstocks` tags, Token-2022 program), which is what separates
-// the real mints from impostor mints sharing these symbols. All are 8 decimals.
+// Lending-facing xStock compatibility view. The committed multi-issuer stock
+// registry is the only mint source; this module derives the legacy XSTOCKS
+// rows from registry variants accepted by a lending venue, preserving the
+// exports and shapes used by Kamino/Jupiter Lend code.
+
+import { assetByTicker, VARIANTS } from "@/lib/stocks/registry"
+import type { TokenVariant } from "@/lib/stocks/types"
 
 export type Protocol = "kamino" | "jupiter"
 
@@ -41,111 +42,62 @@ export interface XStock {
   logo: string
 }
 
-const BOTH: readonly Protocol[] = ["kamino", "jupiter"]
-const KAMINO_ONLY: readonly Protocol[] = ["kamino"]
+const LAUNCH_ORDER = new Map<string, number>(
+  LAUNCH_TICKERS.map((symbol, index) => [symbol, index])
+)
+const INDEX_TICKERS: ReadonlySet<string> = new Set(["SPYx", "QQQx"])
 
-export const XSTOCKS: readonly XStock[] = [
-  {
-    symbol: "TSLAx",
-    name: "Tesla",
-    mint: "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "stocks",
-    protocols: BOTH,
-    logo: "/logos/tslax.png",
-  },
-  {
-    symbol: "SPYx",
-    name: "S&P 500",
-    mint: "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "indices",
-    protocols: BOTH,
-    logo: "/logos/spyx.png",
-  },
-  {
-    symbol: "QQQx",
-    name: "Nasdaq 100",
-    mint: "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "indices",
-    protocols: BOTH,
-    logo: "/logos/qqqx.png",
-  },
-  {
-    symbol: "NVDAx",
-    name: "NVIDIA",
-    mint: "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "stocks",
-    protocols: BOTH,
-    logo: "/logos/nvdax.png",
-  },
-  {
-    symbol: "AAPLx",
-    name: "Apple",
-    mint: "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "stocks",
-    protocols: KAMINO_ONLY,
-    logo: "/logos/aaplx.png",
-  },
-  {
-    symbol: "GOOGLx",
-    name: "Alphabet",
-    mint: "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "stocks",
-    protocols: KAMINO_ONLY,
-    logo: "/logos/googlx.png",
-  },
-  {
-    symbol: "METAx",
-    name: "Meta",
-    mint: "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "stocks",
-    protocols: KAMINO_ONLY,
-    logo: "/logos/metax.png",
-  },
-  {
-    symbol: "MSTRx",
-    name: "MicroStrategy",
-    mint: "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "stocks",
-    protocols: KAMINO_ONLY,
-    logo: "/logos/mstrx.png",
-  },
-  {
-    symbol: "HOODx",
-    name: "Robinhood",
-    mint: "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "stocks",
-    protocols: KAMINO_ONLY,
-    logo: "/logos/hoodx.png",
-  },
-  {
-    symbol: "CRCLx",
-    name: "Circle",
-    mint: "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
-    decimals: 8,
-    tokenProgram: "token-2022",
-    category: "stocks",
-    protocols: KAMINO_ONLY,
-    logo: "/logos/crclx.png",
-  },
-] as const
+// Legacy display metadata only. Mints, decimals, token programs and venue
+// support below always come from registry rows, never from this table.
+const LEGACY_DISPLAY: Record<LaunchTicker, { name: string; logo: string }> = {
+  TSLAx: { name: "Tesla", logo: "/logos/tslax.png" },
+  SPYx: { name: "S&P 500", logo: "/logos/spyx.png" },
+  QQQx: { name: "Nasdaq 100", logo: "/logos/qqqx.png" },
+  NVDAx: { name: "NVIDIA", logo: "/logos/nvdax.png" },
+  AAPLx: { name: "Apple", logo: "/logos/aaplx.png" },
+  GOOGLx: { name: "Alphabet", logo: "/logos/googlx.png" },
+  METAx: { name: "Meta", logo: "/logos/metax.png" },
+  MSTRx: { name: "MicroStrategy", logo: "/logos/mstrx.png" },
+  HOODx: { name: "Robinhood", logo: "/logos/hoodx.png" },
+  CRCLx: { name: "Circle", logo: "/logos/crclx.png" },
+}
+
+function isLaunchSymbol(symbol: string): symbol is LaunchTicker {
+  return LAUNCH_ORDER.has(symbol)
+}
+
+function compatibleRow(variant: TokenVariant): XStock | null {
+  if (
+    variant.issuer !== "xstocks" ||
+    variant.chain !== "solana" ||
+    variant.lending.length === 0 ||
+    !isLaunchSymbol(variant.symbol) ||
+    variant.tokenProgram === null
+  ) {
+    return null
+  }
+  const display = LEGACY_DISPLAY[variant.symbol]
+  const asset = assetByTicker(variant.ticker)
+  return {
+    symbol: variant.symbol,
+    name: display?.name ?? asset?.name ?? variant.symbol,
+    mint: variant.address,
+    decimals: variant.decimals,
+    tokenProgram: variant.tokenProgram,
+    category: INDEX_TICKERS.has(variant.symbol) ? "indices" : "stocks",
+    protocols: [...variant.lending],
+    logo: display?.logo ?? asset?.logo ?? "",
+  }
+}
+
+/** The lending-accepted xStock variants, in the legacy launch order. */
+export const XSTOCKS: readonly XStock[] = VARIANTS.map(compatibleRow)
+  .filter((row): row is XStock => row !== null)
+  .sort(
+    (a, b) =>
+      (LAUNCH_ORDER.get(a.symbol) ?? Number.MAX_SAFE_INTEGER) -
+      (LAUNCH_ORDER.get(b.symbol) ?? Number.MAX_SAFE_INTEGER)
+  )
 
 // Display order and labels for grouping the catalog.
 export const XSTOCK_CATEGORIES: readonly {
