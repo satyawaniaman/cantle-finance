@@ -44,7 +44,7 @@ function parse(raw: string | null): TermsAcceptance | null {
     return {
       version: value.version,
       acceptedAt: typeof value.acceptedAt === "string" ? value.acceptedAt : "",
-      xstockAttested: value.xstockAttested === true,
+      stockTermsAcknowledged: value.stockTermsAcknowledged === true,
     }
   } catch {
     return null
@@ -54,9 +54,9 @@ function parse(raw: string | null): TermsAcceptance | null {
 export interface UseTerms {
   /** The stored version is the current one. */
   accepted: boolean
-  /** Accepted and the xStock attestation was given. */
-  xstockAttested: boolean
-  accept(input: { xstockAttested: boolean }): void
+  /** Accepted and the tokenized-stock issuer terms acknowledgement was given. */
+  stockTermsAcknowledged: boolean
+  accept(input: { stockTermsAcknowledged: boolean }): void
 }
 
 export function useTerms(): UseTerms {
@@ -65,15 +65,16 @@ export function useTerms(): UseTerms {
   const stored = parse(raw)
   const accepted = stored?.version === TERMS_VERSION
 
-  const accept = useCallback((input: { xstockAttested: boolean }) => {
+  const accept = useCallback((input: { stockTermsAcknowledged: boolean }) => {
     const previous = parse(readRaw())
     const record: TermsAcceptance = {
       version: TERMS_VERSION,
       acceptedAt: new Date().toISOString(),
-      // An earlier attestation for this version is kept.
-      xstockAttested:
-        input.xstockAttested ||
-        (previous?.version === TERMS_VERSION && previous.xstockAttested),
+      // An earlier acknowledgement for this version is kept.
+      stockTermsAcknowledged:
+        input.stockTermsAcknowledged ||
+        (previous?.version === TERMS_VERSION &&
+          previous.stockTermsAcknowledged),
     }
     try {
       localStorage.setItem(TERMS_STORAGE_KEY, JSON.stringify(record))
@@ -86,7 +87,7 @@ export function useTerms(): UseTerms {
 
   return {
     accepted,
-    xstockAttested: accepted && stored?.xstockAttested === true,
+    stockTermsAcknowledged: accepted && stored?.stockTermsAcknowledged === true,
     accept,
   }
 }

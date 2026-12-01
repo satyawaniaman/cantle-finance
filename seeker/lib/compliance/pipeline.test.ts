@@ -11,7 +11,10 @@ import { createLimiter } from "@/lib/http/rate-limit"
 
 const OWNER = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
 
-function setup(screen: () => Promise<ScreeningResult> = async () => "clear") {
+function setup(
+  screen: () => Promise<ScreeningResult> = async () => "clear",
+  issuerPolicies?: Parameters<typeof createWithCompliance>[0]["issuerPolicies"]
+) {
   const screened: string[] = []
   const withCompliance = createWithCompliance({
     limiter: createLimiter(() => 1_700_000_040_000),
@@ -19,6 +22,7 @@ function setup(screen: () => Promise<ScreeningResult> = async () => "clear") {
       screened.push(address)
       return screen()
     },
+    issuerPolicies,
   })
   return { withCompliance, screened }
 }
@@ -45,7 +49,7 @@ describe("withCompliance: request stage", () => {
     })
     const res = await route(req({ "x-vercel-ip-country": "US" }))
     expect(res.status).toBe(200)
-    expect(seen.ctx?.geo).toBe("xstock_restricted")
+    expect(seen.ctx?.geo).toBe("allowed")
   })
 
   it("returns 451 geo_blocked for a blocked country on every kind", async () => {
@@ -100,13 +104,20 @@ describe("withCompliance: request stage", () => {
 describe("withCompliance: checkBuild", () => {
   function buildRoute(
     s: ReturnType<typeof setup>,
-    input: { termsVersion?: string; touchesXStock?: boolean } = {}
+    input: {
+      termsVersion?: string
+      touchesXStock?: boolean
+      issuer?: string | null
+      action?: "stock_swap" | "lending" | "staking" | "points" | "other"
+    } = {}
   ) {
     return s.withCompliance("build", async (_r, ctx) => {
       await ctx.checkBuild({
         owner: OWNER,
         termsVersion: input.termsVersion ?? TERMS_VERSION,
         touchesXStock: input.touchesXStock ?? false,
+        issuer: input.issuer,
+        action: input.action,
       })
       return ok()
     })
@@ -129,20 +140,49 @@ describe("withCompliance: checkBuild", () => {
     expect(s.screened).toEqual([])
   })
 
-  it("returns 451 xstock_restricted before screening", async () => {
-    const s = setup(async () => "flagged")
-    const res = await buildRoute(s, { touchesXStock: true })(
-      req({ "x-vercel-ip-country": "GB" })
-    )
-    expect(res.status).toBe(451)
-    expect((await body(res)).error).toBe("xstock_restricted")
-    expect(s.screened).toEqual([])
+  it("does not refuse a stock action because of issuer geography", async () => {
+    const s = setup()
+    for (const country of ["US", "CA", "GB", "AU"]) {
+      const res = await buildRoute(s, { touchesXStock: true })(
+        req({ "x-vercel-ip-country": country })
+      )
+      expect(res.status).toBe(200)
+    }
+    expect(s.screened).toEqual([OWNER, OWNER, OWNER, OWNER])
   })
 
-  it("lets a restricted visitor build a non-xStock action", async () => {
+  it("lets a US visitor build a non-stock action", async () => {
     const s = setup()
     const res = await buildRoute(s)(req({ "x-vercel-ip-country": "US" }))
     expect(res.status).toBe(200)
+  })
+
+  it("keeps issuer restrictions enforceable when configured", async () => {
+    const rule = {
+      issuer: "xstocks",
+      actions: ["stock_swap"] as const,
+      countries: ["US"],
+      enabled: true,
+      reason: "test",
+    }
+    const s = setup(async () => "clear", {
+      stockSwap: { rules: [rule] },
+    })
+    const res = await buildRoute(s, {
+      touchesXStock: true,
+      issuer: "xstocks",
+      action: "stock_swap",
+    })(req({ "x-vercel-ip-country": "US" }))
+    expect(res.status).toBe(451)
+    expect((await body(res)).error).toBe("xstock_restricted")
+    expect(s.screened).toEqual([])
+
+    const allowed = await buildRoute(s, {
+      touchesXStock: true,
+      issuer: "xstocks",
+      action: "stock_swap",
+    })(req({ "x-vercel-ip-country": "DE" }))
+    expect(allowed.status).toBe(200)
   })
 
   it("returns 403 sanctioned for a flagged wallet", async () => {

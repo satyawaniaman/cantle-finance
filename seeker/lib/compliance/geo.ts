@@ -1,6 +1,7 @@
-// Jurisdiction rules (.kiro/steering/single-app.md, "Compliance"). This is
-// the one shared list: proxy.ts and every API route read the policy from
-// here. Zero imports, so the proxy bundle stays tiny.
+// Jurisdiction rules for the whole-app sanctions geo-block. This is the one
+// shared list: proxy.ts and every API route read the policy from here. Zero
+// imports, so the proxy bundle stays tiny. Tokenized-stock issuer geography
+// is not enforced here; issuer-policy.ts keeps that configurable machinery.
 
 /** Comprehensive US (OFAC) and EU/UK sanctions programmes: the whole app. */
 export const FULL_BLOCK_COUNTRIES = [
@@ -18,28 +19,13 @@ export const FULL_BLOCK_COUNTRIES = [
  */
 export const FULL_BLOCK_UA_REGIONS = ["43", "40", "14", "09"] as const
 
-/**
- * xStocks are not offered to US persons, Canada, the UK, or Australia
- * (Backed's terms). The US territories count as the US (Regulation S).
- */
-export const XSTOCK_BLOCK_COUNTRIES = [
-  "US",
-  "CA",
-  "GB",
-  "AU",
-  "PR",
-  "GU",
-  "VI",
-  "AS",
-  "MP",
-  "UM",
-] as const
-
+// `xstock_restricted` remains in the union for compatibility with older
+// callers and analytics, but launch policy never returns it: issuer geography
+// is disclosure-only for stock swaps and lending.
 export type GeoPolicy = "allowed" | "xstock_restricted" | "blocked"
 
 const FULL_BLOCK = new Set<string>(FULL_BLOCK_COUNTRIES)
 const UA_REGIONS = new Set<string>(FULL_BLOCK_UA_REGIONS)
-const XSTOCK_BLOCK = new Set<string>(XSTOCK_BLOCK_COUNTRIES)
 
 function normalize(value: string | null): string | null {
   if (value == null) return null
@@ -65,7 +51,6 @@ export function geoPolicy(
     if (r != null && UA_REGIONS.has(r)) return "blocked"
     return "allowed"
   }
-  if (XSTOCK_BLOCK.has(c)) return "xstock_restricted"
   return "allowed"
 }
 

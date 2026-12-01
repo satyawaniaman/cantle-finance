@@ -3,7 +3,7 @@
 // `terms_required`.
 
 /** Bump when the Terms, Privacy Policy, or Risk Disclosures change materially. */
-export const TERMS_VERSION = "2026-10-30"
+export const TERMS_VERSION = "2026-12-01"
 
 /** localStorage key holding a `TermsAcceptance` (the `seeker:` prefix is kept). */
 export const TERMS_STORAGE_KEY = "seeker:terms"
@@ -12,6 +12,6 @@ export interface TermsAcceptance {
   version: string
   /** ISO timestamp. */
   acceptedAt: string
-  /** The xStock attestation (not a US person, not in US/CA/GB/AU) was given. */
-  xstockAttested: boolean
+  /** The tokenized-stock issuer eligibility/redemption acknowledgement was given. */
+  stockTermsAcknowledged: boolean
 }

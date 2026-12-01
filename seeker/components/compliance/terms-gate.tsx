@@ -17,17 +17,18 @@ import { Label } from "@/components/ui/label"
 import { useTerms } from "@/hooks/use-terms"
 
 // The terms gate (design §16.4, AC-5k.4). Opened before the first build,
-// and again when the server answers 428 `terms_required`: three labelled
-// checkboxes, the xStock attestation only when the action touches xStocks.
-// Continue stays disabled until every required box is checked; accepting
-// stores the record and resumes the action that opened the gate.
+// and again when the server answers 428 `terms_required`. The tokenized-stock
+// acknowledgement is user-responsibility copy, not a country or issuer attestation;
+// it appears only when the action touches a tokenized stock. Continue stays
+// disabled until every required box is checked; accepting stores the record
+// and resumes the action that opened the gate.
 
 /** True when the user must pass the gate before building. */
 export function needsTermsGate(
-  terms: { accepted: boolean; xstockAttested: boolean },
+  terms: { accepted: boolean; stockTermsAcknowledged: boolean },
   touchesXStock: boolean
 ): boolean {
-  return !terms.accepted || (touchesXStock && !terms.xstockAttested)
+  return !terms.accepted || (touchesXStock && !terms.stockTermsAcknowledged)
 }
 
 function Box({
@@ -72,12 +73,12 @@ export function TermsGate({
   const id = useId()
   const [tos, setTos] = useState(false)
   const [jurisdiction, setJurisdiction] = useState(false)
-  const [xstock, setXstock] = useState(false)
-  const ready = tos && jurisdiction && (!touchesXStock || xstock)
+  const [stockTerms, setStockTerms] = useState(false)
+  const ready = tos && jurisdiction && (!touchesXStock || stockTerms)
 
   function accept() {
     if (!ready) return
-    terms.accept({ xstockAttested: touchesXStock && xstock })
+    terms.accept({ stockTermsAcknowledged: touchesXStock && stockTerms })
     onOpenChange(false)
     onAccepted()
   }
@@ -116,12 +117,19 @@ export function TermsGate({
             checked={jurisdiction}
             onChange={setJurisdiction}
           >
-            I am not located in or a resident of a restricted jurisdiction
+            I am responsible for ensuring that my use of Cantle complies with
+            the laws and issuer terms that apply to me
           </Box>
           {touchesXStock ? (
-            <Box id={`${id}-xstock`} checked={xstock} onChange={setXstock}>
-              I am not a US person and not located in the US, Canada, the UK, or
-              Australia
+            <Box
+              id={`${id}-xstock`}
+              checked={stockTerms}
+              onChange={setStockTerms}
+            >
+              I understand that Cantle routes secondary-market swaps only, does
+              not issue or redeem tokenized stocks, does not determine my
+              eligibility, and that issuer terms may restrict holding or
+              redemption
             </Box>
           ) : null}
         </div>

@@ -1,9 +1,13 @@
 import { describe, expect, test } from "bun:test"
 
 import {
+  STOCK_SWAP_ISSUER_POLICY,
+  issuerActionAllowed,
+  issuerRestrictionFor,
+} from "./issuer-policy"
+import {
   FULL_BLOCK_COUNTRIES,
   FULL_BLOCK_UA_REGIONS,
-  XSTOCK_BLOCK_COUNTRIES,
   geoPolicy,
   geoPolicyFromHeaders,
 } from "./geo"
@@ -13,14 +17,7 @@ describe("geoPolicy", () => {
     expect(geoPolicy(country, null)).toBe("blocked")
   })
 
-  test.each([...XSTOCK_BLOCK_COUNTRIES])(
-    "%s is xstock_restricted",
-    (country) => {
-      expect(geoPolicy(country, null)).toBe("xstock_restricted")
-    }
-  )
-
-  test("the lists match the steering", () => {
+  test("the lists match the whole-app sanctions policy", () => {
     expect([...FULL_BLOCK_COUNTRIES]).toEqual([
       "CU",
       "IR",
@@ -30,18 +27,6 @@ describe("geoPolicy", () => {
       "BY",
     ])
     expect([...FULL_BLOCK_UA_REGIONS]).toEqual(["43", "40", "14", "09"])
-    expect([...XSTOCK_BLOCK_COUNTRIES]).toEqual([
-      "US",
-      "CA",
-      "GB",
-      "AU",
-      "PR",
-      "GU",
-      "VI",
-      "AS",
-      "MP",
-      "UM",
-    ])
   })
 
   test.each([...FULL_BLOCK_UA_REGIONS])(
@@ -68,11 +53,15 @@ describe("geoPolicy", () => {
     expect(geoPolicy("DE", "43")).toBe("allowed")
   })
 
+  test("stock issuer geography is not country-blocked", () => {
+    for (const country of ["US", "CA", "GB", "AU", "PR", "GU", "VI"]) {
+      expect(geoPolicy(country, null)).toBe("allowed")
+    }
+  })
+
   test("lowercase and whitespace are normalised", () => {
     expect(geoPolicy("ir", null)).toBe("blocked")
     expect(geoPolicy("  ru ", null)).toBe("blocked")
-    expect(geoPolicy(" us", null)).toBe("xstock_restricted")
-    expect(geoPolicy("gb\n", null)).toBe("xstock_restricted")
     expect(geoPolicy(" Ua ", " ua-09 ")).toBe("blocked")
   })
 
@@ -103,7 +92,7 @@ describe("geoPolicyFromHeaders", () => {
     ).toBe("blocked")
     expect(
       geoPolicyFromHeaders(new Headers({ "x-vercel-ip-country": "CA" }))
-    ).toBe("xstock_restricted")
+    ).toBe("allowed")
     expect(
       geoPolicyFromHeaders(new Headers({ "x-vercel-ip-country": "FR" }))
     ).toBe("allowed")
@@ -111,5 +100,56 @@ describe("geoPolicyFromHeaders", () => {
 
   test("missing headers are allowed", () => {
     expect(geoPolicyFromHeaders(new Headers())).toBe("allowed")
+  })
+})
+
+describe("issuer policy", () => {
+  test("the launch stock-swap restriction set is empty", () => {
+    expect(STOCK_SWAP_ISSUER_POLICY.rules).toEqual([])
+    expect(
+      issuerActionAllowed(STOCK_SWAP_ISSUER_POLICY, {
+        issuer: "xstocks",
+        action: "stock_swap",
+        country: "US",
+      })
+    ).toBe(true)
+  })
+
+  test("the matcher keeps restrictions configurable for a future policy", () => {
+    const rule = {
+      issuer: "xstocks",
+      actions: ["stock_swap"] as const,
+      countries: ["US"],
+      enabled: true,
+      reason: "test",
+    }
+    const policy = { rules: [rule] }
+    expect(
+      issuerRestrictionFor(policy, {
+        issuer: "xstocks",
+        action: "stock_swap",
+        country: "us",
+      })
+    ).toBe(rule)
+    expect(
+      issuerRestrictionFor(policy, {
+        issuer: "ondo",
+        action: "stock_swap",
+        country: "US",
+      })
+    ).toBeNull()
+    expect(
+      issuerRestrictionFor(policy, {
+        issuer: "xstocks",
+        action: "stock_swap",
+        country: null,
+      })
+    ).toBeNull()
+    expect(
+      issuerRestrictionFor(
+        { rules: [{ ...rule, enabled: false }] },
+        { issuer: "xstocks", action: "stock_swap", country: "US" }
+      )
+    ).toBeNull()
   })
 })
