@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Temporary mark, drawn from MARK_PATHS in src/blocks/dark/ShiftLogo.jsx so
+     the tab icon and the wordmark cannot drift apart.
+     Light: rounded dark plate + light mark.
+     Dark: plate drops out (transparent corners) so browser chrome does not
+     paint white wedges outside rx; mark stays light on the dark tab.
+     TODO(client): replace with the approved favicon asset. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <style>
+    .plate { fill: #1A1A1A; }
+    .mark { fill: #F4F4F4; }
+    @media (prefers-color-scheme: dark) {
+      .plate { fill: none; }
+    }
+  </style>
+  <rect class="plate" width="40" height="40" rx="8"/>
+  <g transform="translate(6.1 6.4)">
+    <path class="mark" d="M5.29706 0H27.7115L22.7087 9.02463H10.1527L5.10088 18.0983L0 9.02463L5.29706 0Z"/>
+    <path class="mark" d="M22.5125 27.123H0.0980854L5.10087 18.0984H17.6569L22.7087 9.02475L27.8096 18.0984L22.5125 27.123Z"/>
+  </g>
+</svg>
