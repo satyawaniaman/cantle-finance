@@ -87,6 +87,8 @@ slides.
   optional meta line, right-aligned actions), then one main card, then
   secondary sections under underline tabs (`TabsList variant="line"`). The
   Dashboard keeps its pool tabs as its header.
+- **$CANTLE before launch**: PageHeader, a three-cell hero row (launch
+  date, supply, team), one launch card, the disclosure.
 - **Stats**: `Stat` (`components/shell/stat.tsx`): an 11px uppercase muted
   label, a tabular mono value, an optional delta chip (a sign or word, never
   colour alone) and a sub-line. `size="sm"` for KPI cells that form a
