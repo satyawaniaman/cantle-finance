@@ -20,8 +20,9 @@ stays native on the venue that holds it.
 - **Kamino Lend**: the xStocks market (`5wJeMr…`, `lib/kamino/reserves.ts`)
   and the Main market (USDC, SOL, and the major assets).
 - **Jupiter Lend**: the xStock borrow vaults (ids 77–80) and Earn (jlUSDC).
-- **Jupiter Swap** via the Metis REST API (`/quote` + `/swap`), also used to
-  buy xStocks. Never Jupiter Ultra (see `solana-tx-rules.md`).
+- **Jupiter Swap**: ordinary token swaps via the Metis REST API; tokenized
+  stock swaps via the hybrid execution path in "Tokenized stocks" below.
+  Never Jupiter Ultra for ordinary token swaps (see `solana-tx-rules.md`).
 - **Streamflow** staking pools for $CANTLE staking.
 - Save and Project 0 are design references only, never venues.
 
@@ -39,7 +40,8 @@ stays native on the venue that holds it.
 4. **Account panel and portfolio** (right rail): per-venue positions,
    deposited and borrowed lists, health factor, and Token-2022-aware
    wallet balances.
-5. **Swap** (`/swap`): Jupiter Metis with Cantle's platform fee.
+5. **Swap** (`/swap`): ordinary tokens through Jupiter Metis with Cantle's
+   platform fee; tokenized stocks through the hybrid execution path below.
 6. **$CANTLE**: token price and FDV, annualized revenue, a revenue chart, the
    buyback table, and staking.
 7. **Security**: venue audits, Cantle's non-custodial design, treasury and
@@ -63,6 +65,47 @@ on one APY basis (`solana-tx-rules.md`: Jupiter nominal bps →
   market the user explicitly picked on screen. Cantle may label the cheapest
   option, but it never silently routes to "the better rate".
 - **Your wallet, your signature.** Cantle never holds funds or keys.
+
+## Tokenized stocks
+
+Launch scope: **Solana execution, all-issuer registry**. The registry and UX
+cover every supported issuer and chain, for every real asset with at least one
+verified token variant. Execution is Solana-only at parity across every
+verified Solana variant. Variants on Ethereum, Base, BNB and Robinhood Chain
+are listed with issuer, chain, contract, explorer link and proof, and are
+marked "Solana only for now"; there is no EVM/Robinhood Chain wallet, signing,
+price read, bridge, or execution at launch.
+
+The four product rules:
+
+- **Best-shares auto-select, manual override.** Cantle ranks every verified
+  Solana variant by real shares received and selects the best one by default.
+  The user can pin another issuer/variant. The CTA names the exact token:
+  "Buy 0.0638 NVDA · xStocks". There is no silent issuer switch at build time;
+  if the selected variant's fresh quote is worse than the reviewed one beyond
+  slippage, the build fails or asks for review instead of rerouting.
+- **Verified-only.** A variant is counted, quoted or routed only when it is on
+  the issuer's official list and its on-chain fingerprint matches. Anything
+  else is shown under "Not quoted right now" with a reason, never routed.
+- **No stale numbers.** Missing or stale data renders `—` plus the reason.
+- **Fair value is the headline.** The asset page price is "fair value of one
+  real share", never a token's price.
+
+### Stock swap execution
+
+"Only Metis" is amended for stock swaps: `executionKind: "rfq"` variants (all
+Ondo at the Wave 0 sign-off) route through Jupiter's Swap V2 meta-aggregator
+(`/order` + `/execute`); `executionKind: "pool"` variants use the Metis-style
+raw-instruction build path (Swap V2 `/build` preferred, legacy v1 only if
+Wave 1 cannot use V2). JupiterZ RFQ is in scope only inside Jupiter's own Swap
+API. Direct third-party aggregator integrations (DFlow, Titan, OKX) stay out
+of scope.
+
+"No Jupiter Ultra" is re-adjudicated as scoped to ordinary token swaps:
+ordinary token swaps never depend on Ultra, while stock swaps may use Swap V2
+`/order` + `/execute` where RFQ execution requires it. Best-shares comparison
+spans both stock pipelines, and the UI never exposes which pipeline a stock
+route uses.
 
 ## Revenue
 

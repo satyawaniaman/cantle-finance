@@ -1,13 +1,15 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "seeker/{lib/kamino,lib/jupiter,lib/borrow,lib/solana,lib/swap,lib/token,lib/fees,app/api,scripts}/**"
+fileMatchPattern: "seeker/{lib/kamino,lib/jupiter,lib/borrow,lib/solana,lib/swap,lib/token,lib/fees,lib/stocks,app/api,scripts}/**"
 ---
 
 # Protocol integration: Kamino, Jupiter, Streamflow
 
-Both protocols produce the same output shape: a `BuiltTransaction` (base64
-v0 wire tx + `blockhash`/`lastValidBlockHeight`) that flows through the one
-Signing_Path (`lib/privy/sign.ts`). Never branch signing logic by protocol.
+Except for the tokenized-stock Swap V2 meta path documented below, every
+protocol produces the same output shape: a `BuiltTransaction` (base64 v0 wire
+tx + `blockhash`/`lastValidBlockHeight`) that flows through the one
+Signing_Path (`lib/privy/sign.ts`). Never branch signing logic by protocol
+inside that composed-transaction path.
 
 ## Kamino
 
@@ -89,14 +91,60 @@ Signing_Path (`lib/privy/sign.ts`). Never branch signing logic by protocol.
   `getLendingTokenDetails`, `getUserLendingPositionByAsset`, `MAX_DEPOSIT`,
   and `MAX_WITHDRAW`. Pass `market: "main"`.
 
-## Jupiter Swap (Metis)
+## Jupiter Swap (ordinary tokens)
 
 - Plain `fetch` against the Metis `/quote` and `/swap-instructions`
   endpoints (not `/swap`). Cantle composes the v0 transaction from the
   returned instructions and LUTs, prepends its own compute-budget ixs, and
   sends it through the Signing_Path.
 - Platform fee via `platformFeeBps` and `feeAccount`
-  (`solana-tx-rules.md`, "Revenue fees"). Never Jupiter Ultra.
+  (`solana-tx-rules.md`, "Revenue fees"). Never Jupiter Ultra for ordinary
+  token swaps.
+
+## Tokenized stocks
+
+- **Registry is the only mint source.** A stock mint or contract comes only
+  from the committed stock registry (`lib/stocks/registry.data.ts`, produced
+  by the sync script); users never paste a mint. A variant is counted,
+  quoted, or routed only when it is on the issuer's official list and its
+  on-chain fingerprint matches. Impostors and mismatches get reasons and are
+  never routed.
+- **Verified-only execution.** `executable` means `chain === "solana"` and
+  `status === "verified"`. Non-Solana variants are display/compare rows only.
+- **Token-2022, per-issuer decimals.** Every executable Solana stock variant
+  is a Token-2022 mint. Decimals are read per mint and differ by issuer (at
+  the Wave 0 sign-off: xStocks 8, Ondo 9, Backpack 6); never assume 8.
+- **ScaledUiAmount is the share unit.** Real shares are
+  `atomic / 10^decimals × multiplier` using the mint's live
+  ScaledUiAmountConfig. Honour `newMultiplierEffectiveTimestamp`: before that
+  timestamp use `multiplier`; once it passes use `newMultiplier`. Parse the
+  decimal string to bigint scaled 1e18 for math; floats are display only.
+- **Hybrid execution by `executionKind`.** The variant's Jupiter Data API
+  `executionKind` selects the path. `pool` variants use the Metis-style build
+  path: raw instructions from maintained Swap V2 `/build` (or legacy v1 only
+  if Wave 1 cannot use V2), composed by Cantle into a v0 transaction with its
+  own compute-budget instructions, then signed and landed through the normal
+  Signing_Path and `sendAndConfirm` rules. `rfq` variants use Jupiter's Swap
+  V2 meta-aggregator (`/order` + `/execute`), where JupiterZ RFQ liquidity
+  lives. JupiterZ is in scope only inside Jupiter's own Swap API; direct
+  DFlow/Titan/OKX integrations remain out of scope.
+- **Meta-path landing exception.** The `/order` + `/execute` path returns an
+  assembled transaction and Jupiter manages landing. For that path only,
+  Cantle does not compose the transaction, does not prepend its own
+  compute-budget/priority-fee instructions, and does not confirm by blockhash
+  + `lastValidBlockHeight` through `sendAndConfirm`; this is the deliberate
+  exception to `solana-tx-rules.md`. RFQ fills are firm quotes
+  (`slippageBps: 0`) and may be gasless. The build path follows the
+  blockhash, priority-fee, size, and confirmation rules in full. Sanctions
+  screening, fee-payer assertion, user signature, and fee disclosure still
+  apply to both paths.
+- **Meta-path fees are unverified until Wave 1.** `referralAccount` +
+  `referralFee` mechanics, including whether the locked input-mint fee design
+  can be honoured, must be verified before any Cantle fee line is shown on
+  an RFQ-routed stock trade.
+- **Route comparison is by real shares.** Best-shares auto-select compares
+  variants across both pipelines after price impact and fees; the UI never
+  exposes which pipeline a route uses.
 
 ## Streamflow staking
 

@@ -118,6 +118,52 @@ slides.
   input with balance and max; a preview with each fee on its own line,
   health factor before → after, and liquidation price; one primary button.
 
+## Stock surfaces
+
+Tokenized-stock screens use the same dark Cantle system, never a separate
+palette.
+
+- **`/stocks`**: search with ⌘K; labelled chain and issuer filters with
+  counts; a table of real assets (name/ticker, variant cluster, 7d spark,
+  24h, fair value); an empty state with reset; `—` for missing data. The page
+  is full when disconnected; connecting adds "You hold" badges on held
+  assets.
+- **`/stocks/[ticker]`**: a "Fair value of one real share" header with market
+  session and time, chart, sticky trade card, and an "Every token" table with
+  issuer, chain, price per real share, premium/discount vs fair value, depth,
+  explorer and copy. Non-Solana rows are marked "Solana only for now". A
+  "Not quoted right now" expander gives plain-word reasons; ISIN and external
+  links sit with the asset facts. Disconnected, the form stays editable and
+  the CTA is "Connect wallet to buy NVDA" (with the asset ticker); connected,
+  it shows balances, ranked routes, and a CTA naming the exact variant.
+- **`/issuers` and `/issuers/[id]`**: issuer cards with description, assets,
+  tokens and chains. The detail page adds header links, stats, "What you
+  hold" facts with source and checked date, an asset table sorted by depth,
+  a "Priced now" filter, and information-only eligibility/redemption notes.
+  Both work disconnected.
+- **`/swap`**: the variant-aware picker groups asset search results into
+  variant rows showing issuer, chain, truncated mint and verification check.
+  "Your tokens" comes first when connected, "Popular" otherwise. When the
+  output is a stock, the routes panel shows a Connect empty state
+  disconnected; connected it ranks variants by real shares with a "Most
+  shares" label, fee, impact, ETA and refresh countdown. Auto-select may
+  choose the best route, but always shows its exact issuer and mint; the user
+  can pin another variant, and the CTA names the selected variant.
+- **Account panel**: stock holdings are grouped by real asset and show real
+  shares, the token amount per variant, and USD value. Loading uses skeleton
+  rows; the empty state is "No stocks yet" with a Buy link.
+
+Loading and connection rules for every stock surface:
+
+- Shape-matched skeletons for every async block. Forms stay live while
+  quotes load; quote rows skeleton, never spinners.
+- No fake zeros before connect; personal data appears only after connect.
+  Market data and educational content remain available disconnected.
+- Freshness sits with every number block: quote age and next refresh, price
+  time, official-list checked date, and portfolio updated time.
+- Real values render statically. Any number motion is an enhancement that
+  respects `prefers-reduced-motion` and never hides a value if rAF is paused.
+
 ## Tables
 
 - Quiet rows: no zebra striping, `border-border/60` hairlines, 56px
