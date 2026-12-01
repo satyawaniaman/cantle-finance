@@ -58,17 +58,18 @@ brand file only after checking nothing references it.
   - Full block (the whole app, a restricted page with HTTP 451): CU, IR, KP,
     SY, RU, BY, and the occupied Ukrainian regions Crimea (UA-43),
     Sevastopol (UA-40), Donetsk (UA-14), and Luhansk (UA-09).
-  - xStock block for US, CA, GB, AU and the US territories (PR, GU, VI,
-    AS, MP, UM, treated as US under Regulation S): xStock markets and
-    actions are hidden or disabled in the UI, and the build routes refuse
-    any transaction that touches an xStock mint for those countries.
+  - Tokenized-stock issuer geography is disclosure-only at launch. There is
+    no country or issuer block for secondary-market stock swaps or lending;
+    issuer eligibility and redemption remain the user's responsibility as
+    disclosed in the terms and stock UI. `lib/compliance/issuer-policy.ts`
+    keeps configurable matcher machinery with empty launch rule sets.
   - A missing header (localhost, tests) is treated as allowed.
   - `lib/compliance/geo.ts` is the one shared constant list. The proxy and
     every API route read the policy from it; never copy the lists.
 - **Terms gate.** Before the first transaction, the user accepts the ToS and
-  attests they are not in a blocked jurisdiction. The acceptance is stored in
-  `localStorage` with the ToS version; a new version asks again. No
-  transaction is built until it is accepted.
+  acknowledges the stock-issuer eligibility/redemption disclosures. The
+  acceptance is stored in `localStorage` with the ToS version; a new version
+  asks again. No transaction is built until it is accepted.
 - **Sanctions screening** runs server-side before any transaction is built
   (rule in `solana-tx-rules.md`).
 - **Disclosures.** Every transaction preview lists each fee as its own line.

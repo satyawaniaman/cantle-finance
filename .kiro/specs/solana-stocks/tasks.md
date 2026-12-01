@@ -51,7 +51,7 @@ unless they start with `.kiro/`. Handoffs go to
 
 ## Wave 1 — registry, math, compliance, fair value
 
-- [ ] 1.1 Registry sync, data and live check        Depends on: 0.1, 0.2
+- [x] 1.1 Registry sync, data and live check        Depends on: 0.1, 0.2
   - `scripts/stocks-registry-sync.mts`: reads the official lists (0.1),
     cross-checks Solana mints against the Jupiter token API (`verified` +
     issuer tag) and the mint account (program, decimals, authorities,
@@ -72,7 +72,7 @@ unless they start with `.kiro/`. Handoffs go to
   - `package.json`: `stocks:sync`, `check:stocks` scripts only.
   - Owned: the files above, `package.json`
 
-- [ ] 1.2 Issuer records                              Depends on: 0.1, 0.2
+- [x] 1.2 Issuer records                              Depends on: 0.1, 0.2
   - `lib/stocks/issuers.ts`: base `Issuer` records for xStocks, Ondo,
     Backpack, Robinhood, Coinbase, bStocks and Shift, with `facts` (each
     with source + checkedAt) from 0.1. `blockedCountries` is informational
@@ -83,7 +83,7 @@ unless they start with `.kiro/`. Handoffs go to
     fallback for generated future issuers.
   - Owned: `lib/stocks/issuers.ts`, `public/logos/issuers/**`
 
-- [ ] 1.3 Share math                                  Depends on: 0.2
+- [x] 1.3 Share math                                  Depends on: 0.2
   - `lib/stocks/shares.ts`: `parseMultiplier(s): bigint` (1e18 scale,
     rejects NaN/negative/>1e6), `effectiveMultiplier(cfg, nowSec)` (applies
     the pending value once its timestamp passes), `atomicToShares(atomic,
@@ -94,7 +94,7 @@ unless they start with `.kiro/`. Handoffs go to
     pending-timestamp boundary, ranking ties, rounding never overstates.
   - Owned: `lib/stocks/shares.ts`, `lib/stocks/shares.test.ts`
 
-- [ ] 1.4 Compliance posture and disclosures           Depends on: 0.1, 0.2
+- [x] 1.4 Compliance posture and disclosures           Depends on: 0.1, 0.2
   - `lib/compliance/issuer-policy.ts` (zero imports, proxy-safe): issuer
     policy types, an empty default restriction set for secondary-market
     swaps, and helpers that keep the policy configurable.
@@ -111,7 +111,7 @@ unless they start with `.kiro/`. Handoffs go to
     `lib/compliance/pipeline.test.ts`, `lib/compliance/terms.ts`,
     `components/compliance/terms-gate.tsx`, `hooks/use-terms.ts`
 
-- [ ] 1.5 Jupiter stock market data                   Depends on: 0.1, 0.2
+- [x] 1.5 Jupiter stock market data                   Depends on: 0.1, 0.2
   - `lib/stocks/jupiter-data.server.ts`: plain-fetch Jupiter Data API client
     for `/v1/rwas`, `/v1/rwas/{ticker}` and `/v2/assets/stocks/24h`; zod
     schemas, pagination, cache, timeout, redacted errors.
