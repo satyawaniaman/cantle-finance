@@ -61,8 +61,8 @@ Paths below are relative to `seeker/`. One app on one host
 proxy.ts                www./app./waitlist. → apex 308 redirects, geo-block
 app/layout.tsx          the one root layout: fonts, dark theme, providers
 app/globals.css         the one token set (design.md)
-app/(app)/              product routes: / (Dashboard), /pools, /rewards,
-                        /swap, /cantle ($CANTLE), /security
+app/(app)/              product routes: / (Dashboard), /swap,
+                        /cantle ($CANTLE), /security
 app/(marketing)/        content routes in the same shell: /docs, /blog,
                         /whitepaper, /about, /terms, /privacy, /risk,
                         /cookies (group name kept from the merge; it no

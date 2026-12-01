@@ -36,9 +36,11 @@ brand file only after checking nothing references it.
 ## Routes
 
 - `/` is the Dashboard. There is no marketing landing page.
-- Top nav, in this order: Dashboard (`/`), Pools, Rewards, Swap, $CANTLE,
-  then a Resources menu with Security, Docs (on-site `/docs`), Blog,
-  Whitepaper and About (`design.md` "Layout").
+- Top nav, in this order: Dashboard (`/`), Swap, $CANTLE, then a Resources
+  menu with Security, Docs (on-site `/docs`), Blog, Whitepaper and About
+  (`design.md` "Layout").
+- `/pools`, `/rewards` and `/docs/rewards` are fast-follow; until they ship
+  they 307 to `/` (or `/docs`) from `next.config.ts`.
 - Content routes live in the same app shell and theme: `/docs`, `/blog`,
   `/whitepaper`, `/about`, `/terms`, `/privacy`, `/risk`, `/cookies`.
 - One root layout and one dark theme (see `design.md`). Route groups may be

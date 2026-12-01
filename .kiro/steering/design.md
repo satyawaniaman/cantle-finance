@@ -75,9 +75,9 @@ slides.
 - **Column**: one centered `max-w-6xl` column (`px-4 sm:px-6`) for the nav,
   every page and the footer. Prose and the docs article cap their own line
   length inside it.
-- **Top nav**: Cantle mark, then Dashboard, Pools, Rewards, Swap, $CANTLE,
-  and a **Resources** dropdown holding Security, Docs, Blog, Whitepaper,
-  About and the X / Telegram links. The active link is brighter text
+- **Top nav**: Cantle mark, then Dashboard, Swap, $CANTLE, and a
+  **Resources** dropdown holding Security, Docs, Blog, Whitepaper, About and
+  the X / Telegram links. The active link is brighter text
   (`text-foreground font-medium`) with no pill. Right side: refresh,
   network/RPC status, and the wallet button (mono "Connect wallet", then a
   truncated mono address with a dropdown). The mobile sheet lists every
@@ -91,7 +91,7 @@ slides.
   label, a tabular mono value, an optional delta chip (a sign or word, never
   colour alone) and a sub-line. `size="sm"` for KPI cells that form a
   card's header row with hairline dividers; `size="hero"` for the
-  big-number row at the top of Rewards and $CANTLE.
+  big-number row at the top of $CANTLE.
 - **Loading**: shape-matched. A loading branch renders the loaded layout
   with real labels and headers; only values become `Skeleton` blocks of the
   value's size (`StatSkeleton` for stats, row skeletons with the same cells
