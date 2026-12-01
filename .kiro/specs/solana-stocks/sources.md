@@ -286,6 +286,51 @@ amounts are verified by simulation in the first Wave 1 integration test
 
 ---
 
+## 6. Sign-off resolutions (user, 2026-12-01)
+
+- **S1 — resolved: hybrid per variant.** Stock swaps route through the Swap V2
+  meta-aggregator (`/order` + `/execute`) for `executionKind: "rfq"` variants
+  (all Ondo), and through Metis-style raw-instruction building (Swap V2
+  `/build` or legacy v1 — Wave 1 picks, preferring maintained V2) for
+  `executionKind: "pool"` variants (xStocks/Backpack/Shift). Consequences the
+  Wave 0.2/1.x cards must absorb:
+  - product.md "Only Metis" is amended for stock swaps: JupiterZ RFQ via
+    Jupiter's own Swap API is in scope; third-party aggregators
+    (DFlow/Titan/OKX as direct integrations) remain out of scope.
+  - the "No Jupiter Ultra" rule is re-adjudicated as: no Ultra-era dependency
+    for ordinary token swaps; stock swaps may use Swap V2 `/order`+`/execute`
+    where RFQ execution requires it.
+  - two tx pipelines exist for stocks: meta path (assembled tx, Jupiter
+    managed landing, firm RFQ quotes with slippageBps 0, gasless fills) and
+    build path (Cantle-composed tx, blockhash+lastValidBlockHeight
+    confirmation per solana-tx-rules). Confirmation/priority-fee rules apply
+    in full to the build path; the meta path's landing semantics must be
+    documented in protocols.md as the deliberate exception.
+  - integrator fee mechanics on the meta path (`referralAccount` +
+    `referralFee`, mint flexibility vs the locked input-mint fee design) are
+    the first Wave 1 verification item before any fee line is shown on an
+    RFQ-routed trade.
+  - best-shares auto-select compares variants across both pipelines; the UI
+    never exposes which pipeline is used.
+- **S3 — resolved: include Shift at launch** with `provenance: "docs-table"`
+  (GitBook tables + Jupiter verified tag + on-chain authority match), the
+  fingerprint input recorded so `check:stocks` catches drift.
+- **S4 — resolved: confirmed as proposed.** `/v1/rwas` defines the launch
+  catalog; `/v2/assets/stocks/24h` is per-mint market data only; the 4 ondo
+  variant mints missing from stocks24h fall back to rwas variant price with a
+  staleness flag.
+- **S2 — partially resolved.** A Jupiter Portal API key is required for
+  production (portal.jup.ag; one key covers every Jupiter API; env var
+  `JUPITER_API_KEY` already wired). Recommended tier Developer (10 RPS);
+  keyless 0.5 RPS is per-IP and unworkable because the server proxies all
+  users. Owner/tier purchase deferred to launch ops. Fair-value staleness:
+  displays flip to `—` when stocks24h `updatedAt` is older than 15 minutes;
+  missing `marketSession` means unknown session, never assume open.
+- **S5 — resolved: confirmed.** Fee previews recompute in input-mint terms
+  (bps × input amount) rather than echoing the quote's output-denominated
+  `platformFee.amount`; exact on-chain fee amounts are simulation-verified in
+  the first Wave 1 integration test.
+
 ## Appendix: raw evidence files (local, ephemeral)
 
 - `/tmp/cantle-wave0/jupiter-rwas-all.json` — 1729 rwas rows, sha256 ddcd26ab…
