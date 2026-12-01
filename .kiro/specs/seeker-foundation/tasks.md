@@ -107,7 +107,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
   - Planner confirms the 1.0 commit is on `foundation`, then reviews the graph wave 1 handoffs: steering is under 150 lines, `AGENTS.md` is under 100, `CLAUDE.md` contains only `@AGENTS.md`, the Next_Rule_Block is unchanged, and `bun install --frozen-lockfile` passes. Rerun typecheck and lint. Ensure all tests pass, ask the user if questions arise.
   - Planner commits the wave on branch `foundation` after the gate passes, then ticks the checkboxes.
 
-- [ ] 7. T5: Math port (Card wave 1)
+- [x] 7. T5: Math port (Card wave 1)
   - [x] 7.1 Port `lib/decimal.ts`, `lib/format.ts`, `lib/borrow/limit.ts`, and `lib/borrow/sort.ts` from Aeras
     - Keep the logic unchanged. Trim the venue and Trustware comments, and reformat to the Prettier config (design §7).
     - _Requirements: 10.1, 10.9_
@@ -127,7 +127,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - **Property 4: Number-to-atomic conversion never uses exponent notation and never rounds up** (in `lib/decimal.test.ts`)
     - **Validates: Requirements 10.2**
 
-- [ ] 8. T6: Solana primitives (Card wave 1)
+- [x] 8. T6: Solana primitives (Card wave 1)
   - [x] 8.1 Implement `lib/solana/constants.ts`, `compute-budget.ts`, and `tx-bytes.ts`
     - Constants: USDC mint and decimals, the token, token-2022, and compute-budget program IDs, and the Solscan base. All base58 strings. No `@solana/spl-token`.
     - `compute-budget.ts`: encode and decode for `[3, u64 LE]` and `[2, u32 LE]`, plus `web3ComputeBudgetIxs` and `kitComputeBudgetIxs`
@@ -147,7 +147,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - **Property 8: Compute-budget encoding round-trips and matches web3.js**, encode/decode clause (in `lib/solana/compute-budget.test.ts`)
     - **Validates: Requirements 2.4, 11.3**
 
-- [ ] 9. T7: Env module (Card wave 1)
+- [x] 9. T7: Env module (Card wave 1)
   - [x] 9.1 Implement `lib/env/schema.ts`, `client.ts`, `server.ts`, and `.env.example`
     - Zod schemas and `parseEnv` as in design §2. The error names every failing key.
     - `client.ts` uses literal `process.env.NEXT_PUBLIC_*` reads. `server.ts` starts with `import "server-only"`. There are separate browser and server Helius URLs.
@@ -158,7 +158,7 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - `lib/env/schema.test.ts`: each missing or malformed required key appears in the error, and every client schema key starts with `NEXT_PUBLIC_`
     - _Requirements: 7.1, 7.2_
 
-- [ ] 10. T8: Analytics core (Card wave 1)
+- [x] 10. T8: Analytics core (Card wave 1)
   - [x] 10.1 Implement `lib/analytics/events.ts`, `sanitize.ts`, and `rpc-meter.ts`
     - `events.ts`: `EventMap` (funnel, cost, and revenue events), `BorrowRevenueProps`, and `EVENT_AREA`, as in design §3. Declare `Protocol` and `LaunchTicker` locally as string unions for now (18.1 re-points them).
     - `sanitize.ts`: drop PII keys and redact email-looking values
@@ -251,15 +251,15 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
   - Planner reviews the graph wave 4 handoffs and reruns typecheck, lint, format:check, and `bun test`. Ensure all tests pass, ask the user if questions arise.
   - Planner commits the wave on branch `foundation` after the gate passes, then ticks the checkboxes.
 
-- [ ] 20. T16: Compat spike, the key risk (Card wave 4)
-  - [ ] 20.1 Implement the spike route and dev page
+- [x] 20. T16: Compat spike, the key risk (Card wave 4)
+  - [x] 20.1 Implement the spike route and dev page
     - `app/api/spike/build/route.ts`: statically imports both builders, wrapped in `withServerMetrics`. Returns `{ txs, info }`, `502 { error, protocol }` on a build failure, and 404 in production.
     - `app/(dev)/spike/page.tsx` calls `notFound()` in production. `spike-client.tsx` has three buttons: "Build on server", "Build in browser" (dynamic imports of both SDKs), and "Sign & send via Signing_Path" (enabled only with a connected wallet, with an explicit confirm). It shows `WireTxInfo` for each tx.
     - _Requirements: 11.2, 11.4_
-  - [ ] 20.2 Implement `scripts/compat-spike-check.mts`
+  - [x] 20.2 Implement `scripts/compat-spike-check.mts`
     - Build both protocols for `SPIKE_WALLET_ADDRESS` using `parseEnv(serverSchema, process.env, "server")` and never `lib/env/server.ts`. Run `inspectWireTx` and `simulateTransaction` (`sigVerify: false`, `replaceRecentBlockhash: true`), print the results table, and exit non-zero when a go criterion fails. Use `scripts/lib/check.mts`.
     - _Requirements: 11.3_
-  - [ ] 20.3 Run the spike, record go / no-go, and apply fallbacks
+  - [x] 20.3 Run the spike, record go / no-go, and apply fallbacks
     - Run `bun run build` (Turbopack first, then `--webpack` only if needed) and `bun run spike:check`. Confirm that importing `lib/env/server.ts` from a client module fails the build.
     - Measure bundle impact by comparing `.next/static/chunks` bytes before and after, plus the `/spike` chunk sizes.
     - For each SDK, score the 5 go criteria in design §9 and record GO or NO-GO in `docs/integrations/compat-spike.md`, along with the resolved versions (`bun pm ls`), any overrides, the bundle impact, whether Kamino needs 1 or 2 txs, and the fallback chosen.
@@ -268,16 +268,16 @@ This plan builds the Day-1 foundation in TypeScript (Next.js 16, React 19, bun).
     - Owned in this wave: `docs/integrations/*.md`, plus `next.config.ts`, `instrumentation-client.ts`, `lib/kamino/sdk.ts`, and the spike files only when a fallback requires changes
     - _Requirements: 7.3, 11.2, 11.5, 11.6_
 
-- [ ] 21. T17: Live check scripts (Card wave 4)
+- [x] 21. T17: Live check scripts (Card wave 4)
   - [x] 21.1 Implement the `scripts/lib/check.mts` helper
     - `check(label, ok, detail)`, a failure counter, and `finish()`, which calls `process.exit(failures ? 1 : 0)`
     - _Requirements: 10.8_
-  - [ ] 21.2 Implement `scripts/jupiter-vaults-check.mts` and `scripts/kamino-reserves-check.mts`
+  - [x] 21.2 Implement `scripts/jupiter-vaults-check.mts` and `scripts/kamino-reserves-check.mts`
     - The assertions in design §10: registry vs Jupiter_Vaults_API, Kamino_Market reserves vs Launch_Tickers, and every mismatch printed with exit 1
     - Run `check:jupiter` and `check:kamino` and put the output in the handoff. The Planner re-cards any registry fix.
     - _Requirements: 10.7, 10.8_
 
-- [ ] 22. Final checkpoint: full gate
+- [x] 22. Final checkpoint: full gate
   - On the merged tree, run `bun run typecheck`, `bun run lint`, `bun run format:check`, `bun test`, and `bun run build`. All must pass. Confirm `compat-spike.md` has a go / no-go for each SDK. Ensure all tests pass, ask the user if questions arise.
   - Planner commits the final waves on branch `foundation` after the gate passes (one commit per wave), then ticks the checkboxes. No push to `main`.
   - _Requirements: 6.5, 9.1_

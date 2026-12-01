@@ -1,0 +1,60 @@
+{
+  "scenario": "kamino-xstocks-withdraw",
+  "venue": "kamino",
+  "market": "kamino-xstocks",
+  "legs": [
+    {
+      "action": "withdraw",
+      "reserve": "UvXjBuC7YZYaGB9Rn1PpBD1GySmjzunXgE8Zev9ua8d",
+      "amountAtomic": "7513",
+      "max": false
+    }
+  ],
+  "simulatedTx0": {
+    "ok": true,
+    "unitsConsumed": 141517
+  },
+  "transactions": [
+    {
+      "label": "withdraw",
+      "bytes": 490,
+      "feePayer": "GubguXqXoczcdwXucvf3Qn2ggEfDwFVcYPqG4D6NkMya",
+      "programIds": [
+        "ComputeBudget111111111111111111111111111111",
+        "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+        "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
+      ],
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0240420f00"
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0310270000000000"
+        },
+        {
+          "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+          "discriminator": "01"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "02da8aeb4fc91966"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "02da8aeb4fc91966"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "218493e497c04859"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "eb34779895c51407"
+        }
+      ],
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAEB+xYulQz3ARpijflTcYhKGgc6RCe6E/E9vQhT/eH0pBJzHmH2+7SqxmlZRcDUZyPWgm8J/3EhRjypZaevfkUhNoJ8jAgPeDE0A5Do75rHWgB4lwjoquHePp9pm3i8H8p2IyXJY9OJInxuz0QKRSODYMLWhOZ2v8QhASOe9jb6fhZAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAADYsBAXY9PlHxJuYVbehd6MYTBZuERo0No/6KKiJRzHAQSyrLESWMzjaCxBi6hy/z35EQJxLxWvEra+abNDWwAI19+6c5hqP4KPnq6G76AkR28Uf/tcu2JfRG5fluljzoYHBAAFAkBCDwAEAAkDECcAAAAAAAADBgABABMMEgEBBgYHDwYGBg4IAtqK60/JGWYGBgsPBgYGDggC2orrT8kZZgYEDwILBwghhJPkl8BIWQYRAAIPDQsTCggJAQYREhAGBgUQ6zR3mJXFFAdRHQAAAAAAAAFz9nXR/4ixngK8W66dPvQoqlLlEWhlbSfzb+KXRkr6RAUyKBkLDwgIVlQCBQdXJA=="
+    }
+  ]
+}

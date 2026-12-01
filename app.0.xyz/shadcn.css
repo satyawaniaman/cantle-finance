@@ -1,0 +1,40 @@
+/* shadcn/ui theme, measured from https://app.0.xyz/.
+ * Written by dembrandt 0.38.0.
+ * 12 of 18 slots were observed on the page.
+ * Not observed, so left to shadcn defaults: popover, popover-foreground, secondary-foreground, accent, accent-foreground, destructive.
+ */
+
+:root {
+  --background: oklch(100% 0 0);
+  --foreground: oklch(14.4788% 0 0);
+  --card: oklch(98.2118% 0 0);
+  --card-foreground: oklch(0% 0 0);
+  --primary: oklch(70.4711% 0.16543 295.904);
+  --primary-foreground: oklch(0% 0 0);
+  --secondary: oklch(97.6139% 0 0);
+  --muted: oklch(92.4016% 0.04295 300.264);
+  --muted-foreground: oklch(52.3022% 0.20105 291.953);
+  --border: oklch(15.2663% 0.01278 284.786);
+  --input: oklch(91.4818% 0.00943 286.212);
+  --ring: rgba(0, 0, 0, 0.1);
+  --radius: 6px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: max(0px, calc(var(--radius) - 4px));
+  --radius-md: max(0px, calc(var(--radius) - 2px));
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}

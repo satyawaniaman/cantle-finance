@@ -4,57 +4,122 @@ inclusion: always
 
 # Product: Cantle
 
-Domain: `cantlefinance.xyz`. "Cantle" replaced the working name "Seeker"; the
-`seeker/` app folder and `seeker-*` spec IDs keep their original names.
+Domain: `cantlefinance.xyz` (one app, one host; see `single-app.md`).
+"Cantle" replaced the working name "Seeker"; the `seeker/` app folder and
+`seeker-*` spec IDs keep their original names.
 
-Cantle is a web-first Solana app for an xStock holder who wants USDC liquidity
-without selling. The user picks a tokenized stock (an "xStock") they hold,
-compares live borrow terms across protocols, and borrows USDC against it on
-the protocol they choose.
+Cantle is a non-custodial Solana lending app modelled on Save
+(save.finance) for product and UI, and on Project 0 (app.0.xyz) for
+transaction UX: an action box with a simulated preview and a health factor
+before and after. Cantle writes no smart contracts. Every feature runs on
+other protocols' programs through their SDKs or APIs, and every position
+stays native on the venue that holds it.
 
-## Comparison scope
+## Venues at launch
 
-For a chosen xStock, Cantle compares, per protocol:
+- **Kamino Lend**: the xStocks market (`5wJeMr…`, `lib/kamino/reserves.ts`)
+  and the Main market (USDC, SOL, and the major assets).
+- **Jupiter Lend**: the xStock borrow vaults (ids 77–80) and Earn (jlUSDC).
+- **Jupiter Swap** via the Metis REST API (`/quote` + `/swap`), also used to
+  buy xStocks. Never Jupiter Ultra (see `solana-tx-rules.md`).
+- **Streamflow** staking pools for $CANTLE staking.
+- Save and Project 0 are design references only, never venues.
 
-- Max LTV
-- Borrow APY
-- Liquidation threshold
-- Available liquidity
+## Launch feature set
 
-Rate basis must be comparable across protocols before display — see
-`solana-tx-rules.md` for the normalization rule (Jupiter nominal bps →
-`Math.expm1`, Kamino `borrowApy` used as-is).
+1. **Wallet connect**: Privy login/logout in the header; the connected
+   wallet shows as a truncated mono address with a dropdown.
+2. **Dashboard** (`/`): pool tabs (Kamino xStocks, Kamino Main, Jupiter
+   Lend); a summary strip (total deposits, total borrows, TVL); grouped,
+   sortable asset rows with Asset/price, Deposits, Borrows, Max LTV /
+   liquidation threshold, Deposit APY, and Borrow APY, with tooltips.
+3. **Pools**: every venue market or vault with its TVL and "your equity".
+4. **Full lifecycle** in an action box: deposit, withdraw, borrow, repay.
+   The preview shows amounts, each fee as its own line, health factor
+   before and after, liquidation price, and rate impact where available.
+5. **Account panel and portfolio** (right rail): per-venue positions,
+   deposited and borrowed lists, health factor, and Token-2022-aware
+   wallet balances.
+6. **Swap** (`/swap`): Jupiter Metis with Cantle's platform fee.
+7. **Rewards**: off-chain points with points/day, rank, a pseudonymous
+   leaderboard (truncated wallets), and referral codes.
+8. **$CANTLE**: token price and FDV, annualized revenue, a revenue chart, the
+   buyback table, and staking.
+9. **Security**: venue audits, Cantle's non-custodial design, treasury and
+   multisig addresses, bug bounty contact.
+10. **Compliance**: ToS, privacy, and risk pages; the terms gate; geo-block;
+    sanctions screening (see `single-app.md`).
+11. Content routes: docs, blog, whitepaper, about, legal.
+
+## Comparison
+
+For every asset, the Dashboard compares, per venue: max LTV, liquidation
+threshold, deposit APY, borrow APY, and available liquidity. Rates are shown
+on one APY basis (`solana-tx-rules.md`: Jupiter nominal bps →
+`Math.expm1`, Kamino `borrowApy` as-is).
 
 ## Core rules
 
-- **No auto move or refinance.** Cantle never moves or refinances a position
-  across protocols automatically. It is a comparison layer only.
-- **User picks the protocol.** Every transaction is built for the protocol
-  the user explicitly picked on screen. Never silently route to "the better
-  rate."
+- **No automatic cross-protocol move or refinance.** Cantle never moves or
+  refinances a position between venues on its own. This is permanent.
+- **User picks the protocol.** Every transaction is built for the venue and
+  market the user explicitly picked on screen. Cantle may label the cheapest
+  option, but it never silently routes to "the better rate".
+- **Your wallet, your signature.** Cantle never holds funds or keys.
 
-## Non-goals (this phase)
+## Revenue
 
-- No automatic cross-protocol move/refinance (see above — this is permanent,
-  not just deferred).
-- No mobile app at launch (web-first only; mobile is a later roadmap spec).
-- No perps, EVM venues, looping/strategies, alerts, or terminal/news. These
-  are out of scope for the foundation and most are out of scope entirely for
-  Cantle's current roadmap.
+- Small fees: the Kamino referrer share, a Cantle origination fee on
+  borrows, and a swap platform fee. The fee rules are in
+  `solana-tx-rules.md`, "Revenue fees".
+- **$CANTLE** (1B fixed supply, launching 4 Nov 2026 in a Meteora DAMM v2
+  pool, 5% to the team vested linearly over 6 months, per
+  `content/blog/cantle-token-launch.tsx`). Value accrual:
+  - A weekly buyback from a share of fee revenue, executed from a Squads
+    multisig through a Jupiter swap.
+  - Bought tokens are split between a burn and a Streamflow staking reward
+    pool (the fee share for stakers).
+  - Every buyback, burn, and reward transaction is published on the $CANTLE
+    page.
+- Token UI is gated on `NEXT_PUBLIC_CANTLE_MINT` and
+  `NEXT_PUBLIC_CANTLE_STAKE_POOL`. When they are unset, the page shows the
+  announced launch details and no broken controls.
+- Never promise returns. Token, staking, and buyback copy carries a "not
+  investment advice, no promise of returns" disclosure.
 
-## 2-week plan
+## Points
 
-| Days | Focus |
-|---|---|
-| 1–5 | Read layer: live reserve/vault data, normalized borrow terms, comparison UI |
-| 6–10 | Execution: build + sign + send a USDC borrow on the chosen protocol |
-| 11–14 | Position tracking, health factor, polish, beta |
+- Off-chain, in Postgres. Points accrue only from confirmed transactions that
+  the server verifies: fetch the signature, check it succeeded, check the
+  signer is the wallet, and check the program ids. Never trust a
+  client-supplied amount.
+- Lending and staking points vest: they stay pending for 7 days and settle
+  only against what the wallet still holds then (the live-position cap).
+  Reading a live position can cap or remove points; it never creates them.
+- Points measure net exposure per asset group (stablecoins as one group, SOL
+  and its LSTs as one group, every other mint alone): supply and debt inside
+  a group are netted against each other before points settle.
+- No xStock points for xStock-restricted visitors: the claim route drops
+  xStock legs when the geo policy is `xstock_restricted`, and the Rewards
+  page hides xStock rates for them.
+- A referrer earns 10% of the points their referees earn.
+- Don't publish a points-to-token conversion.
 
-See `docs/roadmap.md` for the full spec breakdown.
+## Not in this launch (fast-follow)
 
-## Launch Tickers
+cantleSOL via Sanctum, Kamino Multiply/leverage, a curated Kamino vault,
+bridge-in (Mayan/deBridge), TP/SL orders. See `seeker/docs/roadmap.md`.
 
-10 xStocks at launch. Four are on both protocols; six are Kamino only.
+## Non-goals
+
+- No perps, no EVM venues, no own stablecoin, no alerts or news terminal.
+- No mobile app at launch (web-first).
+- No in-house smart contracts.
+
+## Launch Tickers (xStocks)
+
+xStocks stay a highlight: 10 at launch. Four are on both venues; six are
+Kamino only.
 
 | Ticker | Kamino | Jupiter Lend |
 |---|---|---|
@@ -73,3 +138,6 @@ See `docs/roadmap.md` for the full spec breakdown.
 whose `protocols` array (in `lib/jupiter/xstocks.ts`) does not include
 `"jupiter"`. Don't hardcode the list twice — derive the tag from the
 registry's `protocols` field (see `isKaminoOnly`).
+
+xStocks are not available to US persons or in Canada, the UK, or Australia;
+see the geo rules in `single-app.md`.

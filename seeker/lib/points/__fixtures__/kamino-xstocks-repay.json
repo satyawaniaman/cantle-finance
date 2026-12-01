@@ -1,0 +1,55 @@
+{
+  "scenario": "kamino-xstocks-repay",
+  "venue": "kamino",
+  "market": "kamino-xstocks",
+  "legs": [
+    {
+      "action": "repay",
+      "reserve": "97zoywd8mPZsGTg8q1wdD2Wgkdrs2tqusp1Qqcxbyj7E",
+      "amountAtomic": "500000",
+      "max": false
+    }
+  ],
+  "simulatedTx0": {
+    "ok": true,
+    "unitsConsumed": 136894
+  },
+  "transactions": [
+    {
+      "label": "repay",
+      "bytes": 473,
+      "feePayer": "FGUKJyNTqqRpzfxF8CVpFSW1jJ5z59xmmsjicwWXrLEv",
+      "programIds": [
+        "ComputeBudget111111111111111111111111111111",
+        "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
+      ],
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0240420f00"
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0310270000000000"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "02da8aeb4fc91966"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "02da8aeb4fc91966"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "218493e497c04859"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "74aed54cb435d290"
+        }
+      ],
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQADB9P6Nw2WqhUfL582Sm/lpZ/o0o96GCuMCpTdxXeGrW97FlkKDMXfrozioW68q7d6zo6wVQz1/1+td+b3SqyDi64ew6gS8Fc2I9ystjOdssCys75QV6ofke/qKoI+ViZdD5cW117Kxhwx+4DWq0N8PK/Ne7C6C67kqhWiJYGT8bRPAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAADYsBAXY9PlHxJuYVbehd6MYTBZuERo0No/6KKiJRzHAQSyrLESWMzjaCxBi6hy/z35EQJxLxWvEra+abNDWwAI7ISJyip7KX1nc7588Ngg9zYvTsYeR+JpAx9FoK4TMeAGBAAFAkBCDwAEAAkDECcAAAAAAAAGBggNBgYGDAgC2orrT8kZZgYGCg0GBgYMCALaiutPyRlmBgQNAwgKCCGEk+SXwEhZBg0AAw0KDgcBEA8CCQsFEHSu1Uy0NdKQIKEHAAAAAAABc/Z10f+IsZ4CvFuunT70KKpS5RFoZW0n82/il0ZK+kQEHUheGgZWVAImBQc="
+    }
+  ]
+}

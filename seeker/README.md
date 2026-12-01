@@ -1,11 +1,12 @@
 # Cantle
 
-Compare live borrow terms for tokenized stocks (xStocks) on Kamino and Jupiter
-Lend, then borrow USDC on the protocol you pick. Web-first, Solana mainnet.
-Domains: `cantlefinance.xyz` (marketing) and `app.cantlefinance.xyz` (app).
+A non-custodial Solana lending app at `cantlefinance.xyz`. Lend and borrow on
+Kamino (xStocks and Main markets) and Jupiter Lend, swap through Jupiter, earn
+points, and stake $CANTLE. Cantle writes no smart contracts: every action is a
+transaction built with the venue's own SDK or API and signed in your wallet.
 
-Cantle is a comparison layer only. It never moves or refinances a position
-across protocols.
+You pick the venue. Cantle never moves or refinances a position across
+protocols on its own.
 
 ## Setup
 
@@ -24,14 +25,14 @@ bun run dev
 | `bun run typecheck` | `tsc --noEmit` |
 | `bun run lint` | ESLint |
 | `bun run format` / `format:check` | Prettier |
-| `bun test` | Tests (tx and math code) |
+| `bun test` | Tests (tx, fee, and math code) |
 | `bun run check:jupiter` / `check:kamino` | Live registry checks |
 | `bun run spike:check` | Kamino + Jupiter SDK compat spike |
+| `bun run migrate:*` | Database migrations. ⚠ They write to the database `DATABASE_URL` points at, which may be production. Ask first. |
 
 ## Where things are
 
 - Agent rules: `AGENTS.md`, `../.kiro/steering/`, `../.kiro/skills/`
-- Current spec and progress: `../.kiro/specs/seeker-foundation/`
-  (start with `STATUS.md`)
-- Roadmap: `docs/roadmap.md`
+- Specs: `../.kiro/specs/`
+- Roadmap: `docs/roadmap.md`; public claims: `docs/product-vision.md`
 - Integration notes: `docs/integrations/`

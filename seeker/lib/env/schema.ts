@@ -19,9 +19,15 @@ export const clientSchema = z.object({
   // Absent → analytics no-op
   NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
   NEXT_PUBLIC_POSTHOG_HOST: url.default("https://us.i.posthog.com"),
-  NEXT_PUBLIC_KAMINO_REFERRER: base58.optional(),
+  // Soft: validated by softBase58 at use, so a bad value disables the
+  // referrer instead of failing the boot.
+  NEXT_PUBLIC_KAMINO_REFERRER: z.string().optional(),
   // Reserved; unused until Jupiter supports a referrer
   NEXT_PUBLIC_JUPITER_REFERRER: base58.optional(),
+  // Soft: $CANTLE mint and Streamflow stake pool. Unset or invalid → the
+  // token page shows launch details and no controls.
+  NEXT_PUBLIC_CANTLE_MINT: z.string().optional(),
+  NEXT_PUBLIC_CANTLE_STAKE_POOL: z.string().optional(),
 })
 
 export const serverSchema = z.object({
@@ -31,6 +37,26 @@ export const serverSchema = z.object({
   PRIVY_APP_SECRET: z.string().optional(),
   // Compat spike only
   SPIKE_WALLET_ADDRESS: base58.optional(),
+  // Postgres (Neon) for Rewards points. Optional: the app boots without it
+  // and Rewards is disabled.
+  DATABASE_URL: url.optional(),
+  // Soft variables below: plain optional strings here, validated where they
+  // are used (lib/fees/env-parse.ts), so a bad value disables its feature
+  // with a warning naming the variable and never fails the boot.
+  // Fee owner (Squads vault). Unset or invalid → every Cantle fee is off.
+  CANTLE_TREASURY: z.string().optional(),
+  // Squads multisig account, display only.
+  CANTLE_MULTISIG: z.string().optional(),
+  // Origination fee in bps, 0–100 (default 10).
+  CANTLE_BORROW_FEE_BPS: z.string().optional(),
+  // Swap platform fee in bps, 0–100 (default 20).
+  CANTLE_SWAP_FEE_BPS: z.string().optional(),
+  // Chainalysis sanctions API. Unset → screening skipped with a warning.
+  CHAINALYSIS_API_KEY: z.string().optional(),
+  // `x-api-key` for api.jup.ag.
+  JUPITER_API_KEY: z.string().optional(),
+  // Bearer secret for the points reconcile cron. Unset → the cron is off.
+  CRON_SECRET: z.string().optional(),
 })
 
 export type ClientEnv = z.infer<typeof clientSchema>

@@ -6,7 +6,6 @@ import posthog from "posthog-js"
 import { PostHogProvider } from "posthog-js/react"
 import { useEffect, useState, type ReactNode } from "react"
 
-import { ThemeProvider } from "@/components/theme-provider"
 import { capture } from "@/lib/analytics/client"
 import { clientEnv } from "@/lib/env/client"
 import { PrivyAuthProvider } from "@/lib/privy/provider"
@@ -42,18 +41,16 @@ export function Providers({ children }: { children: ReactNode }) {
   useRpcUsageFlush()
 
   return (
-    <ThemeProvider>
-      {/* posthog-js is inert without a key: instrumentation-client skips init. */}
-      <PostHogProvider client={posthog}>
-        <PrivyAuthProvider>
-          <QueryClientProvider client={queryClient}>
-            {children}
-            {clientEnv.NEXT_PUBLIC_APP_ENV === "development" && (
-              <ReactQueryDevtools />
-            )}
-          </QueryClientProvider>
-        </PrivyAuthProvider>
-      </PostHogProvider>
-    </ThemeProvider>
+    // posthog-js is inert without a key: instrumentation-client skips init.
+    <PostHogProvider client={posthog}>
+      <PrivyAuthProvider>
+        <QueryClientProvider client={queryClient}>
+          {children}
+          {clientEnv.NEXT_PUBLIC_APP_ENV === "development" && (
+            <ReactQueryDevtools />
+          )}
+        </QueryClientProvider>
+      </PrivyAuthProvider>
+    </PostHogProvider>
   )
 }

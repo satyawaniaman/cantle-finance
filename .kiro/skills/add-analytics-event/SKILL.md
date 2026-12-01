@@ -19,7 +19,7 @@ Cantle needs to be tracked in PostHog — before writing any `capture(...)` or
    `BorrowRevenueProps` for any borrow-flow tx event.
 2. **Add the `EVENT_AREA` mapping** for the new event name, to one of the
    existing `FeatureArea` values (`"auth" | "compare" | "borrow" |
-   "positions" | "system"`). This is what supplies `feature_area`
+   "positions" | "system" | "waitlist"`). This is what supplies `feature_area`
    automatically — never pass it manually at the call site.
 3. **Call it through the typed wrapper:**
    - Client component: `capture("your_event", props)` from

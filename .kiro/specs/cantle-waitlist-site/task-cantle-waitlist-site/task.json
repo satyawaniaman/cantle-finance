@@ -1,0 +1,7 @@
+{
+  "task_id": "task-cantle-waitlist-site",
+  "task_description": "Build the Cantle waitlist site on a third host, waitlist.cantlefinance.xyz: a hostname branch in proxy.ts, an app/(waitlist) route group with /join (email then 6-digit code) and /join/status (position, points, pseudonymous leaderboard), four API routes under app/api/waitlist (send-code, verify, status, leaderboard), an additive idempotent Postgres schema extension that is NEVER executed, a Resend verification-code email that NEVER sends during development, keyed one-time-code and signed-session security, and replacement of the four marketing waitlist-dialog call sites with links to the waitlist host. Implements the APPROVED design at .kiro/specs/cantle-waitlist-site/design.md against requirements.md, sequenced by plan.md.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

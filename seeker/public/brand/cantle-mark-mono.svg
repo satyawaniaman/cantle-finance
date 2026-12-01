@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="cantle-mark-mono-title">
+  <title id="cantle-mark-mono-title">Cantle</title>
+  <!-- Single-colour near-black mark, for one-ink print and anywhere the
+       violet cannot be reproduced. Same geometry as cantle-mark.svg; only the
+       segment's fill changes. -->
+  <path fill="#0A0A0A" fill-rule="evenodd" d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21Zm0 1a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Z"/>
+  <path fill="#0A0A0A" d="M3.633 16.5a9.5 9.5 0 0 0 16.734 0Z"/>
+</svg>

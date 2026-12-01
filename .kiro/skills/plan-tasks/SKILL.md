@@ -25,7 +25,10 @@ later Wave.
    dependencies (contracts/types/files it consumes) are already produced by
    an earlier Wave. Shared types and function signatures must be defined in
    a Wave strictly before any card that consumes them. Wave 0 is reserved for
-   one-time setup (e.g. branch creation) that everything else waits on.
+   one-time setup that everything else waits on (e.g. steering changes,
+   dependency pins, shared contracts). Work stays on the existing
+   `foundation` branch; no card creates a branch or worktree. At most one
+   card per Wave owns `package.json`/`bun.lock`.
 4. **Write each Task_Card** using the template below. Be explicit about
    contracts consumed and produced — Executors should never need to guess a
    signature from another in-progress file.
@@ -35,7 +38,8 @@ later Wave.
 6. **Checkpoint after each Wave.** After Executors report back, review every
    handoff (see `execute-task/SKILL.md`), resolve blockers by amending a
    contract or re-carding work into a later Wave, rerun the Done_Gate on the
-   merged tree, then commit and tick the checkboxes before opening the next
+   merged tree, then commit (per logical unit or once per Wave, see
+   `agent-workflow.md`) and tick the checkboxes before opening the next
    Wave.
 
 ## Task_Card template

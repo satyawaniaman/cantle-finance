@@ -1,0 +1,43 @@
+{
+  "scenario": "swap-usdc-tslax",
+  "venue": "jupiter",
+  "market": "swap",
+  "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outputMint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+  "amountAtomic": "1000000",
+  "simulatedTx0": {
+    "ok": true,
+    "unitsConsumed": 254304
+  },
+  "transactions": [
+    {
+      "label": "swap",
+      "bytes": 634,
+      "feePayer": "FozBMqYQmR9tXLmgyTXfgAvmdy27ChhvmTMvCRc9pg3B",
+      "programIds": [
+        "ComputeBudget111111111111111111111111111111",
+        "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+        "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4"
+      ],
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0299530500"
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0310270000000000"
+        },
+        {
+          "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+          "discriminator": "01"
+        },
+        {
+          "programId": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+          "discriminator": "e517cb977ae3ad2a"
+        }
+      ],
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAIDNwM/HqD5stxaw1qZcA7cs1WOTIisuFq6mIwwaTiRcoyxNlLI1+Ds23ibzUJyZA9inZd2n1nDmtz5H1vHxDX20xLyeLV3GvMwACEogEqiBMuNuXLTjiyzbxJLjL4P9uNeZN6q6ntqxSez9Pzoi6mIQS1qEuIQva4jGVfHpWyFMyfAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAACMlyWPTiSJ8bs9ECkUjg2DC1oTmdr/EIQEjnvY2+n4WQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABHnVW/IxwG7udMVuzmgVB/2xst6j9I5RArHNola8E4+0P/on9df2SnTAmx8pWHneSwmrNt/J3VFLMhqns4zl6BWWxzWqvu4LvLUE8Wkb+Wwl0UwoIFKapz8NaPNHf1BqItjEjVovN48jYFqfP3DREyX8gqPwBtyrcgxN2Ird6o4Gp9UXGHvRZjXa1ARV/cLAwSTGjyFWdaXbustfCAAAADFngdl3MriSecBbz7GNMpEUS+3h1//xBnb2QU4emcVZBAQABQKZUwUABAAJAxAnAAAAAAAABQYAAQASBhMBAQceEwACAQcSAwgHFBMVDBYXDQwAAg4PAQkQGBESCgsHJOUXy5d6460qAQAAAKIAZAABQEIPAAAAAACRywMAAAAAAGQAFAGZOUUIkwis34ACkwXU23Ze6yAkbEytae9wxb8bGFrkwAby9PnxQPgH+wBMDvPwQw=="
+    }
+  ]
+}

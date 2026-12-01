@@ -10,6 +10,7 @@ import {
   priceFromDecimal,
   priceFromJupiterOracle,
   PRICE_SCALE,
+  SOL_RESERVE_LAMPORTS,
   totalBorrowLimitAtomic,
   type CollateralInput,
 } from "@/lib/borrow/limit"
@@ -239,5 +240,60 @@ describe("availableToBorrowAtomic", () => {
         debtAtomic: 0n,
       })
     ).toBe(0n)
+  })
+
+  it("caps at the remaining borrow cap", () => {
+    expect(
+      availableToBorrowAtomic({
+        ...base,
+        debtAtomic: 0n,
+        borrowCapRemainingAtomic: 25_000_000n,
+      })
+    ).toBe(25_000_000n)
+  })
+
+  it("gives the old answer when the new fields are $1 and 1.00", () => {
+    const old = availableToBorrowAtomic({ ...base, debtAtomic: 100_000_000n })
+    const explicit = availableToBorrowAtomic({
+      ...base,
+      debtAtomic: 100_000_000n,
+      borrowFactorBps: 10_000n,
+      debtPriceScaled: priceFromDecimal("1"),
+    })
+    expect(explicit).toBe(old)
+  })
+
+  it("divides by the borrowed asset's price and borrow factor", () => {
+    // $300 of limit, no debt, borrowing SOL at $100 with a 125% borrow
+    // factor: 300 / (100 × 1.25) = 2.4 SOL.
+    expect(
+      availableToBorrowAtomic({
+        ...base,
+        borrowDecimals: 9,
+        debtAtomic: 0n,
+        borrowFactorBps: 12_500n,
+        debtPriceScaled: priceFromDecimal("100"),
+      })
+    ).toBe(2_400_000_000n)
+  })
+
+  it("counts existing debt at its borrow factor", () => {
+    // 1 SOL already borrowed at $100 × 1.25 = $125 of weighted debt:
+    // ($300 − $125) / $125 = 1.4 SOL more.
+    expect(
+      availableToBorrowAtomic({
+        ...base,
+        borrowDecimals: 9,
+        debtAtomic: 1_000_000_000n,
+        borrowFactorBps: 12_500n,
+        debtPriceScaled: priceFromDecimal("100"),
+      })
+    ).toBe(1_400_000_000n)
+  })
+})
+
+describe("SOL_RESERVE_LAMPORTS", () => {
+  it("keeps 0.01 SOL back", () => {
+    expect(SOL_RESERVE_LAMPORTS).toBe(10_000_000n)
   })
 })

@@ -1,0 +1,60 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "NIT",
+      "blocking": false,
+      "title": "blog_post_viewed is filed under EVENT_AREA \"system\" as a placeholder",
+      "location": "seeker/lib/analytics/events.ts",
+      "problem": "The event has a matching EVENT_AREA entry, so the catalog-first rule is satisfied, but the area is \"system\" rather than a marketing area. Widening the FeatureArea union would edit an existing declaration, which the spec's additive-only carve-out forbids, so the placeholder is the correct call and is documented in a code comment and the handoff.",
+      "fix": "Flip to \"marketing\" once the app agent widens FeatureArea. One-word diff, no call-site change, since feature_area is derived from EVENT_AREA inside commonProps."
+    },
+    {
+      "id": 2,
+      "severity": "NIT",
+      "blocking": false,
+      "title": "The rendered OG PNG was never visually inspected",
+      "location": "seeker/app/(marketing)/opengraph-image.tsx",
+      "problem": "Design-review finding 6's fix asked for 'the rendered PNG was eyeballed at 1200x630' in the handoff's manual list. The handoff instead discloses it under 'Not verified'. The route serves 200 image/png at the correct dimensions, and the Satori failure mode the check guards against (a multi-child container missing display: flex yielding a valid but wrong PNG) is closed by reading the file: the outer container and both text divs declare it, and the accent bar has no children.",
+      "fix": "Open /opengraph-image-pwu6ef once and confirm the card draws the accent bar, the headline and the subhead."
+    },
+    {
+      "id": 3,
+      "severity": "MEDIUM",
+      "blocking": false,
+      "title": "Marketing-host waitlist signups are attributed to the app host in PostHog",
+      "location": "seeker/app/api/waitlist/route.ts (app-agent-owned, not touched by this run)",
+      "problem": "waitlist_joined hardcodes source: \"app_domain\" server-side, so a signup from the marketing dialog -- now the primary signup surface -- is indistinguishable from an app-host one. Correctly filed as a request to the app agent rather than patched, and no client-side substitute event was invented to paper over it.",
+      "fix": "App-side: widen the EventMap entry to source: \"app_domain\" | \"marketing_site\" and have the route derive the value from the request origin."
+    },
+    {
+      "id": 4,
+      "severity": "NIT",
+      "blocking": false,
+      "title": "InlineCode renders a bare numeral without tabular-nums",
+      "location": "seeker/content/blog/two-protocols-two-rate-bases.tsx, seeker/components/marketing/prose/code.tsx",
+      "problem": "Post 2's \"lands very close to 1\" renders the digit through InlineCode, which is font-mono but not tabular-nums. This is code formatting rather than a figure in a column, so the design's numerals rule is not really in scope.",
+      "fix": "No action required. Noted only so a future reader does not read it as a missed Num wrapper."
+    }
+  ],
+  "nonNegotiables": {
+    "noWhatCantleDoesntDoSection": "PASS",
+    "noInventedNumbers": "PASS",
+    "tickerGridDerivedFromRegistry": "PASS",
+    "kaminoOnlyChipGatedAndCarriesText": "PASS",
+    "waitlistFormReusedNotForked": "PASS",
+    "waitlistDialogFromNavbarWithSharedTrigger": "PASS",
+    "dialogFocusBehaviourVerifiedByExecution": "PASS",
+    "lockedThemeLightOnly": "PASS",
+    "fontMonoTabularNumsOnNumbers": "PASS",
+    "accessibility": "PASS",
+    "analyticsCatalogFirstAndNoPii": "PASS",
+    "blogFileBasedTsxZeroNewDeps": "PASS",
+    "noNewDependency": "PASS",
+    "ownershipRespected": "PASS",
+    "rootCollisionAtomicCommit": "PASS",
+    "findings2to19Addressed": "PASS"
+  },
+  "reviewDoc": "/Users/amansatyawani/Desktop/rwa-borrowing-solana/.kiro/specs/cantle-marketing-site/review.md"
+}

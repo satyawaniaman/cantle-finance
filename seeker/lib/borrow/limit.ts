@@ -11,6 +11,12 @@
 // own published parameters and returns a number; the callers are responsible
 // for passing live values rather than registry snapshots.
 
+import {
+  weightedCollateralScaled,
+  weightedDebtScaled,
+  type HealthLeg,
+} from "@/lib/borrow/health"
+
 // Prices are carried as integers scaled by 10^PRICE_SCALE. 15 is Jupiter's own
 // scale for xStock vault oracles, so its payload needs no reinterpretation.
 export const PRICE_SCALE = 15
@@ -117,8 +123,21 @@ export interface AvailableInput {
   // post as part of the same borrow. See the note on double counting below.
   pools: readonly CollateralInput[]
   borrowDecimals: number
-  // Debt already outstanding against these pools, in atomic units.
+  // Debt already outstanding against these pools, in atomic units of the
+  // borrow token. Ignored when `debtLegs` is given.
   debtAtomic: bigint
+  // ── Multi-asset form (design §11.3). Any of these switches to USD-scaled
+  // math: (limit − weightedDebt) × 10^dec × 10^4 / (debtPrice × bf). ──
+  // Borrow factor of the asset being borrowed. Absent = 10_000n (1.00).
+  borrowFactorBps?: bigint
+  // Operate price of the asset being borrowed, USD × 1e15. Absent = $1.
+  debtPriceScaled?: bigint
+  // Every borrow leg of the position, registered or not, at the operate
+  // price and weighted by borrow factor (`toLimitLegs`). Replaces
+  // `debtAtomic` in the weighted debt.
+  debtLegs?: readonly HealthLeg[]
+  // Remaining borrow cap of the asset, in its atomic units. Caps the answer.
+  borrowCapRemainingAtomic?: bigint | null
   // Undrawn liquidity at the protocol. Headroom earned by collateral is not
   // drawable from a market that has already lent everything out, so this caps
   // the answer. Undefined where the caller has not read it.
@@ -143,11 +162,19 @@ export interface AvailableInput {
  * lags simply under-quotes.
  */
 export function availableToBorrowAtomic(input: AvailableInput): bigint {
-  const limit = totalBorrowLimitAtomic(input.pools, input.borrowDecimals)
-  let available = limit - input.debtAtomic
+  let available = multiAsset(input)
+    ? headroomAtomic(input)
+    : totalBorrowLimitAtomic(input.pools, input.borrowDecimals) -
+      input.debtAtomic
   if (available <= 0n) return 0n
   if (input.liquidityAtomic != null && input.liquidityAtomic < available) {
     available = input.liquidityAtomic
+  }
+  if (
+    input.borrowCapRemainingAtomic != null &&
+    input.borrowCapRemainingAtomic < available
+  ) {
+    available = input.borrowCapRemainingAtomic
   }
   if (available <= 0n) return 0n
   if (
@@ -158,6 +185,93 @@ export function availableToBorrowAtomic(input: AvailableInput): bigint {
   }
   return available
 }
+
+function multiAsset(input: AvailableInput): boolean {
+  return (
+    input.borrowFactorBps !== undefined ||
+    input.debtPriceScaled !== undefined ||
+    input.debtLegs !== undefined
+  )
+}
+
+// (limit − weightedDebt) in USD × 1e15, converted to the borrowed asset's
+// atomic units at its price and borrow factor, floored.
+function headroomAtomic(input: AvailableInput): bigint {
+  const bf = input.borrowFactorBps ?? BPS_ONE
+  const price = input.debtPriceScaled ?? PRICE_ONE
+  if (bf <= 0n || price <= 0n) return 0n
+  const limit = borrowLimitWeightedScaled(
+    input.pools.map((p) => ({
+      amountAtomic: p.atomic,
+      decimals: p.decimals,
+      priceScaled: p.priceScaled,
+      weightBps: p.ltvBps,
+    }))
+  )
+  const debt =
+    input.debtLegs !== undefined
+      ? weightedDebtScaled(input.debtLegs)
+      : weightedDebtScaled([
+          {
+            amountAtomic: input.debtAtomic,
+            decimals: input.borrowDecimals,
+            priceScaled: price,
+            weightBps: bf,
+          },
+        ])
+  const headroom = limit - debt
+  if (headroom <= 0n) return 0n
+  return (
+    (headroom * 10n ** BigInt(input.borrowDecimals) * BPS_ONE) / (price * bf)
+  )
+}
+
+/**
+ * Σ floor(amount × price × maxLtv / (10^dec × 10^4)) over every deposit leg,
+ * USD × 1e15, at the operate price (`toLimitLegs`).
+ */
+export function borrowLimitWeightedScaled(
+  deposits: readonly HealthLeg[]
+): bigint {
+  return weightedCollateralScaled(deposits)
+}
+
+/**
+ * The largest amount of deposit `assetIndex` that can be withdrawn while
+ * keeping `borrowLimitWeighted ≥ weightedDebt`, floored and capped at the
+ * deposited amount; the whole deposit with no debt. Legs come from
+ * `toLimitLegs` (operate price, max-LTV and borrow-factor weights), all legs
+ * of the position.
+ */
+export function maxWithdrawAtomic(
+  assetIndex: number,
+  deposits: readonly HealthLeg[],
+  borrows: readonly HealthLeg[]
+): bigint {
+  const leg = deposits[assetIndex]
+  if (!leg || leg.amountAtomic <= 0n) return 0n
+  const debt = weightedDebtScaled(borrows)
+  if (debt === 0n) return leg.amountAtomic
+  // A leg that adds no borrow power can go entirely.
+  if (leg.weightBps === 0n) return leg.amountAtomic
+  if (leg.priceScaled <= 0n) return 0n
+  let others = 0n
+  deposits.forEach((d, k) => {
+    if (k !== assetIndex) others += weightedCollateralScaled([d])
+  })
+  const required = debt - others
+  if (required <= 0n) return leg.amountAtomic
+  // Smallest remaining amount whose floored contribution still covers
+  // `required`: ceil(required × 10^dec × 10^4 / (price × weight)).
+  const per = leg.priceScaled * leg.weightBps
+  const scale = 10n ** BigInt(leg.decimals) * BPS_ONE
+  const keep = (required * scale + per - 1n) / per
+  if (keep >= leg.amountAtomic) return 0n
+  return leg.amountAtomic - keep
+}
+
+/** SOL kept back for fees and rent when the user asks for a max SOL deposit (0.01 SOL). */
+export const SOL_RESERVE_LAMPORTS = 10_000_000n
 
 /**
  * Atomic units to a float, for display only.

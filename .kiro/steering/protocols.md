@@ -1,9 +1,9 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "seeker/{lib/kamino,lib/jupiter,lib/borrow,lib/solana,scripts}/**"
+fileMatchPattern: "seeker/{lib/kamino,lib/jupiter,lib/borrow,lib/solana,lib/swap,lib/token,lib/fees,app/api,scripts}/**"
 ---
 
-# Protocol integration: Kamino & Jupiter Lend
+# Protocol integration: Kamino, Jupiter, Streamflow
 
 Both protocols produce the same output shape: a `BuiltTransaction` (base64
 v0 wire tx + `blockhash`/`lastValidBlockHeight`) that flows through the one
@@ -11,7 +11,15 @@ Signing_Path (`lib/privy/sign.ts`). Never branch signing logic by protocol.
 
 ## Kamino
 
-- **Market:** `KAMINO_XSTOCKS_MARKET = "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua"`.
+- **Markets at launch:** the xStocks market below and the Kamino **Main**
+  market (`7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF`, LUT
+  `FGMSBiyVE8TvZcdQnZETAAKw28tkQJ2ccZy6pyp95URb`, both verified live on
+  2026-10-29 from `api.kamino.finance/v2/kamino-market`). Each market has
+  its own registry entry, reserve list, and LUT.
+- **Actions:** deposit, withdraw, borrow, repay, deposit+borrow, and
+  repay+withdraw, all built server-side in `lib/kamino/sdk.ts` with
+  `KaminoAction` builders, for both markets.
+- **xStocks market:** `KAMINO_XSTOCKS_MARKET = "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua"`.
 - **USDC reserve:** `"97zoywd8mPZsGTg8q1wdD2Wgkdrs2tqusp1Qqcxbyj7E"`.
 - **LUT:** `KAMINO_XSTOCKS_MARKET_LUT` (from `lib/kamino/reserves.ts`), used to
   compress the v0 message.
@@ -21,16 +29,24 @@ Signing_Path (`lib/privy/sign.ts`). Never branch signing logic by protocol.
   `collateralAtomic === 0n`) with `useV2Ixs: true`, `includeAtaIxs: true`, and
   `obligation: new VanillaObligation(PROGRAM_ID)`.
 - **kit-v2 boundary:** klend-sdk 12.0.0 depends on `@solana/kit@^2.3.0`
-  nested. The app-level kit is 5.5.1. `lib/kamino/sdk.ts` is the *only* file
-  that imports `@solana/kit-v2` (the `npm:@solana/kit@2.3.0` alias) or
-  `@kamino-finance/klend-sdk`. Never import either from another module.
-- **Referrer:** pass `referrer: some(address(REFERRER))` in the
-  `Build*TxnsProps`. It only takes effect on the user's first action (their
-  `UserMetadata` init) and can't be changed after. Fee accrual needs a
-  `ReferrerTokenState` per reserve; klend-sdk exposes
-  `buildWithdrawReferrerFeeTxns` for claiming. ⚠ the exact init-helper name
-  and whether referrer fees apply in the xStocks market are unconfirmed — see
-  `docs/integrations/kamino.md`.
+  nested. The app-level kit is 5.5.1. `@solana/kit-v2` (the
+  `npm:@solana/kit@2.3.0` alias) is imported only by `lib/kamino/sdk.ts` and
+  `lib/solana/rpc.ts` (`createMeteredRpcV2`). `@kamino-finance/klend-sdk` is
+  imported only by `lib/kamino/sdk.ts`. Never import either from another
+  module.
+- **Referrer:** the rule is in `solana-tx-rules.md`, "Kamino referrer". In
+  short: read the user's `UserMetadata` first; if it exists pass `none()`
+  (klend uses the stored referrer). Pass `referrer: some(address(REFERRER))`
+  only when there is no `UserMetadata` and Cantle's `ReferrerTokenState`
+  exists for every reserve the action touches. Never pass a referrer that
+  differs from the stored one, and never init Cantle's `ReferrerTokenState`
+  in a user tx (klend would add `initReferrerTokenState` to the user's
+  setup and charge the user rent). Live `referralFeeBps` is 0 on both
+  markets (2026-10-29). klend-sdk 12.0.0 exposes `initReferrerTokenState`,
+  `referrerTokenStatePda`, `buildWithdrawReferrerFeeTxns`,
+  `getAllReferrerFeesCumulative`, and `getReferrerFeesUnclaimed`; ops
+  scripts use them to build unsigned txs for the Squads vault
+  (`CANTLE_TREASURY`).
 - **Reserves registry:** `lib/kamino/reserves.ts` holds the 10 collateral
   reserves (`KAMINO_ALLOWED_RESERVES`) matching the Launch_Tickers. Keep it in
   sync with the live market — see `write-live-check-script` and
@@ -62,8 +78,32 @@ Signing_Path (`lib/privy/sign.ts`). Never branch signing logic by protocol.
   `Math.expm1(bps / 1e4)` before comparing to Kamino's `borrowApy` — see
   `solana-tx-rules.md`.
 - **Referrer:** not supported by `@jup-ag/lend@0.3.0` (`OperateParams` has no
-  referral field). Status is open — see `docs/integrations/jupiter-lend.md`.
-  `NEXT_PUBLIC_JUPITER_REFERRER` stays reserved and unused.
+  referral field; 0.4.0 has none either). `NEXT_PUBLIC_JUPITER_REFERRER`
+  stays reserved and unused. Cantle's revenue on Jupiter Lend borrows is the
+  appended origination fee (`solana-tx-rules.md`, "Revenue fees").
+- **Lifecycle:** `buildOperateTx` covers deposit, borrow, repay, and
+  withdraw through signed deltas (`getMaxSentinels` for "max").
+- **Earn (jlUSDC):** deposit and withdraw through `@jup-ag/lend/earn`. The
+  installed 0.3.0 typings (`dist/earn/index.d.mts`) export `getDepositIxs`,
+  `getWithdrawIxs`, `getRedeemIxs`, `getLendingTokens`,
+  `getLendingTokenDetails`, `getUserLendingPositionByAsset`, `MAX_DEPOSIT`,
+  and `MAX_WITHDRAW`. Pass `market: "main"`.
+
+## Jupiter Swap (Metis)
+
+- Plain `fetch` against the Metis `/quote` and `/swap-instructions`
+  endpoints (not `/swap`). Cantle composes the v0 transaction from the
+  returned instructions and LUTs, prepends its own compute-budget ixs, and
+  sends it through the Signing_Path.
+- Platform fee via `platformFeeBps` and `feeAccount`
+  (`solana-tx-rules.md`, "Revenue fees"). Never Jupiter Ultra.
+
+## Streamflow staking
+
+- `$CANTLE` staking (stake, unstake, claim) uses Streamflow staking pools
+  through `@streamflow/staking` (exact pin). Built transactions go through
+  the Signing_Path like every other transaction.
+- Gated on `NEXT_PUBLIC_CANTLE_MINT` and `NEXT_PUBLIC_CANTLE_STAKE_POOL`.
 
 ## Shared conventions
 

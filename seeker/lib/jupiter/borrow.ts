@@ -3,7 +3,9 @@ import bs58 from "bs58"
 import { Connection, PublicKey } from "@solana/web3.js"
 
 import { numberToAtomicString } from "@/lib/decimal"
-import { web3ComputeBudgetIxs } from "@/lib/solana/compute-budget"
+import { logWarn } from "@/lib/errors/redact"
+import type { NeutralIx } from "@/lib/fees/transfer"
+import { composeV0 } from "@/lib/solana/compose"
 import {
   TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
@@ -12,7 +14,7 @@ import {
 } from "@/lib/solana/constants"
 import { getProgramAccountsWithFallback } from "@/lib/solana/program-accounts"
 import type { BuiltTransaction } from "@/lib/solana/send-confirm"
-import { bytesToBase64 } from "@/lib/solana/tx-bytes"
+import { TxTooLargeError } from "@/lib/solana/tx-too-large"
 
 const JUPITER_LEND_PROGRAM_ID = new PublicKey(
   "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi"
@@ -152,6 +154,35 @@ export interface LiveVaultState {
   // About $1.02 on the xStock vaults. A draw below it reverts, so a form that
   // offers one is offering a failure.
   minimumBorrowingAtomic: string
+  // Oracle price for LIQUIDATIONS, same 1e15 scale. Health factor and
+  // liquidation price use it (design §9.4, §11); sizing never does. Falls
+  // back to the operate price, then the plain price, when absent.
+  oraclePriceLiquidateScaled: string
+  // Venue borrow fee in bps, parsed from `borrowFee` (design §9.4). The unit
+  // (bps) and its effect (added to debt) are UNVERIFIED for a non-zero value
+  // (§28 U22); check:jupiter fails while any registered vault is above 0.
+  venueBorrowFeeBps: number
+  // Collateral supply APY on the same expm1 basis (0 on the xStock vaults).
+  supplyRateAnnual: number
+}
+
+const warnedBorrowFee = new Set<number>()
+
+/**
+ * `borrowFee` → bps: `^\d{1,5}$` parsed as an integer, absent → 0, anything
+ * else → 0 plus one warning per vault per process.
+ */
+export function parseBorrowFeeBps(
+  raw: string | undefined,
+  vaultId: number
+): number {
+  if (raw === undefined || raw === null) return 0
+  if (/^\d{1,5}$/.test(raw)) return Number(raw)
+  if (!warnedBorrowFee.has(vaultId)) {
+    warnedBorrowFee.add(vaultId)
+    logWarn("jupiter", `unparseable borrowFee for vault ${vaultId}`)
+  }
+  return 0
 }
 
 export interface RawVault {
@@ -167,6 +198,10 @@ export interface RawVault {
   // Atomic units of the borrow token.
   minimumBorrowing?: string
   borrowRate: string
+  // Nominal bps, like borrowRate.
+  supplyRate?: string
+  // Venue borrow fee, a decimal string ("0" on vaults 77–80, 2026-10-30).
+  borrowFee?: string
   borrowable: string
   // Total collateral (supply token) deposited, in atomic units.
   totalSupply?: string
@@ -236,6 +271,10 @@ export function parseLiveVault(raw: RawVault): LiveVaultState {
     // before the distinction existed.
     oraclePriceOperateScaled: raw.oraclePriceOperate ?? raw.oraclePrice,
     minimumBorrowingAtomic: raw.minimumBorrowing ?? "0",
+    oraclePriceLiquidateScaled:
+      raw.oraclePriceLiquidate ?? raw.oraclePriceOperate ?? raw.oraclePrice,
+    venueBorrowFeeBps: parseBorrowFeeBps(raw.borrowFee, raw.id),
+    supplyRateAnnual: Math.expm1(Number(raw.supplyRate ?? "0") / 10_000),
   }
 }
 
@@ -264,6 +303,11 @@ export async function getMaxSentinels(): Promise<{
   return { maxRepay: MAX_REPAY_AMOUNT, maxWithdraw: MAX_WITHDRAW_AMOUNT }
 }
 
+/** Compute-unit limit for an operate tx (design §10.3). */
+export const JUPITER_OPERATE_COMPUTE_UNIT_LIMIT = 400_000
+/** Where a position too large for one tx is managed instead (§10.3). */
+export const JUPITER_LEND_VENUE_URL = "https://jup.ag/lend"
+
 // Build an operate transaction (deposit/borrow/repay/withdraw) and return it as
 // base64 ready to sign. positionId=0 means "create new position + first op in one tx".
 // Pass negative BN amounts to withdraw / repay, or the SDK sentinels for max.
@@ -274,10 +318,20 @@ export interface BuildOperateArgs {
   debtDeltaAtomic: BN
   signerAddress: string
   connection: Connection
-  // Priority fee, micro-lamports per compute unit. Callers clamp it with
-  // `clampPriorityFee` from lib/solana/priority-fee.ts.
-  priorityMicroLamports: bigint
+  // Fixed priority fee, micro-lamports per compute unit (the dev spike).
+  // Callers clamp it with `clampPriorityFee` from lib/solana/priority-fee.ts.
+  priorityMicroLamports?: bigint
+  // Resolves the price once the instructions exist (design §10.1 rule 2);
+  // wins over `priorityMicroLamports`. Receives every writable key; slice
+  // to 32 for the estimator.
+  priority?: (
+    writableKeys: string[],
+    computeUnitLimit: number
+  ) => Promise<bigint>
   computeUnitLimit: number
+  // The Cantle origination fee transfer, appended after the SDK ixs so it
+  // shares the borrow's tx (design §10.1 rule 6).
+  feeIx?: NeutralIx
   // Step name carried on the BuiltTransaction. Defaults to "operate".
   label?: string
 }
@@ -287,8 +341,15 @@ export interface BuildOperateResult extends BuiltTransaction {
   label: string
   // If positionId was 0, this is the newly-created position NFT id.
   nftId: number
+  // Serialized size, ≤ MAX_TX_BYTES.
+  bytes: number
+  priorityMicroLamports: bigint
 }
 
+/**
+ * @throws TxTooLargeError `{ stepMode: false, venueUrl: jup.ag/lend }` when
+ *   the operate tx is over 1232 bytes (a pair builder decides on step mode).
+ */
 export async function buildOperateTx({
   vaultId,
   positionId,
@@ -297,14 +358,14 @@ export async function buildOperateTx({
   signerAddress,
   connection,
   priorityMicroLamports,
+  priority,
   computeUnitLimit,
+  feeIx,
   label = "operate",
 }: BuildOperateArgs): Promise<BuildOperateResult> {
   // Dynamic import keeps the SDK out of the SSR bundle and avoids hydrating
   // anchor's `Buffer` dependency on the server.
   const { getOperateIx } = await import("@jup-ag/lend/borrow")
-  const { TransactionMessage, VersionedTransaction } =
-    await import("@solana/web3.js")
 
   const signer = new PublicKey(signerAddress)
   const { ixs, addressLookupTableAccounts, nftId } = await getOperateIx({
@@ -322,30 +383,153 @@ export async function buildOperateTx({
   if (!ixs?.length) {
     throw new Error("Jupiter Lend SDK returned no instructions")
   }
+  if (priority === undefined && priorityMicroLamports === undefined) {
+    throw new Error("buildOperateTx needs priority or priorityMicroLamports")
+  }
 
-  const { blockhash, lastValidBlockHeight } =
-    await connection.getLatestBlockhash()
-  const message = new TransactionMessage({
-    payerKey: signer,
-    recentBlockhash: blockhash,
-    instructions: [
-      // Compute-budget ixs first, before any protocol instruction.
-      ...web3ComputeBudgetIxs({
-        units: computeUnitLimit,
-        microLamports: priorityMicroLamports,
-      }),
-      ...ixs,
-    ],
-  }).compileToV0Message(addressLookupTableAccounts ?? [])
-
-  const tx = new VersionedTransaction(message)
+  // Compute-budget ixs first (added by composeV0), then the SDK ixs, then
+  // the Cantle fee.
+  const composed = await composeV0({
+    owner: signerAddress,
+    ixs: [...ixs, ...(feeIx ? [feeIx] : [])],
+    cuLimit: computeUnitLimit,
+    priority: priority ?? (priorityMicroLamports as bigint),
+    luts: addressLookupTableAccounts ?? [],
+    connection,
+    builder: "jupiter:operate",
+    venueUrl: JUPITER_LEND_VENUE_URL,
+    protocol: "jupiter",
+    label,
+  })
   return {
-    transaction: bytesToBase64(tx.serialize()),
-    blockhash,
-    lastValidBlockHeight,
+    ...composed.tx,
     protocol: "jupiter",
     label,
     nftId,
+    bytes: composed.bytes,
+    priorityMicroLamports: composed.priorityMicroLamports,
+  }
+}
+
+/**
+ * The venue borrow fee Jupiter adds to the debt: ceil(borrow × bps / 10_000)
+ * (design §10.3). 0n when bps ≤ 0 or the borrow is ≤ 0.
+ */
+export function jupiterVenueFeeAtomic(
+  borrowAtomic: bigint,
+  bps: number
+): bigint {
+  if (!Number.isSafeInteger(bps) || bps <= 0 || borrowAtomic <= 0n) return 0n
+  return (borrowAtomic * BigInt(bps) + 9_999n) / 10_000n
+}
+
+export interface VaultLeg {
+  action: "deposit" | "withdraw" | "borrow" | "repay"
+  amountAtomic: bigint
+  max: boolean
+}
+
+/**
+ * Signed deltas for one operate (design §10.3 table). A max withdraw or
+ * repay uses the SDK's sentinel; a pair is (deposit, borrow) or (repay,
+ * withdraw).
+ */
+export async function operateDeltas(
+  legs: readonly VaultLeg[]
+): Promise<{ collateral: BN; debt: BN }> {
+  const { maxRepay, maxWithdraw } = await getMaxSentinels()
+  let collateral = new BN(0)
+  let debt = new BN(0)
+  for (const leg of legs) {
+    const amount = new BN(leg.amountAtomic.toString())
+    switch (leg.action) {
+      case "deposit":
+        collateral = amount
+        break
+      case "withdraw":
+        collateral = leg.max ? maxWithdraw : amount.neg()
+        break
+      case "borrow":
+        debt = amount
+        break
+      case "repay":
+        debt = leg.max ? maxRepay : amount.neg()
+        break
+    }
+  }
+  return { collateral, debt }
+}
+
+export interface VaultActionArgs {
+  vaultId: number
+  owner: string
+  legs: readonly VaultLeg[]
+  /** The owner's position NFT id, or 0 to open one (deposit / deposit+borrow only). */
+  positionId: number
+  feeIx: NeutralIx | null
+  connection: Connection
+  priority: (
+    writableKeys: string[],
+    computeUnitLimit: number
+  ) => Promise<bigint>
+}
+
+/**
+ * One operate tx for a vault action (design §10.3). A pair over 1232 bytes
+ * is re-built leg by leg: when each fits alone it throws
+ * `TxTooLargeError({ stepMode: true })`, else `stepMode: false` with the
+ * Jupiter Lend link.
+ */
+export async function buildVaultAction(
+  args: VaultActionArgs
+): Promise<BuildOperateResult> {
+  const shape = args.legs.map((l) => l.action).join("+")
+  if (
+    args.legs.length === 0 ||
+    args.legs.length > 2 ||
+    (args.legs.length === 2 &&
+      shape !== "deposit+borrow" &&
+      shape !== "repay+withdraw")
+  ) {
+    throw new Error(`unsupported vault leg shape ${shape}`)
+  }
+  if (args.positionId === 0 && args.legs[0].action !== "deposit") {
+    throw new Error("a new vault position must start with a deposit")
+  }
+  const build = async (legs: readonly VaultLeg[], withFee: boolean) => {
+    const { collateral, debt } = await operateDeltas(legs)
+    return buildOperateTx({
+      vaultId: args.vaultId,
+      positionId: args.positionId,
+      collateralDeltaAtomic: collateral,
+      debtDeltaAtomic: debt,
+      signerAddress: args.owner,
+      connection: args.connection,
+      priority: args.priority,
+      computeUnitLimit: JUPITER_OPERATE_COMPUTE_UNIT_LIMIT,
+      ...(withFee && args.feeIx ? { feeIx: args.feeIx } : {}),
+    })
+  }
+  try {
+    return await build(args.legs, true)
+  } catch (err) {
+    if (!(err instanceof TxTooLargeError) || args.legs.length < 2) throw err
+    const fits: boolean[] = []
+    for (const leg of args.legs) {
+      try {
+        await build([leg], leg.action === "borrow")
+        fits.push(true)
+      } catch (legErr) {
+        if (!(legErr instanceof TxTooLargeError)) throw legErr
+        fits.push(false)
+      }
+    }
+    throw new TxTooLargeError({
+      stepMode: fits.every(Boolean),
+      ...(fits.every(Boolean) ? {} : { venueUrl: JUPITER_LEND_VENUE_URL }),
+      bytes: err.bytes,
+      builder: `jupiter:${shape}`,
+    })
   }
 }
 
@@ -480,43 +664,16 @@ export async function findExistingNftId(
       }
     }
   }
-  if (userMints.size === 0) return null
 
-  // 2. Enumerate Position accounts in this vault.
-  const positions = await getProgramAccountsWithFallback(
+  // 2–3. Every position NFT the user owns in this vault.
+  const found = await findPositionNftIds(
+    walletAddress,
+    [vault],
+    userMints,
     connection,
-    JUPITER_LEND_PROGRAM_ID,
-    {
-      filters: [
-        { memcmp: { offset: 0, bytes: bs58.encode(POSITION_DISCRIMINATOR) } },
-        { memcmp: { offset: 8, bytes: bs58.encode(u16LE(vault.vaultId)) } },
-      ],
-    },
     fallbackUrl
   )
-
-  // 3. Position layout (from IDL, packed): 8 disc + 2 vaultId + 4 nftId + 32 positionMint.
-  //    Collect *every* position NFT the user owns in this vault, not just the
-  //    first. A user can accumulate multiple NFTs here (e.g. localStorage got
-  //    cleared between borrows, so a second position was opened), and closing a
-  //    position only zeroes it — the NFT lives on. Returning the first match
-  //    blindly can bind to a stale, emptied position and hide the live one.
-  const candidateNftIds: number[] = []
-  for (const { account } of positions) {
-    const data = account.data
-    if (data.length < 14 + 32) continue
-    const positionMint = new PublicKey(data.subarray(14, 14 + 32)).toBase58()
-    if (userMints.has(positionMint)) {
-      // nftId is u32 LE at offset 10.
-      const nftId = new DataView(
-        data.buffer,
-        data.byteOffset,
-        data.byteLength
-      ).getUint32(10, true)
-      candidateNftIds.push(nftId)
-    }
-  }
-
+  const candidateNftIds = found[vault.vaultId] ?? []
   if (candidateNftIds.length === 0) return null
   if (candidateNftIds.length === 1) return candidateNftIds[0]
 
@@ -538,6 +695,77 @@ export async function findExistingNftId(
     }
   }
   return firstNonEmpty ?? sorted[0]
+}
+
+/**
+ * Every position NFT id `owner` holds in each of `vaults` (design §9.5).
+ * `nftMints` are the owner's mints with amount 1 and 0 decimals, read once
+ * per request by the caller. With `nftMints` empty it returns `{}` and makes
+ * no RPC call; otherwise one `getProgramAccounts` per vault enumerates the
+ * vault's Position accounts and keeps those whose `positionMint` the owner
+ * holds. A user can hold several NFTs in one vault (closing a position only
+ * zeroes it), so every match is returned, not the first.
+ */
+export async function findPositionNftIds(
+  owner: string,
+  vaults: readonly XStockBorrowVault[],
+  nftMints: ReadonlySet<string>,
+  connection: Connection,
+  fallbackUrl?: string | null
+): Promise<Record<number, number[]>> {
+  void owner // ownership is the NFT mint; the owner names the caller's scope
+  const out: Record<number, number[]> = {}
+  if (nftMints.size === 0 || vaults.length === 0) return out
+  for (const vault of vaults) {
+    const positions = await getProgramAccountsWithFallback(
+      connection,
+      JUPITER_LEND_PROGRAM_ID,
+      {
+        filters: [
+          {
+            memcmp: { offset: 0, bytes: bs58.encode(POSITION_DISCRIMINATOR) },
+          },
+          { memcmp: { offset: 8, bytes: bs58.encode(u16LE(vault.vaultId)) } },
+        ],
+      },
+      fallbackUrl
+    )
+    // Position layout (from IDL, packed): 8 disc + 2 vaultId + 4 nftId + 32 positionMint.
+    const ids: number[] = []
+    for (const { account } of positions) {
+      const data = account.data
+      if (data.length < 14 + 32) continue
+      const positionMint = new PublicKey(data.subarray(14, 14 + 32)).toBase58()
+      if (!nftMints.has(positionMint)) continue
+      // nftId is u32 LE at offset 10.
+      ids.push(
+        new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(
+          10,
+          true
+        )
+      )
+    }
+    out[vault.vaultId] = ids
+  }
+  return out
+}
+
+/**
+ * The position NFT mint of `(vaultId, nftId)`: a PDA, derived without RPC.
+ * Confirms a client hint (`jnft=<vault>:<id>`) against the owner's NFT mints.
+ */
+export async function positionMintFor(
+  vaultId: number,
+  nftId: number,
+  owner: string
+): Promise<string> {
+  const { getInitPositionContext } = await import("@jup-ag/lend/borrow")
+  return getInitPositionContext(
+    vaultId,
+    nftId,
+    new PublicKey(owner),
+    JUPITER_MARKET
+  ).positionMint.toBase58()
 }
 
 export async function fetchPositionState(

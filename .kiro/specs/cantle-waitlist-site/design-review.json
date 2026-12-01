@@ -1,0 +1,41 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "NIT",
+      "area": "lib/waitlist/api.ts",
+      "problem": "The email validation rule is re-declared instead of imported from lib/waitlist/schema.ts, which is held read-only so POST /api/waitlist keeps working.",
+      "fix": "Keep the specified api.test.ts assertion that both schemas agree on a shared fixture corpus, and run it in that card's Done_Gate so drift fails a test."
+    },
+    {
+      "id": 2,
+      "severity": "NIT",
+      "area": "lib/waitlist/rate-limit.ts (IP axis)",
+      "problem": "Trust in x-vercel-forwarded-for comes from Vercel's platform docs and is not verifiable from this repository.",
+      "fix": "No design change. Repeat the caveat in the handoff: the IP axis is best-effort, the locked email axis is the real limit."
+    },
+    {
+      "id": 3,
+      "severity": "NIT",
+      "area": "EMAIL_WINDOW_MS",
+      "problem": "The per-email cap of 3 is interpreted as per rolling 24h rather than lifetime, argued from the returning-member flow.",
+      "fix": "None required. If the user wants the literal lifetime cap, set EMAIL_WINDOW_MS = null; windowStart returns null and the query drops its created_at predicate."
+    },
+    {
+      "id": 4,
+      "severity": "NIT",
+      "area": "Reload behaviour (sessionStorage)",
+      "problem": "The normalized email is held in per-tab sessionStorage, which reads against Requirement 21's title even though it meets all six of its acceptance criteria.",
+      "fix": "Keep the explicit reconciliation in the design and store the address only: never the code, a digest, or an issue timestamp, cleared on verify, on 'use a different email', and on tab close."
+    },
+    {
+      "id": 5,
+      "severity": "NIT",
+      "area": "steering design.md two-surface table",
+      "problem": "Steering still describes two hosts and does not mention waitlist.cantlefinance.xyz.",
+      "fix": "Leave the user-owned file alone; the recorded gap in this design plus a handoff note is the correct resolution."
+    }
+  ],
+  "reviewDoc": "/Users/amansatyawani/Desktop/rwa-borrowing-solana/.kiro/specs/cantle-waitlist-site/design-review.md"
+}

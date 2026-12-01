@@ -1,0 +1,43 @@
+{
+  "scenario": "swap-usdc-sol",
+  "venue": "jupiter",
+  "market": "swap",
+  "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outputMint": "So11111111111111111111111111111111111111112",
+  "amountAtomic": "1000000",
+  "simulatedTx0": {
+    "ok": true,
+    "unitsConsumed": 79595
+  },
+  "transactions": [
+    {
+      "label": "swap",
+      "bytes": 648,
+      "feePayer": "6A9FhxgYpmjVf29nSUmhjmQ81aCce3vdPziX5xf48Dup",
+      "programIds": [
+        "ComputeBudget111111111111111111111111111111",
+        "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "02400d0300"
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0310270000000000"
+        },
+        {
+          "programId": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+          "discriminator": "e517cb977ae3ad2a"
+        },
+        {
+          "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "discriminator": "09"
+        }
+      ],
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAGC0yh/oZkf73y7ecH9OKvYPlvUWU9N9OpNjOkyPGtUBtvBIIzKGRhmu+mHguJbEMG+05PNBf+NfQXbxbgLHKheWlVrQ/5IsEB/R3iVf5yN8k3Eo/Xvx4CBZ+o+OyBvnzwZed+3UbWX4gjBzT0oRp5IViJAUh9cwa5QXiYw88h9sAXrzL+FkEyQfeWEnWwpgVvpIiqPj+u7aEWnx/S5tGSuoADBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAAR51VvyMcBu7nTFbs5oFQf9sbLeo/SOUQKxzaJWvBOPBt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKm0P/on9df2SnTAmx8pWHneSwmrNt/J3VFLMhqns4zl6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANZtjiLgkUYJsu4O7lCF6+WWGCGKfgWNPCiRJ3mtQnHYNS9zCIEzR4K3wAChCWPCyb/ir4zgKmiuTc1IEbC7oLQQFAAUCQA0DAAUACQMQJwAAAAAAAAYmBwABAgYTAwgGFAAACwkEAQwNBxUHFg4PFwAQERICBAcHExUYGQop5RfLl3rjrSoCAAAAdABkAAGxAGQBAkBCDwAAAAAA5FyfAAAAAABkABQHAwIAAAEJAjfZ1CdLbMUuVyHLWSz+ET2mZYPXsiOVaZYzsF/o6Cr5BY+Gi4mNBAY5Hzy/lszwFCWei3Scwj1sS6y3WbFZn4m3TsXbkS7F3QFmYwPQ19EDsLKz"
+    }
+  ]
+}

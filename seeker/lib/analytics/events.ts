@@ -1,18 +1,47 @@
 // Typed PostHog event catalog. Every event name and its properties live here
 // before any call site uses them (catalog-first rule, see analytics.md).
 
+import type { GeoPolicy } from "@/lib/compliance/geo"
 import type { LaunchTicker, Protocol } from "@/lib/jupiter/xstocks"
+import type { MarketId } from "@/lib/markets/types"
 
 // Re-exported so existing importers of these types from events keep working.
 export type { LaunchTicker, Protocol }
 
-export type TxAction = "deposit_and_borrow" | "borrow" | "repay" | "withdraw"
-export type FeatureArea = "auth" | "compare" | "borrow" | "positions" | "system"
+export type TxAction =
+  | "deposit"
+  | "withdraw"
+  | "borrow"
+  | "repay"
+  | "deposit_and_borrow"
+  | "repay_and_withdraw"
+  | "swap"
+  | "stake"
+  | "unstake"
+  | "claim"
+export type FeatureArea =
+  | "auth"
+  | "compare"
+  | "borrow"
+  | "positions"
+  | "system"
+  | "lend"
+  | "swap"
+  | "rewards"
+  | "token"
+  | "compliance"
+  | "content"
 
-/** Revenue attribution, required on every borrow-flow tx event (Req 8.5). */
+/**
+ * Revenue attribution, required on every tx-flow event (lend, swap, stake;
+ * analytics.md "Revenue attribution").
+ */
 export interface BorrowRevenueProps {
   protocol: Protocol
-  ticker: LaunchTicker
+  /** Any asset symbol, not only an xStock. */
+  ticker: string
+  /** The market the tx was built for, or "swap" / "staking". */
+  market_id: MarketId | "swap" | "staking"
   action: TxAction
   /** Display USD, for PostHog sums. Never used for on-chain math. */
   usdc_amount: number
@@ -77,6 +106,35 @@ export interface EventMap {
     bytes: number
     duration_ms: number
   }
+  /** One per blog post view, fired client-side. */
+  blog_post_viewed: { slug: string }
+  // Compliance (design §16, §23)
+  /** The terms gate was accepted for this ToS version. */
+  terms_accepted: { version: string }
+  /** A geo notice (e.g. "Tokenized stocks aren't available") was shown. */
+  geo_notice_viewed: { policy: GeoPolicy }
+  // Swap (design §13, §23)
+  /** A Metis quote was shown (once per fresh quote). */
+  swap_quoted: {
+    input_mint: string
+    output_mint: string
+    /** 0 when no platform fee was quoted. */
+    platform_fee_bps: number
+    price_impact_pct: number
+  }
+  // Rewards (design §14, §23)
+  /** One per points claim, server side. Wallet addresses are not PII here. */
+  points_claimed: {
+    outcome:
+      | "credited"
+      | "already_credited"
+      | "no_points"
+      | "xstock_restricted"
+      | "rejected"
+    reason: string | null
+  }
+  /** A referee bound a referral code. */
+  referral_bound: { referrer_account: string }
 }
 
 export type EventName = keyof EventMap
@@ -87,13 +145,19 @@ export const EVENT_AREA: Record<EventName, FeatureArea> = {
   privy_login: "auth",
   ticker_selected: "compare",
   comparison_viewed: "compare",
-  tx_build_started: "borrow",
-  tx_built: "borrow",
-  tx_sign_requested: "borrow",
-  tx_signed: "borrow",
-  tx_confirmed: "borrow",
-  tx_failed: "borrow",
+  tx_build_started: "lend",
+  tx_built: "lend",
+  tx_sign_requested: "lend",
+  tx_signed: "lend",
+  tx_confirmed: "lend",
+  tx_failed: "lend",
   rpc_usage: "system",
   server_fn_invoked: "system",
   sdk_tx_built: "system",
+  blog_post_viewed: "content",
+  terms_accepted: "compliance",
+  geo_notice_viewed: "compliance",
+  swap_quoted: "swap",
+  points_claimed: "rewards",
+  referral_bound: "rewards",
 }

@@ -28,24 +28,64 @@ commas (Prettier + Tailwind plugin, unchanged config).
 | `@tanstack/react-query` | 5.104.0 |
 | `zod` | 4.6.5 |
 | `server-only` | 0.0.1 |
+| `@neondatabase/serverless` | 1.1.0 |
+| `@streamflow/staking` | 13.4.0 |
+| `@streamflow/common` | 13.4.0 |
 
-`@solana/kit-v2` is used only inside `lib/kamino/sdk.ts`, so its types line up
-with klend-sdk's nested kit 2.x. It is never used elsewhere.
+`resend`, `next-themes`, and `motion` were removed with the waitlist and the
+landing page; no import of them remains.
+
+`@solana/kit-v2` is imported only by `lib/kamino/sdk.ts` and
+`lib/solana/rpc.ts` (`createMeteredRpcV2`), so its types line up with
+klend-sdk's nested kit 2.x. It is never used elsewhere.
+
+Scripts that import a server-only module (directly or through
+`lib/kamino/sdk.ts`) run with `bun --conditions=react-server`, which lets
+`import "server-only"` resolve without throwing; plain `bun` throws. The
+`package.json` script entries set the flag.
+
+Adding a dependency is allowed for launch work. Pin it exactly (no `^`/`~`),
+add it to this table in the same commit, and put the `package.json` and
+`bun.lock` change in its own commit. `@streamflow/staking` (with
+`@streamflow/common`) is used for $CANTLE staking. Swap uses plain `fetch` against Jupiter Metis, so it needs no
+package. Don't upgrade klend-sdk (12 → 13) or `@jup-ag/lend` (0.3 → 0.4)
+unless a needed feature requires it; if so, do it as an isolated commit with
+tests or a simulation.
 
 ## Directory layout
 
-Paths below are relative to `seeker/`.
+Paths below are relative to `seeker/`. One app on one host
+(`single-app.md`).
 
 ```
-app/                    routes, layout, providers, dev-only (dev)/spike
-components/             shared UI (ui/ for shadcn primitives)
+proxy.ts                www./app./waitlist. → apex 308 redirects, geo-block
+app/layout.tsx          the one root layout: fonts, dark theme, providers
+app/globals.css         the one token set (design.md)
+app/(app)/              product routes: / (Dashboard), /pools, /rewards,
+                        /swap, /cantle ($CANTLE), /security
+app/(marketing)/        content routes in the same shell: /docs, /blog,
+                        /whitepaper, /about, /terms, /privacy, /risk,
+                        /cookies (group name kept from the merge; it no
+                        longer means a separate site or host)
+app/(dev)/spike         dev-only SDK spike page
+app/api/<domain>/       server routes: market reads, positions, tx builds
+components/             shared UI (ui/ for shadcn primitives,
+                        <feature>/ for feature components)
+content/                blog posts, FAQ, product copy
 hooks/                  shared React hooks
 lib/<domain>/           borrow, solana, jupiter, kamino, privy, env,
-                        analytics, query — one domain per folder
-scripts/                *.mts live-check and spike scripts
-docs/                   roadmap.md, integrations/*.md
+                        analytics, query, http, points, swap, token,
+                        compliance, fees — one domain per folder
+scripts/                *.mts live-check, spike, migration (never run by
+                        agents), and unsigned-tx ops scripts
+docs/                   roadmap.md, product-vision.md, integrations/*.md,
+                        token-launch-runbook.md
 public/logos/           one PNG per Launch_Ticker, lowercase ticker filename
+public/brand/           Cantle mark and brand files, kebab-case names
 ```
+
+The exact route paths and new `lib/` domains are the planner's call; update
+this tree when they land.
 
 ## Naming and imports
 
@@ -74,4 +114,23 @@ public/logos/           one PNG per Launch_Ticker, lowercase ticker filename
   broadcasts through `lib/privy/sign.ts` (the Signing_Path) and
   `lib/solana/connection.ts` (browser Helius key).
 - Both protocols produce the same wire format (base64 v0 tx), so the
-  Signing_Path never branches on protocol.
+  Signing_Path never branches on protocol. Swap (Jupiter Metis) and
+  staking (Streamflow) transactions use the same wire format and the same
+  Signing_Path.
+
+## Environment variables (names only)
+
+Never print, copy, or commit a value from any `.env*` file. New launch
+variables, all parsed through `lib/env/`:
+
+- Server: `CANTLE_TREASURY`, `CANTLE_MULTISIG` (display only),
+  `CANTLE_BORROW_FEE_BPS` (default 10), `CANTLE_SWAP_FEE_BPS` (default 20),
+  `CHAINALYSIS_API_KEY`, `JUPITER_API_KEY` (`x-api-key` for `api.jup.ag`),
+  `CRON_SECRET` (bearer secret for the points reconcile cron).
+- Client: `NEXT_PUBLIC_KAMINO_REFERRER`, `NEXT_PUBLIC_CANTLE_MINT`,
+  `NEXT_PUBLIC_CANTLE_STAKE_POOL`.
+- Retired: `NEXT_PUBLIC_APP_HOSTNAME`, `NEXT_PUBLIC_WAITLIST_HOSTNAME`,
+  `RESEND_API_KEY`, `WAITLIST_EMAIL_FROM`, `WAITLIST_SESSION_SECRET`.
+
+A missing optional variable disables its feature cleanly; it never breaks
+the page or falls back to a placeholder address.

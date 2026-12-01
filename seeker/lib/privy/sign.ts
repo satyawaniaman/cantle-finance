@@ -11,7 +11,7 @@
 // must go through lib/solana/send-confirm.ts so they follow
 // solana-tx-rules.md (uncapped retries, block-height expiry).
 
-import { useSignTransaction } from "@privy-io/react-auth/solana"
+import { useSignMessage, useSignTransaction } from "@privy-io/react-auth/solana"
 import { useCallback } from "react"
 
 import { capture } from "@/lib/analytics/client"
@@ -70,6 +70,29 @@ function sendFailure(err: unknown): { stage: FailureStage; kind: string } {
     }
   }
   return { stage: "send", kind: "unknown" }
+}
+
+/**
+ * Signs the referral binding message (design §14.6) with the active wallet.
+ * Message signing lives here with the Signing_Path; nothing is broadcast.
+ * Resolves with the base64 ed25519 signature.
+ */
+export function useSignReferralMessage(): (message: string) => Promise<string> {
+  const { signMessage } = useSignMessage()
+  const { active } = useActiveSolanaWallet()
+  return useCallback(
+    async (message: string) => {
+      if (!active) throw new Error("Connect a Solana wallet to continue.")
+      const { signature } = await signMessage({
+        message: new TextEncoder().encode(message),
+        wallet: active.wallet,
+      })
+      let binary = ""
+      for (const b of signature) binary += String.fromCharCode(b)
+      return btoa(binary)
+    },
+    [signMessage, active]
+  )
 }
 
 /** Signs and broadcasts sequentially; resolves with one signature per tx. */

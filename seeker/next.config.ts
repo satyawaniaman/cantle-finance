@@ -1,15 +1,37 @@
 import type { NextConfig } from "next"
 
 // PostHog ingest proxy (Req 8.2). Same-origin /ingest avoids ad blockers.
-// No proxy.ts: if one is added later, its matcher must exclude /ingest.
+// proxy.ts handles hostname routing; its matcher excludes /ingest.
 const host = (
   process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com"
 ).replace(/\/+$/, "")
 const assets = host.replace(".i.posthog.com", "-assets.i.posthog.com")
 
 const nextConfig: NextConfig = {
+  // klend-sdk's `parseKeypairFile` helper does a bare `require('fs')`
+  // (dist/utils/signer.js), which Turbopack can't resolve when it tries to
+  // bundle the package. Marking it external keeps it on Node's own require at
+  // runtime, so `fs` resolves on the server. This is fallback 1 from
+  // design.md §9; the compat spike recorded it. The consequence is that
+  // klend-sdk is server-only -- it cannot be imported from a client
+  // component. That matches the "build on the server, sign on the client"
+  // architecture, so it costs the product nothing.
+  serverExternalPackages: ["@kamino-finance/klend-sdk"],
   // PostHog API paths rely on trailing slashes; don't let Next redirect them.
   skipTrailingSlashRedirect: true,
+  // Retired routes (308). Host redirects live in proxy.ts because they
+  // depend on the Host header.
+  async redirects() {
+    return [
+      { source: "/waitlist", destination: "/rewards", permanent: true },
+      { source: "/waitlist/status", destination: "/rewards", permanent: true },
+      { source: "/join", destination: "/rewards", permanent: true },
+      { source: "/join/status", destination: "/rewards", permanent: true },
+      { source: "/borrow", destination: "/", permanent: true },
+      { source: "/portfolio", destination: "/", permanent: true },
+      { source: "/revenue", destination: "/cantle", permanent: true },
+    ]
+  },
   async rewrites() {
     return [
       {

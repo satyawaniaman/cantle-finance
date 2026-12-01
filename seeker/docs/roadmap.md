@@ -1,68 +1,85 @@
 # Cantle Roadmap
 
-Future specs after `seeker-foundation` (spec 0), in rough order. Day ranges are
-targets against the 2-week plan; specs 3 and 4 overlap on days 12–13.
+Updated 2026-10-29. Cantle is one app on `cantlefinance.xyz`, modelled on
+Save for product and UI and on Project 0 for transaction UX. No in-house
+smart contracts. Rules: `.kiro/steering/product.md`, `single-app.md`,
+`solana-tx-rules.md`.
 
-## 0. seeker-foundation
+## Done
 
-Days: 1. Depends on: none.
+- **seeker-foundation**: steering, skills, pinned dependencies, typed env,
+  PostHog, CI, the Kamino and Jupiter Lend borrow builders, the
+  Signing_Path (`lib/privy/sign.ts`), `sendAndConfirm`, priority fees, and
+  the SDK compat spike (GO for both).
+- **Marketing and waitlist work** (`cantle-marketing-app-split`,
+  `cantle-marketing-site`, `cantle-waitlist-site`): landing page, blog,
+  docs, whitepaper, legal pages, and a waitlist with points. Merged into
+  `foundation` (`b96fd1c`). The specs' two-host split is superseded; their
+  content pages become routes inside the one app.
 
-Day-1 foundation: AI context (steering, skills, `AGENTS.md`, this roadmap,
-integration docs), pinned dependencies, quality tooling, a typed env module,
-PostHog analytics, CI, Aeras-ported modules, and the Kamino/Jupiter SDK
-compatibility spike. Ships no product UI beyond a dev-only `/spike` page.
+## Launch
 
-## 1. seeker-read-layer-compare
+Everything below ships in the first production release.
 
-Days: 1–5. Depends on: 0.
+| # | Item | Notes |
+|---|---|---|
+| L0 | One app, one host | `proxy.ts` 308-redirects `www.`, `app.`, `waitlist.` to the apex and applies geo rules. One root layout and one dark Save-style theme. `/` is the Dashboard. Waitlist UI retired. |
+| L1 | Wallet connect | Privy login/logout in the header; truncated mono address dropdown. |
+| L2 | Dashboard | Pool tabs: Kamino xStocks, Kamino Main, Jupiter Lend (xStock vaults 77–80 + Earn). Summary strip, grouped sortable asset table, one APY basis, "Kamino only" tag via `isKaminoOnly`. |
+| L3 | Pools | Every venue market or vault with TVL and "your equity". |
+| L4 | Full lifecycle | Deposit, withdraw, borrow, repay in a P0-style action box with a preview (fees as separate lines, health before/after, liquidation price, rate impact). Kamino `KaminoAction` builders for both markets; Jupiter `buildOperateTx` deltas plus Earn (jlUSDC). Production build routes replace `/api/spike/build`. |
+| L5 | Account panel and portfolio | Per-venue positions (Kamino obligations, Jupiter position NFTs), health factor (`lib/borrow/health.ts`, bigint, tested), Token-2022-aware wallet balances. |
+| L6 | Swap | Jupiter Metis `/quote` + `/swap-instructions` with Cantle's platform fee; also used to buy xStocks. |
+| L7 | Fees | Kamino referrer on a user's first Kamino action, only when Cantle's `ReferrerTokenState` exists for every touched reserve (referrer-fee withdraw script that only builds a tx). Origination fee on every borrow, in the borrowed mint (`CANTLE_BORROW_FEE_BPS`, default 10 bps). Swap fee (`CANTLE_SWAP_FEE_BPS`, default 20 bps). All disabled when `CANTLE_TREASURY` is unset. |
+| L8 | Rewards | Off-chain points in Neon from server-verified confirmed transactions; points/day, rank, pseudonymous leaderboard, referral codes (referrer earns 10% of referee points). `scripts/migrate-points.mts` written, never run by agents. |
+| L9 | $CANTLE | Price and FDV (Jupiter price API), annualized revenue from treasury fee ATAs and Kamino referrer fees, revenue chart, buybacks table, Streamflow staking. Gated on `NEXT_PUBLIC_CANTLE_MINT` / `NEXT_PUBLIC_CANTLE_STAKE_POOL`; shows the announced launch when unset. Runbook `docs/token-launch-runbook.md` and `scripts/buyback.mts` (builds an unsigned swap for a Squads proposal). |
+| L10 | Security | Venue audits (Kamino, Jupiter Lend, Streamflow, Meteora, Squads), Cantle's non-custodial design, treasury and multisig addresses from env, bug bounty contact. |
+| L11 | Compliance | ToS, privacy, and risk pages updated for fees, token, staking, and venues; first-visit ToS and jurisdiction attestation gate; geo-block (sanctioned jurisdictions fully, xStocks for US/CA/GB/AU); Chainalysis sanctions screening before every build; fee disclosure on every preview; token disclosures. |
+| L12 | Content routes | `/docs`, `/blog`, `/whitepaper`, `/about`, `/terms`, `/privacy`, `/risk`, `/cookies`, restyled inside the app shell. |
 
-Server read routes for Kamino reserve metrics and Jupiter Lend vaults,
-normalized into a shared `BorrowTerms` shape so both protocols display on the
-same APY basis. Adds the ticker picker and the comparison table (built on the
-ported `borrow-table`/`sort` modules), plus read-only wallet balances so a
-user can see what they hold before picking a protocol.
+Status 2026-10-30: L0–L12 are implemented on `foundation`; lending and swap
+builders pass the mainnet simulation (`bun run sim:launch`). Staking is
+simulated once Cantle's own Streamflow pool exists.
 
-## 2. seeker-execution
+**Referral finding (2026-10-29):** the live Kamino `referralFeeBps` is 0 on
+both the Main and the xStocks market, so the Kamino referrer earns 0 bps
+today. Launch revenue is the origination fee and the swap fee; the referrer
+stays wired so it pays out if Kamino raises the rate.
 
-Days: 6–10. Depends on: 0, 1.
+### Token mechanics (documented in docs and whitepaper)
 
-Server build routes for Kamino and Jupiter Lend, promoted from the compat
-spike's builders. Adds the borrow form (limit math from `lib/borrow/limit.ts`),
-wires the form into the Signing_Path (`lib/privy/sign.ts`), emits the funnel
-events (`tx_build_started` through `tx_confirmed`/`tx_failed`), and adds a
-first-position rent preflight so a new obligation/position doesn't fail on
-insufficient SOL for rent.
+- Weekly buyback from a share of fee revenue, executed from a Squads
+  multisig through a Jupiter swap.
+- Bought tokens are split between a burn and a Streamflow staking reward
+  pool (fee share for stakers).
+- Every buyback, burn, and reward transaction is published on the $CANTLE
+  page.
 
-## 3. seeker-positions-health
+### Before the first deploy (user actions)
 
-Days: 11–13. Depends on: 2.
+- Replace the mock entity in `components/marketing/company.ts`.
+- Set `CANTLE_TREASURY` to the Squads vault, plus the fee bps, referrer,
+  Chainalysis key, and token env vars.
+- Run the points migration against an approved database.
+- Split the Helius browser and server keys; add the apex to the Privy and
+  Helius allowlists.
+- Create the Vercel project (root `seeker`) and attach the four hostnames.
 
-Obligation discovery for Kamino and position-NFT discovery for Jupiter Lend,
-a live health-factor calculation from current on-chain params, position
-cards in the UI, and repay/withdraw actions that link out to the originating
-protocol (Cantle doesn't build repay/withdraw txs itself in this phase).
+## Fast-follow (after launch)
 
-## 4. seeker-referrals-revenue
+| Item | Notes |
+|---|---|
+| cantleSOL | White-label LST via Sanctum, plus a Stake-and-Deposit button. |
+| Kamino Multiply / leverage | klend-sdk leverage builders with a Jupiter swap leg (swap fee applies). |
+| Curated Kamino vault | "Cantle USDC" Kamino Earn vault with a performance fee, run from Squads. |
+| Bridge-in | Mayan (`referrerBps`) or deBridge DLN (`affiliateFeePercent`). |
+| TP/SL | Kamino obligation orders where the market enables them. |
+| Health alerts | Email and/or push before liquidation. |
+| Mobile | Mobile wallet adapter / Solana Seeker support. |
+| klend user LUTs | For very large Kamino obligations whose action doesn't fit in 1232 bytes. Today they get `stepMode: false` and a "manage on Kamino" link. |
+| Shared rate-limit store | Upstash or Vercel KV, if logs show abuse of the in-memory per-instance limiter. |
 
-Days: 12–14. Depends on: 2.
+## Not planned
 
-Kamino referrer initialization (`ReferrerTokenState` per reserve) and fee
-tracking, a revenue dashboard built on the PostHog `BorrowRevenueProps`
-already captured on borrow events, and a follow-up on Jupiter Lend referral
-support (open as of the foundation spike; revisit once Jupiter's team
-responds).
-
-## 5. seeker-alerts
-
-Days: after beta. Depends on: 3.
-
-Health-factor alerts (email and/or push) with scheduled checks against live
-obligation/position state, so a user is warned before a liquidation rather
-than discovering it after.
-
-## 6. seeker-mobile
-
-Days: after beta. Depends on: 1–3.
-
-Mobile wallet adapter and/or Solana Seeker device support, bringing the read,
-compare, execution, and position-tracking flows already built to mobile.
+Perps, EVM venues, an own stablecoin, Save or Project 0 as venues, and any
+automatic cross-protocol move or refinance.

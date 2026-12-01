@@ -22,9 +22,10 @@ whether or not the task is tagged `(+test)`.
    explicit. If the task needs a file outside that list, or a contract
    change, stop here — go to step 6 and file a blocker report instead of
    expanding scope.
-3. **Implement within owned files only.** Never edit `tasks.md`,
-   `design.md`, `requirements.md`, another task's files, or (unless you are
-   the one card that owns it) `package.json`/`bun.lock`. Match the contracts
+3. **Implement within owned files only.** There are no user-owned paths
+   (`single-app.md`), but a card's file list is still its scope. Never edit
+   `tasks.md`, `design.md`, `requirements.md`, another task's files, or
+   (unless your card owns them) `package.json`/`bun.lock`. Match the contracts
    the card says it consumes exactly as produced by earlier Waves — don't
    redefine them locally.
 4. **Write or port tests if the card is gated for it** (tagged `(+test)`, or
@@ -36,9 +37,12 @@ whether or not the task is tagged `(+test)`.
    originate in files you don't own — other Executors may still be mid-edit
    in the shared tree). Run `bun test` too when the card is gated for it.
 6. **Write the handoff report** (or a blocker report) to
-   `.kiro/specs/seeker-foundation/handoffs/<task-id>.md` — one file per task.
-   Don't commit, don't push, and don't tick any `tasks.md` checkbox; the
-   Planner does both after reviewing the Wave.
+   `.kiro/specs/<spec-id>/handoffs/<task-id>.md` (the spec your Task_Card
+   belongs to) — one file per task.
+   Don't tick any `tasks.md` checkbox; the Planner does that. In a parallel
+   Wave, leave committing to the Planner. When the workflow runs you alone
+   on a step, commit your owned files on `foundation` per
+   `agent-workflow.md`. Never push.
 
 ## Handoff report format
 

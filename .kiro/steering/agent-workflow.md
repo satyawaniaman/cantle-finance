@@ -4,9 +4,10 @@ inclusion: always
 
 # Agent workflow: planner / executor
 
-Cantle's foundation is built by a Planner agent that decomposes work and a set
-of Executor agents that implement it in parallel. Model tiers below are
-examples, not requirements.
+Cantle is built by a Planner agent that decomposes work and a set of Executor
+agents that implement it, in parallel where file ownership allows. A
+single agent working a sequential workflow step plays both roles for that
+step.
 
 ## Roles
 
@@ -27,18 +28,24 @@ dependencies on other Task_Cards, and a Wave number. See
 - No two Task_Cards in the same Wave list the same file as owned.
 - The Planner defines shared types, function signatures, and module
   boundaries in a Wave that runs before any Task_Card that consumes them.
-- Only the T0 card edits `package.json` or `bun.lock`.
+- At most one card per Wave owns `package.json` and `bun.lock`. Dependency
+  changes follow the pinning rules in `tech.md`.
 
 ## Git workflow
 
-- Branch `foundation`. The user does not create it: the first Task_Card (1.0)
-  creates it from `main` and makes one commit, `chore: move git root to
-  workspace folder`, containing exactly the already-staged restructure. It
-  makes no other change before that commit.
-- After that, only the Planner commits: one commit per Wave, at the
-  checkpoint, after the full Done_Gate passes. Executors never commit (1.0's
-  restructure commit is the one exception).
-- Agents never push to `main` and never force-push.
+- Work happens on the existing branch `foundation`, in the existing
+  worktree. Don't create new branches or worktrees unless the user asks.
+- Commit per logical unit (a steering change, a dependency bump, a
+  feature slice), each after its Done_Gate passes, with a conventional
+  message (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`). One commit per
+  Wave is also fine. Whoever the workflow assigns to commit does so; in a
+  parallel Wave that is the Planner.
+- Put `package.json`/`bun.lock` changes in their own commit.
+- Never commit `.agents/`, `reference/`, `seeker/.agents/`,
+  `skills-lock.json`, or any `.env*` file other than `.env.example`.
+- Merging `foundation` into `main` locally is allowed when the user asks
+  for it. Agents never push, never force-push, never rewrite history, never
+  `git reset --hard`, and never skip hooks.
 - Only the Planner edits `tasks.md` checkboxes.
 
 ## Executor read order
@@ -46,6 +53,9 @@ dependencies on other Task_Cards, and a Wave number. See
 Before starting a Task_Card, an Executor reads, in order: `seeker/AGENTS.md`,
 the always-included Steering_Docs, the Steering_Docs matched for the files
 it's touching, the Task_Card itself, then the card's read-first files.
+
+There are no user-owned paths (`single-app.md`), but an Executor still edits
+only the files its card owns. A needed file outside the card is a blocker.
 
 ## Done_Gate
 
@@ -61,8 +71,11 @@ report instead of fixing them.
 
 ## Handoff report
 
-Written to `.kiro/specs/seeker-foundation/handoffs/<task-id>.md`, one file
-per task, so parallel Executors never write the same file.
+Written to `.kiro/specs/<spec-id>/handoffs/<task-id>.md`, where `<spec-id>`
+is the spec the Task_Card belongs to (`seeker-foundation`, `cantle-app`,
+...). One file per task, so parallel Executors
+never write the same file and task ids from different specs never collide.
+Blocker reports go to the same path.
 
 ```markdown
 ## Handoff <task-id>
@@ -90,8 +103,8 @@ ownership or a contract change. Stop; don't expand scope.
 After each Wave, the Planner reviews every handoff file, resolves blockers
 (re-cards or amends a contract in a follow-up Wave), reruns the full
 Done_Gate plus `format:check` on the merged tree, then ticks the `tasks.md`
-checkboxes and makes the Wave's single commit on `foundation` before starting
-the next Wave.
+checkboxes and commits on `foundation` before starting the next Wave. Before
+a release, `bun run build` must also pass.
 
 ## Related skills
 

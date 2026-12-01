@@ -15,8 +15,8 @@ source of truth.
 ## Steps
 
 1. **Name it `scripts/<name>-check.mts`** and register a `check:<name>`
-   script in `package.json` (only T0/the package.json owner adds the script
-   entry; propose it in your handoff otherwise).
+   script in `package.json` (only the card that owns `package.json` in this
+   Wave adds the script entry; propose it in your handoff otherwise).
 2. **Load env with `parseEnv`,** not `lib/env/server.ts`. Scripts run outside
    Next's `react-server` condition, so `import "server-only"` throws there.
    Call `parseEnv(serverSchema, process.env, "server")` directly. bun loads

@@ -22,7 +22,8 @@ wires an existing ticker onto a protocol it wasn't previously listed on
 2. **Add the protocol entries.**
    - Kamino: add the collateral reserve address to
      `KAMINO_ALLOWED_RESERVES` in `lib/kamino/reserves.ts`, matching the
-     live Kamino xStocks market.
+     live Kamino xStocks market. Reserves for the Kamino Main market go in
+     that market's own registry entry, never in the xStocks list.
    - Jupiter Lend: add an entry to `XSTOCK_BORROW_VAULTS` in
      `lib/jupiter/borrow.ts` with the vault id, `collateralMint`, and borrow
      mint (`USDC_MINT`), matching `https://api.jup.ag/lend/v1/borrow/vaults`.

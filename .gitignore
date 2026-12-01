@@ -7,3 +7,10 @@
 
 # scratch files left in .kiro/ by earlier sessions
 .kiro/tmp_*
+
+# local agent scratch, design references, and skill locks (never committed)
+.agents/
+seeker/.agents/
+reference/
+skills-lock.json
+seeker/skills-lock.json

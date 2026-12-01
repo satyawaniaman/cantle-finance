@@ -1,0 +1,43 @@
+{
+  "scenario": "jupiter-vault-withdraw",
+  "venue": "jupiter",
+  "market": "jupiter-lend",
+  "vaultId": 77,
+  "legs": [
+    {
+      "action": "withdraw",
+      "amountAtomic": "7270825",
+      "max": false
+    }
+  ],
+  "simulatedTx0": {
+    "ok": true,
+    "unitsConsumed": 105516
+  },
+  "transactions": [
+    {
+      "label": "operate",
+      "bytes": 624,
+      "feePayer": "AAYF4NfZmPagPVU9hUY2AMksWY8yKTrK2njuzrMmiu3y",
+      "programIds": [
+        "ComputeBudget111111111111111111111111111111",
+        "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi"
+      ],
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "02801a0600"
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0310270000000000"
+        },
+        {
+          "programId": "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi",
+          "discriminator": "d96ad06374972a87"
+        }
+      ],
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAEC4gqvElEOJMfQlbrAojgXERN1aGpqXe8z4aeQac3yehkbud3W/ax5dfh+GOuvORKZ9Rd6iWZHRdFDHkiJJnt2PtFF3Rf6+9viKo8o8lyfHrLbWt+3rD5Ynk/TS7RBhRBu15IaH6yBRQrg/cV93WOZdAoXFzCTVyh7Z6q1Wiv2T51ZNVDK9WBN9OhZI7j0ZloliardvFVFazG/8QEJULpkPQjbkHFxTm8uda1B+GvRHtcwpn7n3NyYacRcVqnJIF1HW2kib/0lnbdtkF3KVfGdCxpk4E1cavIEsK4VrWhJKS4AwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAAAK/h+TIqeh0cNmHWcXkcqbMNMgLx4f1oc6d8zccY8RMw4FjNV1jAXq0Q7DeKJBDxTgkSRm7CmKgVbYUcG0HHoPFWzaxHAg7lBmMzJYrT+gJe47t3WGlcMcI7sMevYqvo15YNU05SrcMh28ewzH7aIfN3yORGChLmzcwZnZGWX6YQMHAAUCgBoGAAcACQMQJwAAAAAAAAgnAAECCAgIFAsVFhcDCQQFCgYMDQ4PEBgZERIICBobHB0eHyAhDBMTMdlq0GN0lyqHVw6R/////////////////wAAAAAAAAAAAAAAAAAAAAABAQMAAAABAQIBsH4VP27MpYv/5npS8VEvKpzLmmWzZzlaq86SdwymAwwJAhIHCAkKQEE5DgEEBQYLDA1CQ01MTkpQ"
+    }
+  ]
+}

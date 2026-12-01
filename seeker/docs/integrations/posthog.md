@@ -33,7 +33,7 @@ const assets = host.replace(".i.posthog.com", "-assets.i.posthog.com")
 // rewrites: /ingest/static/:path* -> assets, /ingest/array/:path* -> assets, /ingest/:path* -> host
 ```
 
-No `proxy.ts` file is needed for this. If one is added later (Next 16 renamed `middleware.ts` to `proxy.ts`), its matcher must exclude `/ingest`.
+`proxy.ts` exists (Next 16 renamed `middleware.ts` to `proxy.ts`), but it's there for the old-host redirects and the geo-block, not for PostHog. Its `matcher` excludes `/ingest`, so the rewrites above are unaffected — ingest traffic never reaches the Proxy. Any change to that matcher must keep the `/ingest` exclusion.
 
 ## Region: US by default, EU is a one-var switch
 

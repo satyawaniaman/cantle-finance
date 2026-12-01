@@ -68,7 +68,10 @@ through the meter's `drain()`.
 
 ## Revenue attribution
 
-Every borrow-flow tx event (`tx_build_started` through `tx_confirmed`/
-`tx_failed`) carries `BorrowRevenueProps`: `protocol`, `ticker`, `action`,
-`usdc_amount` (display), `usdc_amount_atomic` (exact string), and
-`referrer_account` (nullable). Don't add a borrow-flow event that omits these.
+Every tx-flow event (`tx_build_started` through `tx_confirmed`/
+`tx_failed`) carries `BorrowRevenueProps`, on every flow: lend (deposit,
+withdraw, borrow, repay), swap, and stake. The props are `protocol`,
+`ticker` (any asset symbol, not only an xStock), `market_id` (a market id,
+`"swap"`, or `"staking"`), `action`, `usdc_amount` (display USD of the
+primary amount), `usdc_amount_atomic` (exact string), and
+`referrer_account` (nullable). Don't add a tx-flow event that omits these.

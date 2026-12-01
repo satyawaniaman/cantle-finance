@@ -1,0 +1,160 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "reviewDoc": "/Users/amansatyawani/Desktop/rwa-borrowing-solana/.kiro/specs/cantle-marketing-site/design-review.md",
+  "round": 3,
+  "counts": { "high": 1, "medium": 6, "nit": 12 },
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "title": "Ownership carve-out is asserted but not landed, and the design contradicts itself on precedence",
+      "location": "design.md \"Ownership note\"; Handoff Planner request; request 7",
+      "problem": "seeker/AGENTS.md and .kiro/steering/marketing-app-split.md both forbid creating app/(marketing)/** and public/brand/**. The design overrides them on PROMPT.md §1/§2 authority while twice stating that steering formally outranks a spec, and defers the steering amendment to a handoff note. Per agent-workflow.md an Executor reads AGENTS.md and the matched Steering_Docs before the Task_Card, so it meets the prohibition before the carve-out and should file a blocker. Commit 2 (public/brand/*.svg) is the first step that trips it.",
+      "fix": "Make the steering amendment a Wave-0 Planner prerequisite before commit 1: add an 'Exception (active)' paragraph to marketing-app-split.md naming app/(marketing)/**, components/marketing/**, content/**, public/brand/** as owned by this spec for its duration (keeping globals.css, app/layout.tsx and the root-level brand files user-owned), mirror it in seeker/AGENTS.md, and state one precedence rule in the design header: steering outranks PROMPT.md, and the Planner amends steering before affected work starts."
+    },
+    {
+      "id": 2,
+      "severity": "MEDIUM",
+      "title": "Invariant 4's gate is falsified by the design's own block-5 copy",
+      "location": "design.md \"Invariants\" item 4 vs landing block 5 (supported-xstocks.tsx)",
+      "problem": "Invariant 4 requires the string \"Kamino only\" to appear exactly once, but block 5 specifies it twice in the same file: the Chip label and the derived summary line \"... on Kamino only.\" The gate fails on a correct implementation, so an executor will weaken the invariant or drop the summary line.",
+      "fix": "Reword the summary to '<Num>{XSTOCKS.length}</Num> xStocks at launch, <Num>{kaminoOnlyCount}</Num> of them on Kamino alone.' and make invariant 4 runnable: /usr/bin/grep -ro 'Kamino only' --include='*.tsx' components/marketing | wc -l must print 1."
+    },
+    {
+      "id": 3,
+      "severity": "MEDIUM",
+      "title": "size=\"sm\" on the two Dialog.Close buttons imports an off-scale type size and an arbitrary-value radius",
+      "location": "design.md \"Waitlist dialog\" and \"Mobile nav\" popup markup; \"The locked-theme contract\" Radius and Type scale bullets",
+      "problem": "components/ui/button.tsx's sm variant is 'h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem]'. That renders 12.8px text (off the locked 60/36/30/20/18/16/14/12 scale) behind a rounded-[...] arbitrary value, against a contract that forbids both. The design's components/ui exemption is scoped to the 8px spacing rule only and does not cover radius or type scale. Only xs, sm, icon-xs and icon-sm are affected; default, lg and icon inherit rounded-lg and text-sm from the base cva.",
+      "fix": "Use size=\"default\" for both Dialog.Close buttons and add to \"Component sourcing\": 'Only default, lg and icon are used. xs/sm/icon-xs/icon-sm carry text-[0.8rem] and rounded-[min(var(--radius-md),Npx)], which are off the locked type scale and arbitrary-value radii.' Alternatively widen the primitive exemption explicitly to spacing, radius and type scale inside components/ui/**."
+    },
+    {
+      "id": 4,
+      "severity": "MEDIUM",
+      "title": "Section cannot express blocks 2, 6 or 7, and no container contract is given for them",
+      "location": "design.md \"section.tsx — the shared shell\" vs landing blocks 2 (hero), 6 (waitlist band), 7 (footer)",
+      "problem": "SectionProps requires id and heading and hard-codes <h2 id={`${id}-title`}>. The hero needs <h1> and has no anchor; the band needs a bg-card full-bleed surface and Section takes no className; the footer has no container, border or padding specified at all. Block 1 and Section are pinned to the pixel, so three blocks are left to improvise their own copies of mx-auto w-full max-w-6xl px-4 sm:px-6 and their own vertical rhythm, in files format:check does not cover.",
+      "fix": "Make id optional, add as?: \"h1\" | \"h2\" (default \"h2\") and className?: string to SectionProps; render <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn(\"scroll-mt-16 py-16 sm:py-24\", className)}> with the existing inner container, heading classes from the type table (h1 -> text-4xl sm:text-6xl, h2 -> text-3xl). Pin the footer as <footer className=\"border-t border-border py-16\"> with the same inner container."
+    },
+    {
+      "id": 5,
+      "severity": "MEDIUM",
+      "title": "Link treatment is specified for inline prose links and for nothing else",
+      "location": "design.md \"The remaining primitives\" (TextLink); blocks 1 and 7; \"Routes\" (PostCard); \"Accessibility and responsive bars\"",
+      "problem": "The a11y section claims focus is visible on text links 'not just buttons' via TextLink, but the header nav anchors, the /blog links, the logo link and PostCard's title link have no named component. TextLink carries underline underline-offset-4, wrong for a nav bar and a card title; bare next/link carries no focus-visible ring at all (globals.css only sets outline-ring/50 via *, which is not a focus-visible ring), so the a11y claim fails for the site's only navigation.",
+      "fix": "Add components/marketing/nav-link.tsx: a transparent next/link wrapper with className destructured out and merged through cn, carrying 'rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50' and no underline. Assign it to the header nav, mobile-nav items, footer links and PostCard's title; keep TextLink for in-prose and in-copy links."
+    },
+    {
+      "id": 6,
+      "severity": "MEDIUM",
+      "title": "The OG card's visible content is undefined",
+      "location": "design.md \"Brand assets\" -> OG card",
+      "problem": "The markup is `new ImageResponse(<div style={...} />, { ...size })` with elided styles and no children, so nothing says what the 1200x630 card draws. That is out of step with every other crawler-visible string in the document (layout description, /blog description, both posts' meta are all pinned verbatim), and it leaves alt = \"Cantle — borrow USDC against your xStocks\" describing text the markup does not contain. It is also the one file where literal hex is sanctioned and where Satori's constraints bite.",
+      "fix": "Pin the element tree and the three strings: #FFFFFF background, 80px padding, display:flex declared on every multi-child container; (1) an 8px x 160px #AA87FA accent bar, (2) headline 'Borrow USDC against your xStocks' at 64px #0A0A0A, (3) subhead 'Live borrow terms on Kamino and Jupiter Lend, side by side.' at 32px #0A0A0A/70%. Keep alt in agreement with the headline, drop #F7F7F7 from the sanctioned hex list if no panel is drawn, and add 'the rendered PNG was eyeballed at 1200x630' to the handoff's manual list."
+    },
+    {
+      "id": 7,
+      "severity": "MEDIUM",
+      "title": "Three <nav> landmarks, none with an accessible name",
+      "location": "design.md blocks 1 and 7; mobile-nav.tsx snippet; \"Accessibility and responsive bars\"",
+      "problem": "The header nav, the mobile-nav popup's explicit <nav className=\"flex flex-col gap-4\">, and the footer anchor list are all navigation landmarks with no aria-label, so a screen-reader landmark list reads 'navigation, navigation, navigation'. The a11y section enumerates its contract in detail and omits this rule.",
+      "fix": "Add to the a11y bullet list: header <nav aria-label=\"Main\">, mobile-nav popup <nav aria-label=\"Main\"> (only one is in the a11y tree at a time, since the header's centre nav is hidden sm:flex), footer <nav aria-label=\"Footer\">. Include it in the keyboard walkthrough."
+    },
+    {
+      "id": 8,
+      "severity": "NIT",
+      "title": "bg-popover is used but is not in the sanctioned utility list and has no foreground pair",
+      "location": "design.md \"Waitlist dialog\" Dialog.Popup classes vs \"The locked-theme contract\" semantic-utility list",
+      "problem": "bg-popover is a real token (--popover in :root, mapped to --color-popover) so it compiles, but it is absent from the sanctioned list and is used without text-popover-foreground.",
+      "fix": "Add bg-popover and text-popover-foreground to the sanctioned list and write the popup as 'bg-popover text-popover-foreground'."
+    },
+    {
+      "id": 9,
+      "severity": "NIT",
+      "title": "Dialog.Popup has no internal layout or rhythm",
+      "location": "design.md \"Waitlist dialog\" and \"Mobile nav\" popup markup",
+      "problem": "Both popups block-stack their children (Title, Description, WaitlistForm/nav, Close) with no gap, in a document that otherwise names every permitted spacing step.",
+      "fix": "Add 'flex flex-col gap-4' to both Dialog.Popup class lists and state Close's placement, e.g. inside a 'flex justify-end' row rather than as a full-width button under the form."
+    },
+    {
+      "id": 10,
+      "severity": "NIT",
+      "title": "The Enforcement grep does not catch what the design says it catches",
+      "location": "design.md \"The locked-theme contract\" -> Enforcement, point 4 and the paragraph after it",
+      "problem": "The claim that the bracket half 'rejects every arbitrary bracket' and that '[&_svg]:...' matches is wrong: [a-z](-|:)\\[ needs a lowercase letter then - or : then [, which '[&_svg]:' has nowhere. The components/ui hit was a line-level coincidence (button.tsx's base cva carries has-data-[...] and [&_svg]:... on one line). Reproduced on a fixture: #AA87FA and bg-[#fff] match; a bare [&_svg]:size-4 on its own line does not.",
+      "fix": "Either delete the 'every arbitrary bracket' sentence and accept the narrower scope, or widen the alternation to ([a-z](-|:)\\[|^\\s*\\[&) and say what it now covers."
+    },
+    {
+      "id": 11,
+      "severity": "NIT",
+      "title": "Four invariants claim a grep check without giving one",
+      "location": "design.md \"Invariants\" items 2, 4, 9, 10",
+      "problem": "Invariant 3 gives one exact command with its rationale; items 2, 4, 9 and 10 say 'checked by a grep' and give none. Item 10's wording ('font-mono paired with a numeric expression') is not expressible as a grep at all.",
+      "fix": "Give commands: invariant 2 -> /usr/bin/grep -rn '<form' --include='*.tsx' 'app/(marketing)' components/marketing must print nothing; invariant 9 -> /usr/bin/grep -rn 'openGraph' --include='*.tsx' 'app/(marketing)' must print exactly one line; invariant 4 per finding 2; restate invariant 10 as 'font-mono must not appear under components/marketing/ or content/ outside num.tsx, post-date.tsx and what-we-compare.tsx', checked by /usr/bin/grep -rln 'font-mono' --include='*.tsx' components/marketing content/blog listing exactly those three paths."
+    },
+    {
+      "id": 12,
+      "severity": "NIT",
+      "title": "The how-it-works <ol> will double-number",
+      "location": "design.md landing block 3 and the <Num> bullet",
+      "problem": "Block 3 is an <ol> of three steps and the <Num> rule puts the step numerals through <Num>, so each <li> shows the browser's list marker plus an explicit numeral ('1. 1').",
+      "fix": "Keep the <ol> for semantics and suppress the marker: <ol className=\"grid list-none gap-6 sm:grid-cols-3\">, each <li> opening with <Num>1</Num> (2, 3). State it in block 3."
+    },
+    {
+      "id": 13,
+      "severity": "NIT",
+      "title": "font-heading appears on exactly one element",
+      "location": "design.md Dialog.Title classes; the type-scale table; the \"font-heading is safe to use\" bullet",
+      "problem": "--font-heading maps to var(--font-sans) so the class is a no-op today, but applying it only to the dialog title means a future display-face swap lands on one modal heading and on no <h1> or <h2>.",
+      "fix": "Either drop font-heading from Dialog.Title, or add it to the <h1> and Section <h2> rows of the type table so a swap is uniform. State which."
+    },
+    {
+      "id": 14,
+      "severity": "NIT",
+      "title": "Some copy is pinned, some is silently elided",
+      "location": "design.md /blog index <h1>; block 6's 'one line of copy'; block 7's tagline; not-found.tsx's copy; Dialog.Description",
+      "problem": "Dialog.Description is explicitly flagged as the executor's call with a reason. Four other strings are elided with no such note, two of them crawler-visible (/blog's <h1>, the 404 line).",
+      "fix": "Add one list: 'Executor's call: Dialog.Description, block 6's supporting line, the footer tagline, the 404 line. Pinned: everything in the Metadata tables, both posts' meta, and /blog's <h1> = \"Blog\".'"
+    },
+    {
+      "id": 15,
+      "severity": "NIT",
+      "title": "Request 7's precedence framing is a non-sequitur",
+      "location": "design.md \"Breakpoint note\" and request 7",
+      "problem": "It is framed as a steering-vs-spec conflict where steering wins, but .kiro/steering/design.md and PROMPT.md §4 both say 600px. The disagreement is with the compiled CSS, which declares no --breakpoint-* in app/globals.css or node_modules/shadcn/dist/tailwind.css, so Tailwind 4's sm: 40rem governs at 640px.",
+      "fix": "Reword to 'steering and PROMPT.md both state 600px; the compiled CSS yields 640px — docs vs implementation, so the Planner decides which one moves.' Behaviour (target 640, review at 600 and 640, non-blocking) is unchanged, and it removes the counter-example to finding 1's precedence rule."
+    },
+    {
+      "id": 16,
+      "severity": "NIT",
+      "title": ".kiro/steering/design.md is stale about app/layout.tsx",
+      "location": "design.md \"The locked-theme contract\" -> Geist and Geist Mono",
+      "problem": "The design correctly says app/layout.tsx declares only the two Geist faces (verified). Steering still says Lora and Merriweather are 'still wired in app/layout.tsx and still mapped in globals.css'; both were removed. Nothing records the discrepancy, so the next agent re-checks it.",
+      "fix": "Add to the handoff's required notes: '.kiro/steering/design.md's Typography section is stale — Lora/Merriweather were removed from app/layout.tsx and are no longer mapped in globals.css. Planner to amend.'"
+    },
+    {
+      "id": 17,
+      "severity": "NIT",
+      "title": "Both post dates are in the future relative to the spec",
+      "location": "design.md \"The two posts\" — date: \"2026-10-07\" and \"2026-10-08\"",
+      "problem": "PROMPT.md is dated 2026-10-06, so both posts publish after the brief that commissions them. Harmless, but a site whose hardest rule is 'no invented figures' showing a date that has not happened is a small inconsistency.",
+      "fix": "Move both back to 2026-10-05 / 2026-10-06 (preserving the one-day gap the ordering test needs), or state that the dates are intended publish dates rather than authoring dates."
+    },
+    {
+      "id": 18,
+      "severity": "NIT",
+      "title": "text-link.tsx is listed as a server component but ships to the client",
+      "location": "design.md \"Server / client split\" table and the file tree",
+      "problem": "The table says only three components/marketing/* leaves are client code, but mobile-nav.tsx is \"use client\" and imports TextLink, so TextLink is compiled into the client bundle. Not an error, just an inaccurate claim.",
+      "fix": "Footnote the table: 'text-link.tsx, card.tsx and chip.tsx carry no directive; they render on the server from server parents and are bundled client-side when imported by mobile-nav.tsx or waitlist-dialog.tsx.'"
+    },
+    {
+      "id": 19,
+      "severity": "NIT",
+      "title": "justify-stretch on the mobile-nav Viewport does nothing",
+      "location": "design.md \"Mobile nav\" — Dialog.Viewport className",
+      "problem": "justify-stretch sets justify-content: stretch, which has no effect on flex items that are not auto-sized along the main axis; the Popup is already w-full.",
+      "fix": "Drop it: 'fixed inset-0 flex items-start overflow-y-auto' is the whole requirement."
+    }
+  ]
+}

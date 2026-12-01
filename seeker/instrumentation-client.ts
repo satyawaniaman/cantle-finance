@@ -33,6 +33,11 @@ if (key) {
       // Off to control event cost; events come from the typed catalog.
       autocapture: false,
       capture_pageview: true,
+      // Real consent (cookie-consent.tsx): no PostHog cookies/persistence or
+      // events until the visitor clicks "Accept all" — PostHog persists its
+      // own opt-in, so returning accepted visitors are captured from init.
+      opt_out_capturing_by_default: true,
+      opt_out_persistence_by_default: true,
     })
   } catch {
     // Swallowed on purpose: analytics never breaks the app.

@@ -18,6 +18,7 @@ import type { AppEnv } from "@/lib/analytics/common"
 import type { EventMap, EventName } from "@/lib/analytics/events"
 import { sanitizeProps } from "@/lib/analytics/sanitize"
 import { clientSchema, parseEnv } from "@/lib/env/schema"
+import { logWarn } from "@/lib/errors/redact"
 import {
   getServerMeter,
   setServerRpcRoute,
@@ -61,7 +62,7 @@ function analyticsEnv(): AnalyticsEnv | null {
       host: parsed.NEXT_PUBLIC_POSTHOG_HOST,
     }
   } catch (error) {
-    console.warn("[analytics] server analytics disabled:", error)
+    logWarn("analytics", "server analytics disabled:", error)
     env = null
   }
   return env
@@ -76,7 +77,7 @@ function getClient(): PostHog | null {
       ? new PostHog(e.key, { host: e.host, flushAt: 20, flushInterval: 0 })
       : null
   } catch (error) {
-    console.warn("[analytics] posthog-node init failed:", error)
+    logWarn("analytics", "posthog-node init failed:", error)
     client = null
   }
   return client
@@ -86,7 +87,7 @@ async function safeFlush(ph: PostHog): Promise<void> {
   try {
     await ph.flush()
   } catch (error) {
-    console.warn("[analytics] posthog flush failed:", error)
+    logWarn("analytics", "posthog flush failed:", error)
   }
 }
 

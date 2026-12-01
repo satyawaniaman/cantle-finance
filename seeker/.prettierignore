@@ -8,3 +8,5 @@ pnpm-lock.yaml
 bun.lock
 public
 AGENTS.md
+# No user-owned paths remain (.kiro/steering/single-app.md): format and
+# format:check cover every source file, app/(marketing)/ included.
