@@ -4,12 +4,14 @@ import { IconChartBar, IconRefresh } from "@tabler/icons-react"
 
 import { BuybacksTable } from "@/components/cantle/buybacks-table"
 import { KpiCards } from "@/components/cantle/kpi-cards"
-import { RevenueChart } from "@/components/cantle/revenue-chart"
+import {
+  RevenueChart,
+  RevenueChartSkeleton,
+} from "@/components/cantle/revenue-chart"
 import { StakingCard } from "@/components/cantle/staking-card"
 import { TokenHeader } from "@/components/cantle/token-header"
 import { EmptyState } from "@/components/shell/empty-state"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useCantleStats } from "@/hooks/use-cantle-stats"
 import { useFirstLoadEnter } from "@/hooks/use-first-load-enter"
@@ -19,20 +21,6 @@ import { CANTLE_DECIMALS } from "@/lib/token/cantle"
 // the page header, the hero row, then "Revenue | Buybacks | Staking"
 // underline tabs. While the stats load, the hero row keeps its labels and
 // the revenue card keeps its frame.
-
-function PanelSkeleton() {
-  return (
-    <div
-      aria-busy="true"
-      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
-    >
-      <span className="sr-only">Loading</span>
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="h-40 w-full" />
-      <Skeleton className="h-3 w-2/3" />
-    </div>
-  )
-}
 
 export function CantleView({ mint }: { mint: string }) {
   const query = useCantleStats()
@@ -76,7 +64,7 @@ export function CantleView({ mint }: { mint: string }) {
         </TabsList>
         <TabsContent value="revenue">
           {query.isError ? null : !stats ? (
-            <PanelSkeleton />
+            <RevenueChartSkeleton />
           ) : stats.revenue ? (
             <RevenueChart revenue={stats.revenue} />
           ) : (
@@ -94,7 +82,7 @@ export function CantleView({ mint }: { mint: string }) {
         </TabsContent>
         <TabsContent value="buybacks">
           {query.isError ? null : !stats ? (
-            <PanelSkeleton />
+            <BuybacksTable buybacks={[]} decimals={CANTLE_DECIMALS} loading />
           ) : (
             <BuybacksTable
               buybacks={stats.buybacks}

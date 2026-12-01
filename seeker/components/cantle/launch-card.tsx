@@ -17,11 +17,8 @@ function Row({ label, value }: { label: string; value: string }) {
 export function LaunchCard() {
   const c = CANTLE_LAUNCH_COPY
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <section
-        aria-labelledby="launch-title"
-        className="rounded-xl border border-border bg-card p-4"
-      >
+    <div className="grid divide-border rounded-xl border border-border bg-card lg:grid-cols-2 lg:divide-x">
+      <section aria-labelledby="launch-title" className="p-4">
         <h2 id="launch-title" className="pb-2 font-medium">
           Launches {c.date} on {c.venue}
         </h2>
@@ -48,7 +45,7 @@ export function LaunchCard() {
       </section>
       <section
         aria-labelledby="mechanics-title"
-        className="rounded-xl border border-border bg-card p-4"
+        className="border-t border-border p-4 lg:border-t-0"
       >
         <h2 id="mechanics-title" className="pb-2 font-medium">
           Buybacks and staking
