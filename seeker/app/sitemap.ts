@@ -10,14 +10,7 @@ import { DOCS_PAGES, docsHref } from "@/components/marketing/docs/docs-nav"
 
 const ORIGIN = "https://cantlefinance.xyz"
 
-const PRODUCT_ROUTES = [
-  "",
-  "/pools",
-  "/rewards",
-  "/swap",
-  "/cantle",
-  "/security",
-]
+const PRODUCT_ROUTES = ["", "/swap", "/cantle", "/security"]
 
 const CONTENT_ROUTES = [
   "/docs",

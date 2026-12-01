@@ -67,10 +67,10 @@ export default function WhitepaperPage() {
           Cantle is a non-custodial Solana lending app. Users deposit, borrow,
           repay and withdraw on {PROTOCOL_LABELS.kamino} (the xStocks market and
           the Main market) and {PROTOCOL_LABELS.jupiter} (xStock vaults and
-          Earn), swap through Jupiter, earn off-chain points, and stake $CANTLE
-          on Streamflow. Cantle writes no smart contracts: every position stays
-          native on the venue that holds it, and every transaction is built for
-          the venue the user picks and signed in the user&apos;s wallet.
+          Earn), swap through Jupiter, and stake $CANTLE on Streamflow. Cantle
+          writes no smart contracts: every position stays native on the venue
+          that holds it, and every transaction is built for the venue the user
+          picks and signed in the user&apos;s wallet.
         </P>
 
         <H2>2. Venues</H2>
@@ -150,30 +150,19 @@ export default function WhitepaperPage() {
 
         <H2>6. $CANTLE and buybacks</H2>
         <P>
-          $CANTLE has a fixed supply of 1,000,000,000 and launches on 4 November
-          2026 in a Meteora DAMM v2 pool with a 2% fee, with no presale. The
-          team holds 5%, vested linearly over six months with no cliff. Each
-          Monday, half of the previous week&apos;s fee revenue buys $CANTLE on
-          the open market from the multisig; half of the tokens bought are
-          burned and half fund the Streamflow staking reward pool. Every
-          transaction is published on the{" "}
+          $CANTLE has a fixed supply of 1,000,000,000 and launches on 22
+          December 2026 in a Meteora DAMM v2 pool with a 2% fee, with no
+          presale. The team holds 5%, vested linearly over six months with no
+          cliff. Each Monday, half of the previous week&apos;s fee revenue buys
+          $CANTLE on the open market from the multisig; half of the tokens
+          bought are burned and half fund the Streamflow staking reward pool.
+          Every transaction is published on the{" "}
           <TextLink href="/cantle">$CANTLE page</TextLink>. The rule can change
           with a week&apos;s notice and buybacks may pause. $CANTLE gives no
           claim on Cantle&apos;s revenue or assets.
         </P>
 
-        <H2>7. Points</H2>
-        <P>
-          Points are credited only from confirmed transactions the server
-          re-reads from chain: the wallet must have signed, every top-level
-          instruction must be on an allowlist, and the amounts come from the
-          venue side of the transaction. Lending and staking points vest for 7
-          days and settle against the wallet&apos;s live positions, with supply
-          and debt netted inside correlated asset groups. Points do not convert
-          into $CANTLE.
-        </P>
-
-        <H2>8. Compliance</H2>
+        <H2>7. Compliance</H2>
         <P>
           The app blocks sanctioned and occupied regions, hides and refuses
           xStocks for the US (with its territories), Canada, the UK and
@@ -182,7 +171,7 @@ export default function WhitepaperPage() {
           <TextLink href="/docs/compliance">Compliance</TextLink>.
         </P>
 
-        <H2>9. Risks</H2>
+        <H2>8. Risks</H2>
         <P>
           Borrowing can lead to liquidation. Oracle prices pause outside market
           hours and can lag. Rates are variable. Venue smart-contract risk,
@@ -191,7 +180,7 @@ export default function WhitepaperPage() {
           is the <TextLink href="/risk">Risk Disclosures</TextLink> page.
         </P>
 
-        <H2>10. What Cantle is not</H2>
+        <H2>9. What Cantle is not</H2>
         <List>
           <ListItem>
             Not a lender, stablecoin issuer, custodian or broker.
@@ -208,7 +197,7 @@ export default function WhitepaperPage() {
           </ListItem>
         </List>
 
-        <H2>11. References</H2>
+        <H2>10. References</H2>
         <List>
           {REFERENCES.map((r) => (
             <ListItem key={r.href}>

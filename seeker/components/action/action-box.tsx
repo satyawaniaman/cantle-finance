@@ -25,7 +25,6 @@ import {
   type LendBuild,
 } from "@/hooks/use-lend-build"
 import { marketsQueryKey } from "@/hooks/use-markets"
-import { poolsQueryKey } from "@/hooks/use-pools"
 import { positionsQueryKey } from "@/hooks/use-positions"
 import { useTerms } from "@/hooks/use-terms"
 import { capture } from "@/lib/analytics/client"
@@ -40,7 +39,6 @@ import {
 } from "@/lib/borrow/limit"
 import { netReceivedAtomic, originationFeeLine } from "@/lib/fees/origination"
 import { positionNftStorageKey } from "@/lib/jupiter/borrow"
-import { claimAll } from "@/lib/points/claim-client"
 import {
   legsAfter,
   liquidationAfter,
@@ -635,15 +633,12 @@ export function ActionBox({
       )
       const all = [...signatures, ...sigs]
       setSignatures(all)
-      // Points are credited server-side from chain (design §14.1).
-      claimAll(owner, sigs)
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: marketsQueryKey(market.marketId),
         }),
         queryClient.invalidateQueries({ queryKey: positionsQueryKey(owner) }),
         queryClient.invalidateQueries({ queryKey: balancesQueryKey(owner) }),
-        queryClient.invalidateQueries({ queryKey: poolsQueryKey(owner) }),
       ])
       if (step && step.index === 0) {
         const next = { ...step, index: 1 }

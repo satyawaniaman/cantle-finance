@@ -34,7 +34,7 @@ export function OverviewPage() {
     <DocsArticle
       active="overview"
       title="Cantle docs"
-      lead="Cantle is a non-custodial Solana lending app. Lend and borrow on Kamino and Jupiter Lend, swap through Jupiter, earn points, and stake $CANTLE, all from one screen."
+      lead="Cantle is a non-custodial Solana lending app. Lend and borrow on Kamino and Jupiter Lend, swap through Jupiter, and stake $CANTLE, all from one screen."
     >
       <P>
         Cantle writes no smart contracts. Every position stays native on the

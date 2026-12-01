@@ -8,7 +8,6 @@
 import {
   IconArrowsExchange,
   IconCoin,
-  IconGift,
   IconLayoutDashboard,
   IconStack2,
   type TablerIcon,
@@ -66,19 +65,6 @@ export const PRODUCTS: readonly Product[] = [
     ],
     docsHref: "/docs/swap",
     icon: IconArrowsExchange,
-  },
-  {
-    id: "rewards",
-    name: "Rewards",
-    tagline: "Points for verified activity",
-    summary:
-      "Points for deposits, borrows, swaps and staking, credited from confirmed transactions only.",
-    bullets: [
-      "7-day vesting against what you still hold",
-      "Referrals earn 10%",
-    ],
-    docsHref: "/docs/rewards",
-    icon: IconGift,
   },
   {
     id: "staking",

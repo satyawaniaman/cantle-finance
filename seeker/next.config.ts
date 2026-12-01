@@ -19,14 +19,18 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@kamino-finance/klend-sdk"],
   // PostHog API paths rely on trailing slashes; don't let Next redirect them.
   skipTrailingSlashRedirect: true,
-  // Retired routes (308). Host redirects live in proxy.ts because they
-  // depend on the Host header.
+  // Retired routes (308). The routes cut from the minimal launch (Pools,
+  // Rewards) use 307 because they may return as fast-follow. Host redirects
+  // live in proxy.ts because they depend on the Host header.
   async redirects() {
     return [
-      { source: "/waitlist", destination: "/rewards", permanent: true },
-      { source: "/waitlist/status", destination: "/rewards", permanent: true },
-      { source: "/join", destination: "/rewards", permanent: true },
-      { source: "/join/status", destination: "/rewards", permanent: true },
+      { source: "/waitlist", destination: "/", permanent: true },
+      { source: "/waitlist/status", destination: "/", permanent: true },
+      { source: "/join", destination: "/", permanent: true },
+      { source: "/join/status", destination: "/", permanent: true },
+      { source: "/pools", destination: "/", permanent: false },
+      { source: "/rewards", destination: "/", permanent: false },
+      { source: "/docs/rewards", destination: "/docs", permanent: false },
       { source: "/borrow", destination: "/", permanent: true },
       { source: "/portfolio", destination: "/", permanent: true },
       { source: "/revenue", destination: "/cantle", permanent: true },

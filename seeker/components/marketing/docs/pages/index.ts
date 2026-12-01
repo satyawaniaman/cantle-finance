@@ -13,7 +13,6 @@ import {
 import {
   BorrowingPage,
   DashboardPage,
-  RewardsDocsPage,
   StakingPage,
   SwapPage,
 } from "@/components/marketing/docs/pages/products"
@@ -38,7 +37,6 @@ export const DOCS_CONTENT: Record<string, ComponentType> = {
   dashboard: DashboardPage,
   borrowing: BorrowingPage,
   swap: SwapPage,
-  rewards: RewardsDocsPage,
   staking: StakingPage,
   "rate-basis": RateBasisPage,
   "health-liquidation": HealthLiquidationPage,

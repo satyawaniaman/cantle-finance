@@ -78,7 +78,7 @@ export function TokenPage() {
     <DocsArticle
       active="token"
       title="Token"
-      lead="$CANTLE launches on 4 November 2026 on Meteora DAMM v2. No presale, no private round."
+      lead="$CANTLE launches on 22 December 2026 on Meteora DAMM v2. No presale, no private round."
     >
       <H2>Launch</H2>
       <List>
@@ -110,10 +110,10 @@ export function TokenPage() {
         transactions.
       </P>
 
-      <H2>Rewards points</H2>
+      <H2>Points</H2>
       <P>
-        Rewards points do not convert into $CANTLE, and no conversion is
-        published. Points are not a claim on the token.
+        Points, including waitlist points, do not convert into $CANTLE, and no
+        conversion is published. Points are not a claim on the token.
       </P>
 
       <Callout variant="warning">
@@ -223,8 +223,7 @@ export function CompliancePage() {
       <P>
         xStocks are not offered to US persons or in the United States (including
         its territories), Canada, the United Kingdom or Australia. Visitors
-        there do not see xStock markets, cannot build xStock transactions, and
-        earn no points on xStocks.
+        there do not see xStock markets and cannot build xStock transactions.
       </P>
 
       <H2>Screening and terms</H2>
@@ -329,10 +328,6 @@ export function GlossaryPage() {
         <Def term="Venue">
           A third-party protocol Cantle builds transactions for: Kamino, Jupiter
           Lend, Jupiter Swap, Streamflow. Cantle is never a venue.
-        </Def>
-        <Def term="Points">
-          Off-chain Rewards points for verified Cantle transactions. Not a token
-          and not convertible.
         </Def>
       </dl>
     </DocsArticle>

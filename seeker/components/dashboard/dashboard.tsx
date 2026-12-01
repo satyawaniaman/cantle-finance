@@ -8,7 +8,6 @@ import { AccountPanel } from "@/components/account/account-panel"
 import { ActionDialog } from "@/components/action/action-dialog"
 import { MarketTable } from "@/components/dashboard/market-table"
 import {
-  AllPoolsLink,
   POOL_LABELS,
   PoolTabs,
   poolFromParam,
@@ -78,7 +77,6 @@ export function Dashboard() {
               autoComplete="off"
               className="h-8 w-full sm:w-44"
             />
-            <AllPoolsLink />
           </div>
         </div>
 

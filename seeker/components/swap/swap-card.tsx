@@ -24,7 +24,6 @@ import { useSwapBuild, useSwapQuote, type SwapBuild } from "@/hooks/use-swap"
 import { useTerms } from "@/hooks/use-terms"
 import { capture } from "@/lib/analytics/client"
 import type { BorrowRevenueProps } from "@/lib/analytics/events"
-import { claimAll } from "@/lib/points/claim-client"
 import { useSignAndSend } from "@/lib/privy/sign"
 import { useActiveSolanaWallet } from "@/lib/privy/wallet"
 import { SOLSCAN_TX_BASE } from "@/lib/solana/constants"
@@ -243,7 +242,6 @@ export function SwapCard({
       setSignature(sig ?? null)
       setBuilt(null)
       setText("")
-      if (sig) claimAll(owner, [sig])
       await queryClient.invalidateQueries({
         queryKey: balancesQueryKey(owner),
       })

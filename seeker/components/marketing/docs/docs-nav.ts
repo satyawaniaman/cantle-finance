@@ -50,7 +50,7 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
       {
         slug: "dashboard",
         title: "Dashboard & lending",
-        description: "Pools, the market table, deposits and withdrawals.",
+        description: "Pool tabs, the market table, deposits and withdrawals.",
         keywords: ["deposit", "withdraw", "apy", "pools", "table"],
       },
       {
@@ -64,12 +64,6 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
         title: "Swap",
         description: "Swap tokens and buy xStocks through Jupiter.",
         keywords: ["swap", "buy", "jupiter", "slippage", "quote"],
-      },
-      {
-        slug: "rewards",
-        title: "Rewards & points",
-        description: "How points are earned, vested and netted.",
-        keywords: ["points", "rewards", "referral", "leaderboard"],
       },
       {
         slug: "staking",
@@ -126,7 +120,7 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
         slug: "token",
         title: "Token",
         description:
-          "$CANTLE launches 4 November 2026 on Meteora DAMM v2 — no presale, no private round.",
+          "$CANTLE launches 22 December 2026 on Meteora DAMM v2 — no presale, no private round.",
         keywords: ["token", "cantle", "launch", "meteora", "damm", "supply"],
       },
       {

@@ -1,16 +1,9 @@
-import {
-  Callout,
-  H2,
-  List,
-  ListItem,
-  P,
-  Strong,
-} from "@/components/marketing/prose"
+import { Callout, H2, List, ListItem, P } from "@/components/marketing/prose"
 import { DocsArticle } from "@/components/marketing/docs/docs-article"
 import { TextLink } from "@/components/marketing/text-link"
 
 // The "Using Cantle" group: the Dashboard and lending, borrowing and
-// health, swap, rewards, and $CANTLE staking.
+// health, swap, and $CANTLE staking.
 
 export function DashboardPage() {
   return (
@@ -120,48 +113,6 @@ export function SwapPage() {
         xStocks are not offered in restricted regions (see{" "}
         <TextLink href="/docs/compliance">Compliance</TextLink>).
       </P>
-    </DocsArticle>
-  )
-}
-
-export function RewardsDocsPage() {
-  return (
-    <DocsArticle
-      active="rewards"
-      title="Rewards & points"
-      lead="Points for lending, borrowing, swapping and staking on Cantle, credited only from confirmed transactions the server verifies."
-    >
-      <H2>How to earn</H2>
-      <List>
-        <ListItem>
-          <Strong>Deposit:</Strong> 1 point per $ held.
-        </ListItem>
-        <ListItem>
-          <Strong>Borrow:</Strong> 2 points per $ borrowed.
-        </ListItem>
-        <ListItem>
-          <Strong>Swap:</Strong> 0.1 point per $ swapped, up to 1,000 points a
-          day.
-        </ListItem>
-        <ListItem>
-          <Strong>Stake $CANTLE:</Strong> 1 point per $ staked.
-        </ListItem>
-        <ListItem>
-          <Strong>Referrals:</Strong> 10% of the points your referees earn.
-        </ListItem>
-      </List>
-      <H2>Vesting and netting</H2>
-      <P>
-        Lending and staking points stay pending for 7 days and then settle
-        against what you still hold. Supply and debt in the same asset group
-        (stablecoins as one group, SOL and its liquid staking tokens as one
-        group) are netted before points settle, so a loop inside one group does
-        not multiply points.
-      </P>
-      <Callout>
-        Points are not a claim on $CANTLE or any other token, and no conversion
-        is published.
-      </Callout>
     </DocsArticle>
   )
 }

@@ -13,7 +13,7 @@ export interface FaqItem {
 export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     q: "What is Cantle?",
-    a: "A non-custodial Solana lending app. You lend and borrow on Kamino and Jupiter Lend, swap through Jupiter, earn points, and stake $CANTLE, from one screen. Cantle writes no smart contracts.",
+    a: "A non-custodial Solana lending app. You lend and borrow on Kamino and Jupiter Lend, swap through Jupiter, and stake $CANTLE, from one screen. Cantle writes no smart contracts.",
   },
   {
     q: "Does Cantle hold my funds or move my position?",
@@ -39,12 +39,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     q: "Is there a Cantle token?",
-    a: "Yes. $CANTLE (fixed supply 1,000,000,000) launches 4 November 2026 on a Meteora DAMM v2 pool: no presale, no private round, a 2% pool fee. The team holds 5%, vested over 6 months with no cliff. Weekly buybacks from fee revenue are half burned and half paid to stakers. Not investment advice. No promise of returns.",
+    a: "Yes. $CANTLE (fixed supply 1,000,000,000) launches 22 December 2026 on a Meteora DAMM v2 pool: no presale, no private round, a 2% pool fee. The team holds 5%, vested over 6 months with no cliff. Weekly buybacks from fee revenue are half burned and half paid to stakers. Not investment advice. No promise of returns.",
     link: { href: "/docs/token", label: "Token" },
-  },
-  {
-    q: "How do points work?",
-    a: "Points come only from confirmed Cantle transactions the server verifies on chain. Lending and staking points vest for 7 days against what you still hold. Points do not convert into $CANTLE.",
-    link: { href: "/rewards", label: "See Rewards" },
   },
 ]

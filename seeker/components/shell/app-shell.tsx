@@ -1,4 +1,3 @@
-import { RefCapture } from "@/components/rewards/ref-capture"
 import { SiteNav } from "@/components/shell/site-nav"
 import { StatusFooter } from "@/components/shell/status-footer"
 
@@ -20,7 +19,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <StatusFooter />
-      <RefCapture />
     </div>
   )
 }

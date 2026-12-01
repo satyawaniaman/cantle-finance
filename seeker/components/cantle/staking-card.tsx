@@ -16,7 +16,6 @@ import { useBalances } from "@/hooks/use-balances"
 import { stakingQueryKey, useStakeBuild, useStaking } from "@/hooks/use-staking"
 import { useTerms } from "@/hooks/use-terms"
 import { formatPercent, formatTokenAmount } from "@/lib/format"
-import { claimAll } from "@/lib/points/claim-client"
 import { useSignAndSend } from "@/lib/privy/sign"
 import { useActiveSolanaWallet } from "@/lib/privy/wallet"
 
@@ -75,7 +74,7 @@ export function StakingCard() {
     setStatus(null)
     try {
       const { txs } = await build.mutateAsync(input)
-      const sigs = await signAndSend(
+      await signAndSend(
         txs.map((t) => ({
           transaction: t.transaction,
           window: {
@@ -84,7 +83,6 @@ export function StakingCard() {
           },
         }))
       )
-      claimAll(owner, sigs)
       setStatus("Confirmed.")
       setText("")
       await queryClient.invalidateQueries({ queryKey: stakingQueryKey(owner) })

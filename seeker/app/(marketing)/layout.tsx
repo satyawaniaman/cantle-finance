@@ -11,7 +11,7 @@ import type { Metadata } from "next"
 // own title, description and `alternates.canonical`.
 export const metadata: Metadata = {
   description:
-    "Cantle docs, blog and legal: how lending, borrowing, swaps, rewards and $CANTLE work, and the risks.",
+    "Cantle docs, blog and legal: how lending, borrowing, swaps and $CANTLE work, and the risks.",
 }
 
 export default function MarketingLayout({
