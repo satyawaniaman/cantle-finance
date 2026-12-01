@@ -22,7 +22,9 @@
     "buyback:build": "bun --conditions=react-server scripts/buyback.mts",
     "referrer:withdraw:build": "bun --conditions=react-server scripts/kamino-withdraw-referrer-fees.mts",
     "referrer:init:build": "bun --conditions=react-server scripts/kamino-referrer-init.mts",
-    "migrate:points": "bun scripts/migrate-points.mts"
+    "migrate:points": "bun scripts/migrate-points.mts",
+    "stocks:sync": "bun scripts/stocks-registry-sync.mts",
+    "check:stocks": "bun scripts/stocks-registry-check.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
