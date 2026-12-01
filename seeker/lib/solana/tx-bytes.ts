@@ -79,3 +79,28 @@ export function assertFeePayer(bytes: Uint8Array, expected: string): void {
     )
   }
 }
+
+/** Required signer addresses: the first `numRequiredSignatures` static keys. */
+export function requiredSigners(bytes: Uint8Array): string[] {
+  const { message } = deserialize(bytes)
+  return message.staticAccountKeys
+    .slice(0, message.header.numRequiredSignatures)
+    .map((key) => key.toBase58())
+}
+
+/**
+ * Throws if `expected` is not one of the transaction's required signers.
+ * Managed RFQ transactions can be gasless, so their fee payer may be a market
+ * maker or Jupiter gas wallet; for that path the invariant is user-as-signer,
+ * not user-as-fee-payer.
+ */
+export function assertRequiredSigner(
+  bytes: Uint8Array,
+  expected: string
+): void {
+  if (!requiredSigners(bytes).includes(expected)) {
+    throw new Error(
+      `Transaction does not require a signature from the active wallet ${expected}.`
+    )
+  }
+}

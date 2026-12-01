@@ -144,6 +144,7 @@ export function quoteToDto(
       fee && fee.feeBps > 0
         ? { bps: fee.feeBps, amountAtomic: fee.amount, mint: feeMint }
         : null,
+    venueFee: null,
     swapUsdValue: num(q.swapUsdValue),
     contextSlot: q.contextSlot ?? 0,
   }

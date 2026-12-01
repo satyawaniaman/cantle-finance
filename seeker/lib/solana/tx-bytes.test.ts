@@ -10,6 +10,7 @@ import {
 import { web3ComputeBudgetIxs } from "@/lib/solana/compute-budget"
 import {
   assertFeePayer,
+  assertRequiredSigner,
   base64ToBytes,
   bytesToBase64,
   inspectWireTx,
@@ -75,6 +76,22 @@ describe("assertFeePayer", () => {
       assertFeePayer(bytes, payer.publicKey.toBase58())
     ).not.toThrow()
     expect(() => assertFeePayer(bytes, other.toBase58())).toThrow()
+  })
+})
+
+describe("assertRequiredSigner", () => {
+  it("passes when the wallet is a required signer even if fee payer checks differ", () => {
+    const bytes = buildV0Tx()
+    expect(() =>
+      assertRequiredSigner(bytes, payer.publicKey.toBase58())
+    ).not.toThrow()
+  })
+
+  it("throws when the wallet is not a required signer", () => {
+    const bytes = buildV0Tx()
+    expect(() => assertRequiredSigner(bytes, other.toBase58())).toThrow(
+      /does not require a signature/
+    )
   })
 })
 

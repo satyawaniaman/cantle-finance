@@ -16,11 +16,13 @@ import {
 } from "@/lib/errors/messages"
 import {
   swapBuildResponseSchema,
+  swapExecuteResponseSchema,
   swapQuoteDtoSchema,
+  type SwapExecutionDto,
+  type SwapExecuteResponseDto,
   type SwapPreviewDto,
   type SwapQuoteDto,
 } from "@/lib/swap/schema"
-import type { BuiltTransaction } from "@/lib/solana/send-confirm"
 
 const errorSchema = z.object({
   error: z.string(),
@@ -87,7 +89,7 @@ export function useSwapQuote(p: SwapParams | null) {
 }
 
 export interface SwapBuild {
-  txs: BuiltTransaction[]
+  execution: SwapExecutionDto
   preview: SwapPreviewDto
   builtAt: number
 }
@@ -118,7 +120,11 @@ async function postSwapBuild(
   }
   if (!res.ok) throw await toError(res)
   const body = swapBuildResponseSchema.parse(await res.json())
-  return { txs: body.txs, preview: body.preview, builtAt: Date.now() }
+  return {
+    execution: body.execution,
+    preview: body.preview,
+    builtAt: Date.now(),
+  }
 }
 
 export function useSwapBuild() {
@@ -127,4 +133,50 @@ export function useSwapBuild() {
     LendBuildError | Error,
     SwapParams & { owner: string }
   >({ mutationFn: postSwapBuild, retry: false })
+}
+
+export interface SwapExecuteParams {
+  owner: string
+  inputMint: string
+  outputMint: string
+  signedTransaction: string
+  requestId: string
+  proof: string
+}
+
+async function postSwapExecute(
+  p: SwapExecuteParams
+): Promise<SwapExecuteResponseDto> {
+  let res: Response
+  try {
+    res = await fetch("/api/swap/execute", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...analyticsHeaders() },
+      body: JSON.stringify({
+        owner: p.owner,
+        inputMint: p.inputMint,
+        outputMint: p.outputMint,
+        signedTransaction: p.signedTransaction,
+        requestId: p.requestId,
+        proof: p.proof,
+        termsVersion: TERMS_VERSION,
+      }),
+    })
+  } catch {
+    throw new LendBuildError({
+      code: "network",
+      status: 0,
+      message: "Cantle could not be reached. Check your connection and retry.",
+    })
+  }
+  if (!res.ok) throw await toError(res)
+  return swapExecuteResponseSchema.parse(await res.json())
+}
+
+export function useSwapExecute() {
+  return useMutation<
+    SwapExecuteResponseDto,
+    LendBuildError | Error,
+    SwapExecuteParams
+  >({ mutationFn: postSwapExecute, retry: false })
 }

@@ -5,7 +5,7 @@ import { atomicToNumber } from "@/lib/borrow/limit"
 import { formatPercent, formatTokenAmount } from "@/lib/format"
 import type { FeeLineDto } from "@/lib/markets/dto"
 import type { SwapQuoteDto } from "@/lib/swap/schema"
-import type { SwapToken } from "@/lib/swap/tokens"
+import { swapTokenByMint, type SwapToken } from "@/lib/swap/tokens"
 
 // Swap preview lines (design §13.3): rate, minimum received, price impact
 // (warned above 1%), route, then each fee on its own line. Before review the
@@ -82,22 +82,36 @@ export function SwapPreview({
   const minOut = atomicToNumber(BigInt(quote.minOutAtomic), output.decimals)
   const rate = inAmount > 0 ? outAmount / inAmount : 0
   const impactHigh = quote.priceImpactPct > 1
-  const shownLines: FeeLineDto[] =
-    lines ??
-    (quote.platformFee
-      ? [
-          {
-            kind: "cantle_swap",
-            label: `Cantle swap fee (${(quote.platformFee.bps / 100).toFixed(2)}%)`,
-            amountAtomic: quote.platformFee.amountAtomic,
-            mint: quote.platformFee.mint,
-            decimals: output.decimals,
-            bps: quote.platformFee.bps,
-          },
-        ]
-      : [])
+  const preReviewLines: FeeLineDto[] = []
+  if (quote.platformFee) {
+    preReviewLines.push({
+      kind: "cantle_swap",
+      label: `Cantle swap fee (${(quote.platformFee.bps / 100).toFixed(2)}%)`,
+      amountAtomic: quote.platformFee.amountAtomic,
+      mint: quote.platformFee.mint,
+      decimals: output.decimals,
+      bps: quote.platformFee.bps,
+    })
+  }
+  if (quote.venueFee) {
+    preReviewLines.push({
+      kind: "venue",
+      label: `Jupiter swap fee (${(quote.venueFee.bps / 100).toFixed(2)}%)`,
+      amountAtomic: quote.venueFee.amountAtomic,
+      mint: quote.venueFee.mint,
+      decimals: quote.venueFee.decimals,
+      bps: quote.venueFee.bps,
+    })
+  }
+  const shownLines: FeeLineDto[] = lines ?? preReviewLines
   const symbolFor = (mint: string | null) =>
-    mint === null ? "SOL" : mint === output.mint ? output.symbol : input.symbol
+    mint === null
+      ? "SOL"
+      : mint === output.mint
+        ? output.symbol
+        : mint === input.mint
+          ? input.symbol
+          : (swapTokenByMint(mint)?.symbol ?? "tokens")
 
   return (
     <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm">

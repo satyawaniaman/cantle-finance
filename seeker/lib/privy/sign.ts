@@ -23,7 +23,12 @@ import {
   SolanaSendError,
   type ConfirmWindow,
 } from "@/lib/solana/send-confirm"
-import { assertFeePayer, toTxBytes, type TxInput } from "@/lib/solana/tx-bytes"
+import {
+  assertFeePayer,
+  assertRequiredSigner,
+  toTxBytes,
+  type TxInput,
+} from "@/lib/solana/tx-bytes"
 
 export type { TxInput }
 
@@ -92,6 +97,56 @@ export function useSignReferralMessage(): (message: string) => Promise<string> {
       return btoa(binary)
     },
     [signMessage, active]
+  )
+}
+
+export type SignOnly = (
+  transaction: TxInput,
+  meta?: SignAndSendMeta
+) => Promise<Uint8Array>
+
+/**
+ * Signs without broadcasting. This is only for Jupiter Swap V2 managed
+ * orders: the assembled transaction may be gasless, so the invariant is that
+ * the active wallet is a required signer, not necessarily the fee payer. The
+ * caller must return the signed bytes to `/execute`; it must never pass them
+ * to sendAndConfirm.
+ */
+export function useSignOnly(): SignOnly {
+  const { signTransaction } = useSignTransaction()
+  const { active } = useActiveSolanaWallet()
+
+  return useCallback<SignOnly>(
+    async (transaction, meta) => {
+      if (!active) throw new Error("Connect a Solana wallet to continue.")
+      const bytes = toTxBytes(transaction)
+      assertRequiredSigner(bytes, active.address)
+      if (meta?.revenue) {
+        capture("tx_sign_requested", { ...meta.revenue, tx_index: 0 })
+      }
+      try {
+        const { signedTransaction } = await signTransaction({
+          transaction: bytes,
+          wallet: active.wallet,
+          chain: "solana:mainnet",
+        })
+        if (meta?.revenue) {
+          capture("tx_signed", { ...meta.revenue, tx_index: 0 })
+        }
+        return signedTransaction
+      } catch (err) {
+        if (meta?.revenue) {
+          capture("tx_failed", {
+            ...meta.revenue,
+            stage: "sign",
+            failure_kind: signFailureKind(err),
+            message: errorMessage(err),
+          })
+        }
+        throw err
+      }
+    },
+    [signTransaction, active]
   )
 }
 

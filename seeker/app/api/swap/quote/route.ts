@@ -1,23 +1,28 @@
-// GET /api/swap/quote?input=&output=&amount=&slippageBps=: a Jupiter Metis
-// ExactIn quote for display (design §7, §13). Both mints must be in the
-// curated list; an xStock mint is refused for xStock-restricted visitors.
-// The platform fee is quoted only when the treasury ATA of the output mint
-// exists. The build route re-quotes; this quote is never trusted later.
+// GET /api/swap/quote?input=&output=&amount=&slippageBps=: display quote for
+// the exact selected mints. Pool pairs use Metis; RFQ stock pairs use Swap V2
+// `/order` without a taker (quote only, no transaction assembly).
 import { NextResponse } from "next/server"
 
 import { withServerMetrics } from "@/lib/analytics/server"
 import { withCompliance } from "@/lib/compliance/guard.server"
 import { ApiError } from "@/lib/errors/messages"
 import { logError } from "@/lib/errors/redact"
+import { swapExecutionKind } from "@/lib/swap/execution.server"
+import { swapFeeAccount } from "@/lib/swap/fee.server"
 import { quoteToDto } from "@/lib/swap/metis"
 import { metisQuote } from "@/lib/swap/metis.server"
-import { swapFeeAccount } from "@/lib/swap/fee.server"
+import { rfqOrderToQuote } from "@/lib/swap/rfq"
+import { fetchSwapV2Order } from "@/lib/swap/rfq.server"
 import { swapQuoteQuery } from "@/lib/swap/schema"
 import { swapTokenByMint } from "@/lib/swap/tokens"
 
 export const dynamic = "force-dynamic"
 
 const ROUTE = "api/swap/quote"
+
+function decimalsForMint(mint: string): number | null {
+  return swapTokenByMint(mint)?.decimals ?? null
+}
 
 async function handler(req: Request): Promise<Response> {
   const p = new URL(req.url).searchParams
@@ -31,7 +36,20 @@ async function handler(req: Request): Promise<Response> {
   const input = swapTokenByMint(query.data.input)
   const output = swapTokenByMint(query.data.output)
   if (!input || !output) throw new ApiError("invalid_request", 400)
+
   try {
+    if ((await swapExecutionKind({ input, output })) === "rfq") {
+      const order = await fetchSwapV2Order({
+        inputMint: input.mint,
+        outputMint: output.mint,
+        amountAtomic: BigInt(query.data.amount),
+        slippageBps: query.data.slippageBps,
+      })
+      return NextResponse.json(rfqOrderToQuote(order, decimalsForMint), {
+        headers: { "cache-control": "no-store" },
+      })
+    }
+
     const feeToken = output.stock && !input.stock ? input : output
     const { feeBps } = await swapFeeAccount(input, output)
     const quote = await metisQuote({

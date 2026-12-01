@@ -20,14 +20,21 @@ import { TokenSelect } from "@/components/swap/token-select"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { balancesQueryKey, useBalances } from "@/hooks/use-balances"
-import { useSwapBuild, useSwapQuote, type SwapBuild } from "@/hooks/use-swap"
+import {
+  useSwapBuild,
+  useSwapExecute,
+  useSwapQuote,
+  type SwapBuild,
+} from "@/hooks/use-swap"
 import { useTerms } from "@/hooks/use-terms"
 import { capture } from "@/lib/analytics/client"
 import type { BorrowRevenueProps } from "@/lib/analytics/events"
-import { useSignAndSend } from "@/lib/privy/sign"
+import { useSignAndSend, useSignOnly } from "@/lib/privy/sign"
 import { useActiveSolanaWallet } from "@/lib/privy/wallet"
 import { SOLSCAN_TX_BASE } from "@/lib/solana/constants"
+import { rfqExpiryMs } from "@/lib/swap/rfq"
 import { visibleSwapTokens, WSOL_MINT, type SwapToken } from "@/lib/swap/tokens"
+import { bytesToBase64 } from "@/lib/solana/tx-bytes"
 
 // The swap card (design §13.3): Save's "In" / "Out" panels with a flip
 // button, a labelled amount with balance and Max, a token picker, slippage,
@@ -110,6 +117,8 @@ export function SwapCard({
   const terms = useTerms()
   const build = useSwapBuild()
   const signAndSend = useSignAndSend()
+  const signOnly = useSignOnly()
+  const execute = useSwapExecute()
   const queryClient = useQueryClient()
 
   const amountAtomic = parseAmountAtomic(text, input.decimals)
@@ -190,7 +199,10 @@ export function SwapCard({
       const result = await build.mutateAsync({ ...params, owner })
       capture("tx_built", {
         ...rev,
-        tx_count: result.txs.length,
+        tx_count:
+          result.execution.kind === "broadcast"
+            ? result.execution.txs.length
+            : 1,
         bytes: result.preview.txBytes.reduce((a, b) => a + b, 0),
         duration_ms: now() - startedAt,
       })
@@ -222,24 +234,81 @@ export function SwapCard({
   async function sign() {
     if (!owner) return
     let current = built
-    if (!current || now() - current.builtAt > STALE_MS) {
+    const expiry =
+      current?.execution.kind === "managed"
+        ? rfqExpiryMs(current.execution.order.expireAt)
+        : null
+    const expired = expiry !== null && expiry - now() < 2_000
+    if (!current || now() - current.builtAt > STALE_MS || expired) {
       current = await runBuild()
       if (!current) return
     }
     setSending(true)
     setError(null)
     try {
-      const [sig] = await signAndSend(
-        current.txs.map((t) => ({
-          transaction: t.transaction,
-          window: {
-            blockhash: t.blockhash,
-            lastValidBlockHeight: t.lastValidBlockHeight,
-          },
-        })),
-        { revenue: revenue() }
-      )
-      setSignature(sig ?? null)
+      const rev = revenue()
+      let sig: string | null = null
+      if (current.execution.kind === "broadcast") {
+        const [signature] = await signAndSend(
+          current.execution.txs.map((t) => ({
+            transaction: t.transaction,
+            window: {
+              blockhash: t.blockhash,
+              lastValidBlockHeight: t.lastValidBlockHeight,
+            },
+          })),
+          { revenue: rev }
+        )
+        sig = signature ?? null
+      } else {
+        const expiredCodes = new Set([-1, -1004, -1005, -2003])
+        let lastMessage = "The swap could not be executed."
+        let completed = false
+        for (let attempt = 0; attempt < 2 && !completed; attempt++) {
+          if (attempt > 0) {
+            const rebuilt = await runBuild()
+            if (!rebuilt || rebuilt.execution.kind !== "managed") break
+            current = rebuilt
+          }
+          if (current.execution.kind !== "managed") break
+          const managed = current.execution
+          const startedAt = now()
+          const signed = await signOnly(managed.order.transaction, {
+            revenue: rev,
+          })
+          const result = await execute.mutateAsync({
+            owner,
+            inputMint: current.preview.inputMint,
+            outputMint: current.preview.outputMint,
+            signedTransaction: bytesToBase64(signed),
+            requestId: managed.order.requestId,
+            proof: managed.order.proof,
+          })
+          if (result.status === "Success" && result.signature) {
+            sig = result.signature
+            completed = true
+            capture("tx_confirmed", {
+              ...rev,
+              tx_index: 0,
+              signature: result.signature,
+              duration_ms: now() - startedAt,
+            })
+            break
+          }
+          lastMessage = result.error ?? lastMessage
+          if (!expiredCodes.has(result.code) || attempt === 1) break
+        }
+        if (!completed) {
+          capture("tx_failed", {
+            ...rev,
+            stage: "confirm",
+            failure_kind: "managed_execution_failed",
+            message: lastMessage,
+          })
+          throw new Error(lastMessage)
+        }
+      }
+      setSignature(sig)
       setBuilt(null)
       setText("")
       await queryClient.invalidateQueries({

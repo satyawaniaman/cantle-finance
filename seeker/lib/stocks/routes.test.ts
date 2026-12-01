@@ -31,12 +31,14 @@ function work(index: number, shares: bigint, out = 0n) {
       lending: [],
       executable: true,
     },
+    executionKind: "pool" as const,
     status: "ok" as const,
     outAmount: out,
     sharesOut: shares,
     priceImpactPct: 0,
     routeLabel: "x",
     quotedAt: "now",
+    venueFee: null,
     reasons: [],
   }
 }

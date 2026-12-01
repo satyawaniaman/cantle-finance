@@ -5,9 +5,9 @@
 import { z } from "zod"
 
 import { atomicString, base58Address } from "@/lib/markets/dto"
-import { routeLabel, type MetisQuote } from "@/lib/swap/metis"
 import { executableVariants, assetByTicker } from "@/lib/stocks/registry"
 import { atomicToShares, rankBySharesOut } from "@/lib/stocks/shares"
+import { feeAtomicForBps } from "@/lib/swap/rfq"
 import type { TokenVariant } from "@/lib/stocks/types"
 
 export const stockRoutesQuerySchema = z.object({
@@ -39,6 +39,13 @@ export const stockRouteRowSchema = z.object({
       mint: base58Address,
     })
     .nullable(),
+  venueFee: z
+    .object({
+      bps: z.number(),
+      amountAtomic: atomicString,
+      mint: base58Address,
+    })
+    .nullable(),
   quotedAt: z.string().nullable(),
   reasons: z.array(z.string()),
 })
@@ -61,6 +68,20 @@ export interface RouteQuoteInput {
   slippageBps: number
   platformFeeBps: number
   maxAccounts?: number
+  executionKind?: "pool" | "rfq"
+}
+
+/** The small structural subset shared by Metis `/quote` and Swap V2 `/order`. */
+export interface RouteComparisonQuote {
+  inAmount?: string
+  outAmount: string
+  priceImpactPct?: string | number
+  priceImpact?: number
+  routePlan?: readonly {
+    swapInfo: { label?: string | undefined }
+  }[]
+  feeBps?: number | null
+  feeMint?: string | null
 }
 
 export interface RouteMintState {
@@ -70,7 +91,8 @@ export interface RouteMintState {
 }
 
 export interface StockRouteDeps {
-  quote(input: RouteQuoteInput): Promise<MetisQuote>
+  quote(input: RouteQuoteInput): Promise<RouteComparisonQuote>
+  executionKind?(variant: TokenVariant): Promise<"pool" | "rfq" | null>
   readShareStates(
     mints: readonly string[]
   ): Promise<{ byMint: ReadonlyMap<string, RouteMintState> }>
@@ -79,19 +101,23 @@ export interface StockRouteDeps {
 
 interface RowWork {
   variant: TokenVariant
+  executionKind: "pool" | "rfq"
   status: "ok" | "no_route"
   outAmount: bigint | null
   sharesOut: bigint | null
   priceImpactPct: number | null
   routeLabel: string | null
   quotedAt: string | null
+  venueFee: { bps: number; amountAtomic: string; mint: string } | null
   reasons: string[]
 }
 
 const QUOTE_TIMEOUT_MS = 8_000
 const QUOTE_CONCURRENCY = 4
 
-function numberOrNull(value: string | number): number | null {
+function numberOrNull(
+  value: string | number | null | undefined
+): number | null {
   const n = typeof value === "number" ? value : Number(value)
   return Number.isFinite(n) ? n : null
 }
@@ -131,6 +157,42 @@ async function mapLimited<T, U>(
   return out
 }
 
+function comparisonRouteLabel(quote: RouteComparisonQuote): string {
+  const labels = [
+    ...new Set(
+      (quote.routePlan ?? [])
+        .map((step) => step.swapInfo.label)
+        .filter((label): label is string => !!label)
+    ),
+  ]
+  return labels.length > 0 ? labels.join(" → ") : "Jupiter"
+}
+
+function comparisonPriceImpact(quote: RouteComparisonQuote): number {
+  if (
+    typeof quote.priceImpact === "number" &&
+    Number.isFinite(quote.priceImpact)
+  )
+    return quote.priceImpact
+  return (numberOrNull(quote.priceImpactPct) ?? 0) * 100
+}
+
+function comparisonVenueFee(
+  quote: RouteComparisonQuote,
+  direction: "buy" | "sell",
+  inputAtomic: bigint
+): { bps: number; amountAtomic: string; mint: string } | null {
+  const bps = quote.feeBps ?? 0
+  const mint = quote.feeMint ?? null
+  if (!mint || bps <= 0) return null
+  const base = direction === "buy" ? inputAtomic : BigInt(quote.outAmount)
+  return {
+    bps,
+    amountAtomic: feeAtomicForBps(base, bps).toString(),
+    mint,
+  }
+}
+
 function feeAmount(
   direction: "buy" | "sell",
   inputAtomic: bigint,
@@ -165,9 +227,10 @@ function workToDto(
     priceImpactPct: work.priceImpactPct,
     routeLabel: work.routeLabel,
     platformFee:
-      work.status === "ok" && feeBps > 0
+      work.status === "ok" && work.executionKind === "pool" && feeBps > 0
         ? { bps: feeBps, amountAtomic: fee.toString(), mint: feeMint }
         : null,
+    venueFee: work.venueFee,
     quotedAt: work.quotedAt,
     reasons: work.reasons,
   }
@@ -233,14 +296,19 @@ export async function compareStockRoutes(args: {
     QUOTE_CONCURRENCY,
     async (variant) => {
       const state = shareStates.byMint.get(variant.address)
+      const executionKind =
+        (await args.deps.executionKind?.(variant)) ??
+        (variant.issuer === "ondo" ? "rfq" : "pool")
       const base: RowWork = {
         variant,
+        executionKind,
         status: "no_route",
         outAmount: null,
         sharesOut: null,
         priceImpactPct: null,
         routeLabel: null,
         quotedAt: null,
+        venueFee: null,
         reasons: [],
       }
       if (!state?.usable || state.paused) {
@@ -258,6 +326,7 @@ export async function compareStockRoutes(args: {
             amountAtomic: args.amountAtomic,
             slippageBps: args.slippageBps,
             platformFeeBps: args.platformFeeBps,
+            executionKind,
           })
         )
         const outAmount = BigInt(quote.outAmount)
@@ -273,8 +342,12 @@ export async function compareStockRoutes(args: {
                   state.multiplierScaled
                 )
               : null,
-          priceImpactPct: (numberOrNull(quote.priceImpactPct) ?? 0) * 100,
-          routeLabel: routeLabel(quote),
+          priceImpactPct: comparisonPriceImpact(quote),
+          routeLabel: comparisonRouteLabel(quote),
+          venueFee:
+            executionKind === "rfq"
+              ? comparisonVenueFee(quote, args.direction, args.amountAtomic)
+              : null,
           quotedAt: new Date(now()).toISOString(),
         }
       } catch {

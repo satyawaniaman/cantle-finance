@@ -14,8 +14,12 @@ import {
   compareStockRoutes,
   stockRoutesQuerySchema,
 } from "@/lib/stocks/routes.server"
-import { readStockMintShareStates } from "@/lib/stocks/snapshot.server"
+import {
+  readStockAssetSnapshot,
+  readStockMintShareStates,
+} from "@/lib/stocks/snapshot.server"
 import { metisQuote } from "@/lib/swap/metis.server"
+import { fetchSwapV2Order } from "@/lib/swap/rfq.server"
 import { swapTokenByMint } from "@/lib/swap/tokens"
 
 export const dynamic = "force-dynamic"
@@ -45,6 +49,13 @@ async function handler(req: Request): Promise<Response> {
       tokenProgramId(cash.tokenProgram)
     )
     const platformFeeBps = feeAccount ? fees.swapFeeBps : 0
+    const snapshot = await readStockAssetSnapshot(query.data.ticker)
+    const kindByVariant = new Map(
+      (snapshot?.asset.variants ?? []).map((variant) => [
+        variant.variantId,
+        variant.executionKind,
+      ])
+    )
     const routes = await compareStockRoutes({
       ticker: query.data.ticker,
       cashMint: cash.mint,
@@ -53,7 +64,18 @@ async function handler(req: Request): Promise<Response> {
       slippageBps: query.data.slippageBps,
       platformFeeBps,
       deps: {
-        quote: metisQuote,
+        quote: (input) =>
+          input.executionKind === "rfq"
+            ? fetchSwapV2Order({
+                inputMint: input.inputMint,
+                outputMint: input.outputMint,
+                amountAtomic: input.amountAtomic,
+                slippageBps: input.slippageBps,
+              })
+            : metisQuote(input),
+        executionKind: async (variant) =>
+          kindByVariant.get(variant.id) ??
+          (variant.issuer === "ondo" ? "rfq" : "pool"),
         readShareStates: (mints) => readStockMintShareStates(mints, connection),
       },
     })

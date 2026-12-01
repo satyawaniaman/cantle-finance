@@ -136,12 +136,18 @@ inside that composed-transaction path.
   exception to `solana-tx-rules.md`. RFQ fills are firm quotes
   (`slippageBps: 0`) and may be gasless. The build path follows the
   blockhash, priority-fee, size, and confirmation rules in full. Sanctions
-  screening, fee-payer assertion, user signature, and fee disclosure still
-  apply to both paths.
-- **Meta-path fees are unverified until Wave 1.** `referralAccount` +
-  `referralFee` mechanics, including whether the locked input-mint fee design
-  can be honoured, must be verified before any Cantle fee line is shown on
-  an RFQ-routed stock trade.
+  screening, user-as-required-signer assertion, user signature, and fee
+  disclosure still apply to both paths; ordinary composed transactions also
+  keep the stricter user-as-fee-payer assertion.
+- **Meta-path fees.** Jupiter's verified Swap V2 referral mechanics require
+  a referral-program account, `referralFee` between 50 and 255 bps, a
+  referral token account for Jupiter's chosen fee mint, and give Jupiter a
+  20% share of the integrator fee. That cannot represent Cantle's configured
+  20 bps swap fee, so RFQ/meta stock trades currently charge **no Cantle
+  platform fee**. Jupiter's own total order fee (`feeBps`/`feeMint`,
+  including any gasless-support recoup) is recomputed in that mint and shown
+  as a venue-fee line. Pool/build-path stock trades keep the locked Cantle
+  fee rule: buys in the input mint, sells in the output mint.
 - **Route comparison is by real shares.** Best-shares auto-select compares
   variants across both pipelines after price impact and fees; the UI never
   exposes which pipeline a route uses.
