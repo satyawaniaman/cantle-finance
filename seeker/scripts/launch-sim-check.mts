@@ -10,10 +10,12 @@
 // scenario with no suitable wallet after 20 candidates is SKIPPED with the
 // reason. The run exits non-zero when any scenario FAILED.
 //
-// Per scenario: compute-budget ixs at index 0 and 1, every tx ≤ 1232
-// bytes, unitsConsumed ≤ 90% of the CU limit, the Cantle fee transfer
-// exactly once with the expected amount in the borrow tx, fee payer =
-// owner. The fee destination is a stand-in for the treasury ATA (an
+// Per broadcast scenario: compute-budget ixs at index 0 and 1, every tx ≤
+// 1232 bytes, unitsConsumed ≤ 90% of the CU limit, the Cantle fee transfer
+// exactly once with the expected amount where a fee is charged, fee payer =
+// owner. RFQ managed orders are shape-checked instead: Jupiter assembles the
+// transaction and managed execution cannot be fully simulated locally before
+// maker execution. The fee destination is a stand-in for the treasury ATA (an
 // existing token account of the fee mint: the Kamino reserve's supply
 // vault, or the Jupiter liquidity authority's USDC account), because the
 // simulation never depends on CANTLE_TREASURY.
@@ -38,6 +40,7 @@ import {
 
 import { createRpcMeter } from "@/lib/analytics/rpc-meter"
 import { healthFactorBps, toHealthLegs } from "@/lib/borrow/health"
+import { ApiError } from "@/lib/errors/messages"
 import { redactSecrets, registerSecretStrings } from "@/lib/errors/redact"
 import { softBase58 } from "@/lib/fees/env-parse"
 import { mintFeeBlockers } from "@/lib/fees/mint-extensions"
@@ -88,8 +91,16 @@ import {
 } from "@/lib/solana/constants"
 import { clampPriorityFee } from "@/lib/solana/priority-fee"
 import type { BuiltTransaction } from "@/lib/solana/send-confirm"
-import { base64ToBytes, MAX_TX_BYTES } from "@/lib/solana/tx-bytes"
+import {
+  assertRequiredSigner,
+  base64ToBytes,
+  MAX_TX_BYTES,
+} from "@/lib/solana/tx-bytes"
+import { variantsFor } from "@/lib/stocks/registry"
+import type { TokenVariant } from "@/lib/stocks/types"
 import { buildSwapTx } from "@/lib/swap/metis.server"
+import { rfqVenueFee } from "@/lib/swap/rfq"
+import { fetchSwapV2Order } from "@/lib/swap/rfq.server"
 import { swapTokens } from "@/lib/swap/tokens"
 
 import { check, finish } from "./lib/check.mjs"
@@ -145,7 +156,7 @@ const ENV_REFERRER =
     "NEXT_PUBLIC_KAMINO_REFERRER"
   ) ?? null
 
-type Status = "PASS" | "SKIPPED" | "FAILED"
+type Status = "PASS" | "SKIPPED" | "FAILED" | "NO_ROUTE"
 interface Row {
   scenario: string
   status: Status
@@ -448,16 +459,58 @@ async function decodeTx(
 }
 
 async function simulate(
-  tx: BuiltTransaction
-): Promise<{ ok: boolean; units: number | null; error: string | null }> {
+  tx: BuiltTransaction,
+  fee: FeeExpectation | null = null
+): Promise<{
+  ok: boolean
+  units: number | null
+  error: string | null
+  feeTransfers: number
+}> {
   const vtx = VersionedTransaction.deserialize(base64ToBytes(tx.transaction))
   const sim = await withRetry(() =>
     connection.simulateTransaction(vtx, {
       sigVerify: false,
       replaceRecentBlockhash: true,
       commitment: "processed",
+      innerInstructions: true,
     })
   )
+  let feeTransfers = 0
+  if (fee) {
+    for (const group of sim.value.innerInstructions ?? []) {
+      for (const ix of group.instructions) {
+        const program = String(ix.programId)
+        if (program !== TOKEN_PROGRAM_ID && program !== TOKEN_2022_PROGRAM_ID)
+          continue
+        if ("parsed" in ix) {
+          const type = ix.parsed?.type
+          const info = ix.parsed?.info
+          const amount = info?.tokenAmount?.amount ?? info?.amount
+          if (
+            (type === "transfer" || type === "transferChecked") &&
+            info?.destination === fee.destination &&
+            typeof amount === "string" &&
+            BigInt(amount) > 0n
+          ) {
+            feeTransfers++
+          }
+          continue
+        }
+        const data = bs58.decode(ix.data)
+        const account = (n: number) =>
+          ix.accounts[n] ? String(ix.accounts[n]) : null
+        if (data[0] === 3 && data.length === 9) {
+          const amount = Buffer.from(data).readBigUInt64LE(1)
+          if (account(1) === fee.destination && amount > 0n) feeTransfers++
+        }
+        if (data[0] === 12 && data.length === 10) {
+          const amount = Buffer.from(data).readBigUInt64LE(1)
+          if (account(2) === fee.destination && amount > 0n) feeTransfers++
+        }
+      }
+    }
+  }
   const logs = sim.value.logs ?? []
   const failing = logs.find((l) => /(error|failed|insufficient)/i.test(l))
   return {
@@ -467,6 +520,7 @@ async function simulate(
       sim.value.err === null
         ? null
         : redactSecrets(failing ?? JSON.stringify(sim.value.err)).slice(0, 200),
+    feeTransfers,
   }
 }
 
@@ -474,7 +528,12 @@ interface Verdict {
   ok: boolean
   problems: string[]
   decoded: DecodedTx[]
-  sim: { ok: boolean; units: number | null; error: string | null }
+  sim: {
+    ok: boolean
+    units: number | null
+    error: string | null
+    feeTransfers: number
+  }
 }
 
 /** Shape checks on every tx plus a simulation of txs[0]. */
@@ -494,11 +553,15 @@ async function verify(
     if (!d.cbFirst) problems.push(`tx${i} compute-budget ixs not at 0/1`)
     if (d.feePayer !== owner) problems.push(`tx${i} fee payer ${d.feePayer}`)
   })
+  const sim = await simulate(txs[0], fee)
   if (fee) {
-    const total = decoded.reduce((a, d) => a + d.feeCount, 0)
+    const topLevel = decoded.reduce((a, d) => a + d.feeCount, 0)
+    const total = topLevel + sim.feeTransfers
     const last = decoded[decoded.length - 1]
-    if (total !== 1 || last.feeCount !== 1) {
-      problems.push(`fee transfer count ${total} (last tx ${last.feeCount})`)
+    if (total !== 1 || (topLevel > 0 && last.feeCount !== 1)) {
+      problems.push(
+        `fee transfer count ${total} (top-level ${topLevel}, inner ${sim.feeTransfers}, last tx ${last.feeCount})`
+      )
     }
     if (opts.feeBeforeClose) {
       if (last.closeIndex < 0) problems.push("no wSOL close found")
@@ -509,7 +572,6 @@ async function verify(
   } else if (decoded.some((d) => d.feeCount > 0)) {
     problems.push("unexpected fee transfer")
   }
-  const sim = await simulate(txs[0])
   const limit = decoded[0].cuLimit
   if (!sim.ok) problems.push(`simulation failed: ${sim.error}`)
   if (
@@ -2237,6 +2299,7 @@ async function swapScenario(
   outputMint: string,
   amountAtomic: bigint,
   feeAccount: string,
+  feeMint: string,
   skip: string
 ) {
   if (owners.length === 0) {
@@ -2266,9 +2329,21 @@ async function swapScenario(
           priority,
         })
       )
-      const v = await verify([built.tx], owner, null)
       const pf = built.quote.platformFee
-      if (!pf || pf.feeBps !== FEE_BPS * 2 || BigInt(pf.amount) <= 0n)
+      const feeValid =
+        !!pf && pf.feeBps === FEE_BPS * 2 && BigInt(pf.amount) > 0n
+      const v = await verify(
+        [built.tx],
+        owner,
+        feeValid && pf
+          ? {
+              mint: feeMint,
+              destination: feeAccount,
+              amountAtomic: BigInt(pf.amount),
+            }
+          : null
+      )
+      if (!feeValid)
         v.problems.push(`platform fee ${JSON.stringify(pf ?? null)}`)
       const g = built.groups
       last = `${owner.slice(0, 6)}… platform fee ${pf?.amount ?? 0} (${pf?.feeBps ?? 0} bps); groups other ${g.other} setup ${g.setup} cleanup ${g.cleanup} luts ${g.luts}${v.problems.length ? `; ${v.problems.join("; ")}` : ""}`
@@ -2318,11 +2393,159 @@ async function swapScenario(
     detail: `no candidate simulated ok; last: ${last}`,
   })
 }
+function requiredStockVariant(ticker: string, issuer: string): TokenVariant {
+  const variant = variantsFor(ticker).find(
+    (v) => v.issuer === issuer && v.executable
+  )
+  if (!variant) throw new Error(`no executable ${issuer} variant for ${ticker}`)
+  return variant
+}
+
+function tokenProgramOf(variant: TokenVariant): string {
+  return variant.tokenProgram === "token-2022"
+    ? TOKEN_2022_PROGRAM_ID
+    : TOKEN_PROGRAM_ID
+}
+
+function centiTokenAmount(variant: TokenVariant): bigint {
+  return 10n ** BigInt(variant.decimals) / 100n
+}
+
+async function stockWallets(
+  variant: TokenVariant,
+  minAtomic: bigint
+): Promise<string[]> {
+  const candidates = [
+    ...new Set([
+      ...(await recentHolders(variant.address, minAtomic)),
+      ...(await safe(
+        `${variant.symbol} largest holders`,
+        () => holders(variant.address, minAtomic),
+        [] as string[]
+      )),
+    ]),
+  ]
+  const funded = await safe(
+    `${variant.symbol} funded wallets`,
+    () => fundedWallets(candidates, MIN_SOL_LAMPORTS),
+    [] as string[]
+  )
+  const balances = await safe(
+    `${variant.symbol} balances`,
+    () => ataBalances(funded, variant.address, tokenProgramOf(variant)),
+    new Map<string, bigint>()
+  )
+  return funded
+    .filter((owner) => (balances.get(owner) ?? 0n) >= minAtomic)
+    .slice(0, MAX_CANDIDATES)
+}
+
+async function rfqScenario(
+  scenario: string,
+  owners: string[],
+  inputMint: string,
+  outputMint: string,
+  amountAtomic: bigint,
+  skip: string
+) {
+  if (owners.length === 0) {
+    record({
+      scenario,
+      status: "SKIPPED",
+      txs: 0,
+      bytes: [],
+      cu: "-",
+      detail: skip,
+    })
+    return
+  }
+  let last = ""
+  for (const owner of owners.slice(0, SIM_ATTEMPTS)) {
+    try {
+      const order = await withRetry(() =>
+        fetchSwapV2Order({
+          inputMint,
+          outputMint,
+          amountAtomic,
+          slippageBps: 100,
+          taker: owner,
+        })
+      )
+      if (!order.transaction) throw new Error("order omitted a transaction")
+      const bytes = base64ToBytes(order.transaction)
+      const problems: string[] = []
+      if (bytes.length > MAX_TX_BYTES)
+        problems.push(`tx ${bytes.length} B > ${MAX_TX_BYTES}`)
+      try {
+        assertRequiredSigner(bytes, owner)
+      } catch (err) {
+        problems.push(errText(err))
+      }
+      if (!order.requestId) problems.push("missing requestId")
+      const venue = rfqVenueFee(order)
+      const sim = await simulate({
+        transaction: order.transaction,
+        blockhash: "",
+        lastValidBlockHeight: 0,
+      }).catch((err) => ({
+        ok: false,
+        units: null,
+        error: errText(err),
+        feeTransfers: 0,
+      }))
+      const simNote = sim.ok
+        ? `best-effort local simulation ok (${sim.units ?? "?"} CU, not authoritative)`
+        : `managed-order local simulation incomplete: ${sim.error ?? "unknown"}`
+      last = `${owner.slice(0, 6)}… Cantle fee 0; venue fee ${venue ? `${venue.amountAtomic}@${venue.bps}bps` : "none"}; gasless=${order.gasless === true}; ${simNote}${problems.length ? `; ${problems.join("; ")}` : ""}`
+      if (problems.length === 0) {
+        record({
+          scenario,
+          status: "PASS",
+          txs: 1,
+          bytes: [bytes.length],
+          cu: sim.units === null ? "managed" : `${sim.units}/managed`,
+          detail: last,
+        })
+        return
+      }
+      record({
+        scenario,
+        status: "FAILED",
+        txs: 1,
+        bytes: [bytes.length],
+        cu: sim.units === null ? "managed" : `${sim.units}/managed`,
+        detail: last,
+      })
+      return
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "no_route") {
+        record({
+          scenario,
+          status: "NO_ROUTE",
+          txs: 0,
+          bytes: [],
+          cu: "-",
+          detail: `${owner.slice(0, 6)}… ${errText(err.extra?.detail ?? err.message)}`,
+        })
+        return
+      }
+      last = `${owner.slice(0, 6)}… ${errText(err)}`
+    }
+  }
+  record({
+    scenario,
+    status: "FAILED",
+    txs: 0,
+    bytes: [],
+    cu: "-",
+    detail: `no candidate produced a valid managed order; last: ${last}`,
+  })
+}
+
 {
-  // Stand-in fee accounts: existing token accounts of the output mint.
+  // Stand-in fee accounts: existing token accounts of the direction-aware fee mint.
   const solVault = (await snapshotOf("kamino-main", mSol)).supplyVault
   const usdcVault = (await snapshotOf("kamino-main", mUsdc)).supplyVault
-  const tslaVault = (await snapshotOf("kamino-xstocks", xTsla)).supplyVault
   const solOwners = await safe(
     "SOL wallets",
     () => fundedWallets([...usdcCandidates, ...tslaCandidates], 100_000_000),
@@ -2335,6 +2558,7 @@ async function swapScenario(
     WSOL_MINT,
     1_000_000n,
     solVault,
+    WSOL_MINT,
     "no wallet with ≥ 2 USDC and SOL"
   )
   await swapScenario(
@@ -2344,16 +2568,91 @@ async function swapScenario(
     USDC_MINT,
     10_000_000n,
     usdcVault,
+    USDC_MINT,
     "no wallet with ≥ 0.1 SOL"
   )
+
   await swapScenario(
     "swap-usdc-tslax",
     usdcWallets,
     USDC_MINT,
     TSLAX_MINT,
     1_000_000n,
-    tslaVault,
+    usdcVault,
+    USDC_MINT,
     "no wallet with ≥ 2 USDC and SOL"
+  )
+
+  const nvdaX = requiredStockVariant("NVDA", "xstocks")
+  const nvdaBackpack = requiredStockVariant("NVDA", "backpack")
+  const nvdaOndo = requiredStockVariant("NVDA", "ondo")
+  const xAmount = centiTokenAmount(nvdaX)
+  const backpackAmount = centiTokenAmount(nvdaBackpack)
+  const ondoAmount = centiTokenAmount(nvdaOndo)
+  const [xStockOwners, backpackOwners, ondoOwners] = [
+    await stockWallets(nvdaX, xAmount),
+    await stockWallets(nvdaBackpack, backpackAmount),
+    await stockWallets(nvdaOndo, ondoAmount),
+  ]
+  console.log(
+    `ℹ stock sell wallets: NVDAx ${xStockOwners.length}, NVDA ${backpackOwners.length}, NVDAon ${ondoOwners.length}`
+  )
+
+  await swapScenario(
+    "stock-buy-xstocks-nvdax",
+    usdcWallets,
+    USDC_MINT,
+    nvdaX.address,
+    1_000_000n,
+    usdcVault,
+    USDC_MINT,
+    "no wallet with ≥ 1 USDC and SOL"
+  )
+  await swapScenario(
+    "stock-sell-xstocks-nvdax",
+    xStockOwners,
+    nvdaX.address,
+    USDC_MINT,
+    xAmount,
+    usdcVault,
+    USDC_MINT,
+    "no funded wallet with enough NVDAx"
+  )
+  await swapScenario(
+    "stock-buy-backpack-nvda",
+    usdcWallets,
+    USDC_MINT,
+    nvdaBackpack.address,
+    1_000_000n,
+    usdcVault,
+    USDC_MINT,
+    "no wallet with ≥ 1 USDC and SOL"
+  )
+  await swapScenario(
+    "stock-sell-backpack-nvda",
+    backpackOwners,
+    nvdaBackpack.address,
+    USDC_MINT,
+    backpackAmount,
+    usdcVault,
+    USDC_MINT,
+    "no funded wallet with enough Backpack NVDA"
+  )
+  await rfqScenario(
+    "stock-buy-ondo-nvdaon",
+    usdcWallets,
+    USDC_MINT,
+    nvdaOndo.address,
+    1_000_000n,
+    "no wallet with ≥ 1 USDC and SOL"
+  )
+  await rfqScenario(
+    "stock-sell-ondo-nvdaon",
+    ondoOwners,
+    nvdaOndo.address,
+    USDC_MINT,
+    ondoAmount,
+    "no funded wallet with enough NVDAon"
   )
 }
 
@@ -2380,9 +2679,9 @@ for (const r of rows) {
     `${r.scenario} | ${r.status} | ${r.txs} | ${r.bytes.join(" + ") || "-"} | ${r.cu} | ${r.detail}`
   )
 }
-const counts = { PASS: 0, SKIPPED: 0, FAILED: 0 }
+const counts = { PASS: 0, SKIPPED: 0, FAILED: 0, NO_ROUTE: 0 }
 for (const r of rows) counts[r.status]++
 console.log(
-  `\nPASS ${counts.PASS} · SKIPPED ${counts.SKIPPED} · FAILED ${counts.FAILED}`
+  `\nPASS ${counts.PASS} · SKIPPED ${counts.SKIPPED} · NO_ROUTE ${counts.NO_ROUTE} · FAILED ${counts.FAILED}`
 )
 finish()

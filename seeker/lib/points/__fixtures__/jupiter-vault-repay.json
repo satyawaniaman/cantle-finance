@@ -1,0 +1,43 @@
+{
+  "scenario": "jupiter-vault-repay",
+  "venue": "jupiter",
+  "market": "jupiter-lend",
+  "vaultId": 77,
+  "legs": [
+    {
+      "action": "repay",
+      "amountAtomic": "500000",
+      "max": false
+    }
+  ],
+  "simulatedTx0": {
+    "ok": true,
+    "unitsConsumed": 113950
+  },
+  "transactions": [
+    {
+      "label": "operate",
+      "bytes": 560,
+      "feePayer": "EeviK3N1nCuumEFhiJTp7xW5aVVS9bMVZigVd7j4kjyw",
+      "programIds": [
+        "ComputeBudget111111111111111111111111111111",
+        "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi"
+      ],
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "02801a0600"
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0310270000000000"
+        },
+        {
+          "programId": "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi",
+          "discriminator": "d96ad06374972a87"
+        }
+      ],
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQADCcrfJxJZDPOrK/4j7Vs6LHIzxQ8VqN9qNDFik7T+siJ2GNpGzxkxB/hXet45yo2D62hEDLxui2jfAkunmcCmn3435tPOF4Hdskkw5nYkNdFwJ+zgEGrU28+Ire4yJ7gYJ75IfcoVdxj7JeuTwkO/nTqojpzjQ4EeQFrsz+7VFuDULjF18llzIJfvPM0q3jHi94+1IN0ZY6zLp3J6ID7K4B6ZxdJoRSPD4fYAc7fwpZaCJpeVMsUJ+IDjL6HEfVY+UQMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAACv4fkyKnodHDZh1nF5HKmzDTIC8eH9aHOnfM3HGPETM1Q6qXQYI3cxkoYzX1vxB/EUJE4P/ZqAw8SO0qer/KPnrdqxs/VeMtlyYzRcCfKGSv4OBOqHK20zDp8cBg8pCyAwYABQKAGgYABgAJAxAnAAAAAAAABycAAQIHBwcSCRMUFQMIBAQFBQoLDA0OFhcPEAcHGBkaGxwdHh8KEREx2WrQY3SXKocAAAAAAAAAAAAAAAAAAAAA4F74/////////////////wEBAwAAAAEBAgGwfhU/bsyli//melLxUS8qnMuaZbNnOVqrzpJ3DKYDDAkCEwcICQpAQTkOAQQFBgsMDUJDTUxOSlA="
+    }
+  ]
+}

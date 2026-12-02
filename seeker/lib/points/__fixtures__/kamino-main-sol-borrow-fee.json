@@ -1,0 +1,82 @@
+{
+  "scenario": "kamino-main-sol-borrow-fee",
+  "venue": "kamino",
+  "market": "kamino-main",
+  "legs": [
+    {
+      "action": "borrow",
+      "reserve": "d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q",
+      "amountAtomic": "10000000",
+      "max": false
+    }
+  ],
+  "simulatedTx0": {
+    "ok": true,
+    "unitsConsumed": 170303
+  },
+  "transactions": [
+    {
+      "label": "borrow",
+      "bytes": 676,
+      "feePayer": "CuBrVJ19UcYz9WBmfNooZv5DwxYGQhUvTFEdj1SmqwY4",
+      "programIds": [
+        "ComputeBudget111111111111111111111111111111",
+        "11111111111111111111111111111111",
+        "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
+      ],
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0240420f00"
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0310270000000000"
+        },
+        {
+          "programId": "11111111111111111111111111111111",
+          "discriminator": "0200000038b61600"
+        },
+        {
+          "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+          "discriminator": "01"
+        },
+        {
+          "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "discriminator": "11"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "02da8aeb4fc91966"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "02da8aeb4fc91966"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "02da8aeb4fc91966"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "218493e497c04859"
+        },
+        {
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "discriminator": "a1808ff5abc7c206"
+        },
+        {
+          "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "discriminator": "0c10270000000000"
+        },
+        {
+          "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "discriminator": "09"
+        }
+      ],
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAIC7DPB7HVfyG+HqPDO/1Tc+rnA77nFQRclIsnbEBPEDaBeUfveNacHDgofXPCVkqO8optEWhpJpL8qC3s6gIPd9LrtLoUBsGPZ87X7/e9VWeBQtEvZ8pY3ZuOzFD+V/zvMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKsu6x0k24lIiOvLiS41oAccMDjdaX+m0BvuaxZkTmyp6KOn09rG0Wft6Z89dYlB+4mg26nT0qFjlqEA1CCNTioyXJY9OJInxuz0QKRSODYMLWhOZ2v8QhASOe9jb6fhZAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAADYsBAXY9PlHxJuYVbehd6MYTBZuERo0No/6KKiJRzHAQSyrLESWMzjaCxBi6hy/z35EQJxLxWvEra+abNDWwAIBt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKkrFtbHwDRToEbH7hLq5fOPzfOsgNV0rP08jpEnMZQF/gwHAAUCQEIPAAcACQMQJwAAAAAAAAMCAAEMAgAAADi2FgAAAAAABgYAAQASAwoBAQoBAQERCQYOEQkJCQQIAtqK60/JGWYJBgwRCQkJEAgC2orrT8kZZgkGDREJCQkECALaiutPyRlmCQURAg0ODAghhJPkl8BIWQkPAAIRBQ0SDwsBCQoTCQkIEKGAj/Wrx8IGgJaYAAAAAAAKBAESDwAKDBAnAAAAAAAACQoDAQAAAQkB0/JvJLSWE/N93vfUYNjIAMOt4Of84iU5s/N1oXkRml4Fg/c+lmAEbwKPBQ=="
+    }
+  ]
+}

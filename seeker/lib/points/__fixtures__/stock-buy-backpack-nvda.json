@@ -1,0 +1,43 @@
+{
+  "scenario": "stock-buy-backpack-nvda",
+  "venue": "jupiter",
+  "market": "swap",
+  "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outputMint": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+  "amountAtomic": "1000000",
+  "simulatedTx0": {
+    "ok": true,
+    "unitsConsumed": 67457
+  },
+  "transactions": [
+    {
+      "label": "swap",
+      "bytes": 602,
+      "feePayer": "BBWUZD8GyvSYdypTrjtAC4KwQhbhwp1sqMcfJHxP4kBR",
+      "programIds": [
+        "ComputeBudget111111111111111111111111111111",
+        "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+        "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4"
+      ],
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "02400d0300"
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0310270000000000"
+        },
+        {
+          "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+          "discriminator": "01"
+        },
+        {
+          "programId": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+          "discriminator": "bb64facc31c4af14"
+        }
+      ],
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAFC5dGAUQzSWjT1wrbWiF3ZqzR6gdumwTphzQzVNaf9wUgNHBhUVDc1borPLfRekIcAmx35OKjI5a9WUAMcc4MH8lUF3tlMt8ZG4jGsNmvq3yyuIcgpkQNeavnSNHGmTo5Xp7I7dItbAQcg0jb3vukUq2juw6ypYHS3U6ki8hSL655+rAwIoDy2HzqsVcfpplW8zLdzfYPilBW1xb37ZsekF3oH5c8P3cJsMRge0CkfOPK5JvTN8obmPY5aVohNv0rmwMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAAjJclj04kifG7PRApFI4NgwtaE5na/xCEBI572Nvp+FkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAR51VvyMcBu7nTFbs5oFQf9sbLeo/SOUQKxzaJWvBOPtD/6J/XX9kp0wJsfKVh53ksJqzbfyd1RSzIap7OM5ejadAfCoNQ/6xBoD3TgrOQhDjYDFsWPRcckREA0UphhZQQGAAUCQA0DAAYACQMQJwAAAAAAAAcGAAEAEAgRAQEJGwACARIQExEJCgkDFBETFQALEBIBDAINBAUODym7ZPrMMcSvFEBCDwAAAAAAXRkAAAAAAABkABQAAAABAAAALwAAECcAAQHJA8LgKOaKApnqVw+SEQCN8diu4TOfThZpKxqrq56JAAV2eXN4egZ8A34CdXI="
+    }
+  ]
+}

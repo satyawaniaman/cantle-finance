@@ -3,7 +3,7 @@ import "server-only"
 // Jupiter Metis swap (design §13.1): `/quote`, then `/swap-instructions`,
 // then Cantle composes the v0 transaction with its own compute-budget ixs.
 // Only the Metis endpoints are called. The platform fee is quoted only when the
-// caller passes a fee account (the treasury ATA of the output mint).
+// caller passes a fee account (the treasury ATA of the direction-aware fee mint).
 import {
   PublicKey,
   type AddressLookupTableAccount,
@@ -93,6 +93,7 @@ export async function metisQuote(
     amount: a.amountAtomic.toString(),
     slippageBps: String(a.slippageBps),
     swapMode: "ExactIn",
+    instructionVersion: "V2",
     restrictIntermediateTokens: "true",
     maxAccounts: String(a.maxAccounts ?? MAX_ACCOUNTS[0]),
   })
