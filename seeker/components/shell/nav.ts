@@ -1,5 +1,5 @@
-// The top nav (.kiro/steering/single-app.md, design.md "Layout"): three
-// primary links, then a "Resources" menu that keeps the rest of the order
+// The top nav (.kiro/steering/single-app.md, design.md "Layout"): the
+// primary app links, then a "Resources" menu that keeps the rest of the order
 // (Security, Docs) and adds the content routes. Docs is the on-site /docs
 // route, not an external link. The mobile sheet lists both groups.
 
@@ -10,11 +10,13 @@ export interface NavItem {
 
 export const NAV: readonly NavItem[] = [
   { href: "/", label: "Dashboard" },
+  { href: "/stocks", label: "Stocks" },
   { href: "/swap", label: "Swap" },
   { href: "/cantle", label: "$CANTLE" },
 ]
 
 export const RESOURCES: readonly NavItem[] = [
+  { href: "/issuers", label: "Issuers" },
   { href: "/security", label: "Security" },
   { href: "/docs", label: "Docs" },
   { href: "/blog", label: "Blog" },
