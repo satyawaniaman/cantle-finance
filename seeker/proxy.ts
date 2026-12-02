@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server"
 
 import { geoPolicyFromHeaders } from "@/lib/compliance/geo"
 import { RESTRICTED_HTML } from "@/lib/compliance/restricted-page"
+import { assetByTicker } from "@/lib/stocks/registry"
 
 // One app on one host (.kiro/steering/single-app.md). The old hosts
 // 308-redirect to the apex with path and query kept; then a blocked
@@ -33,6 +34,21 @@ export function proxy(request: NextRequest) {
         "cache-control": "no-store",
       },
     })
+  }
+
+  const stockMatch = /^\/stocks\/([^/]+)\/?$/.exec(request.nextUrl.pathname)
+  if (stockMatch) {
+    let ticker = stockMatch[1]
+    try {
+      ticker = decodeURIComponent(ticker)
+    } catch {
+      ticker = ""
+    }
+    if (!assetByTicker(ticker)) {
+      const url = request.nextUrl.clone()
+      url.pathname = "/_not-found"
+      return NextResponse.rewrite(url)
+    }
   }
 
   return NextResponse.next()

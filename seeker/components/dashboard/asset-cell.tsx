@@ -2,6 +2,8 @@ import Image from "next/image"
 
 import { formatUsdPrice } from "@/lib/format"
 import type { TokenRef } from "@/lib/markets/types"
+import { issuerById } from "@/lib/stocks/issuers"
+import { variantByMint } from "@/lib/stocks/registry"
 import { cn } from "@/lib/utils"
 
 // The Asset column (AC-5b.3, AC-5b.6, AC-5b.11): logo or a two-letter
@@ -25,6 +27,7 @@ export function TokenIcon({
         alt=""
         width={size}
         height={size}
+        unoptimized={token.logo.startsWith("http")}
         className={cn("shrink-0 rounded-full", className)}
       />
     )
@@ -66,12 +69,20 @@ export function AssetCell({
   /** e.g. "→ USDC" for a Jupiter vault. */
   suffix?: string
 }) {
+  const stockVariant = variantByMint(token.mint)
+  const issuer = stockVariant ? issuerById(stockVariant.issuer) : null
+
   return (
     <span className="flex min-w-0 items-center gap-3">
       <TokenIcon token={token} />
       <span className="flex min-w-0 flex-col">
         <span className="flex items-center gap-2">
           <span className="truncate font-medium">{token.symbol}</span>
+          {issuer ? (
+            <span className="shrink-0 text-xs text-muted-foreground">
+              · {issuer.short}
+            </span>
+          ) : null}
           {suffix ? (
             <span className="text-xs text-muted-foreground">{suffix}</span>
           ) : null}

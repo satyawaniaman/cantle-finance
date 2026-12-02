@@ -91,6 +91,28 @@ describe("proxy geo block", () => {
   })
 })
 
+describe("proxy stock ticker 404", () => {
+  test("an unknown stock ticker rewrites to the real not-found route", () => {
+    const res = proxy(
+      request(
+        "https://cantlefinance.xyz/stocks/NOTAREALTICKER",
+        "cantlefinance.xyz"
+      )
+    )
+    expect(res.headers.get("x-middleware-rewrite")).toBe(
+      "https://cantlefinance.xyz/_not-found"
+    )
+  })
+
+  test("a registry stock ticker passes through", () => {
+    const res = proxy(
+      request("https://cantlefinance.xyz/stocks/NVDA", "cantlefinance.xyz")
+    )
+    expect(res.headers.get("x-middleware-next")).toBe("1")
+    expect(res.headers.get("x-middleware-rewrite")).toBeNull()
+  })
+})
+
 describe("proxy pass-through", () => {
   test.each([
     "cantlefinance.xyz",
