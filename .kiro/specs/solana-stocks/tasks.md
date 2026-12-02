@@ -226,7 +226,7 @@ spec design. Each card ships its own `loading.tsx`/skeletons.
 
 ## Wave 4 — assembly, content, simulation, release gate
 
-- [ ] 4.1 Detail page and shell                       Depends on: 3.2, 3.4
+- [x] 4.1 Detail page and shell                       Depends on: 3.2, 3.4
   - Owned: `app/(app)/stocks/[ticker]/page.tsx`,
     `app/(app)/stocks/[ticker]/loading.tsx`,
     `app/(app)/stocks/[ticker]/not-found.tsx`, `components/shell/nav.ts`,
@@ -235,7 +235,7 @@ spec design. Each card ships its own `loading.tsx`/skeletons.
   - Acceptance: sticky trade card; nav gains Stocks; sitemap lists
     `/stocks`, every ticker, `/issuers`, every issuer.
 
-- [ ] 4.2 Docs and copy                               Depends on: 1.2
+- [x] 4.2 Docs and copy                               Depends on: 1.2
   - Replace "xStocks are issued by Backed Finance" with the multi-issuer
     model; new docs page "Tokenized stocks and issuers" (variants, real
     shares, multipliers, verified-only, Solana-only execution).
@@ -245,14 +245,14 @@ spec design. Each card ships its own `loading.tsx`/skeletons.
     `components/marketing/docs/docs-nav.ts`, `docs/product-vision.md`,
     `docs/roadmap.md`
 
-- [ ] 4.3 Swap simulation per issuer                  Depends on: 2.3
+- [x] 4.3 Swap simulation per issuer                  Depends on: 2.3
   - `sim:launch` gains buy and sell scenarios for one liquid variant per
     Solana issuer (xStocks, Ondo, Backpack): compute-budget ixs first, ≤ 1232
     bytes, fee transfer exactly once, simulation ok. Thin-liquidity Ondo
     tickers record `no_route` rather than failing the run.
   - Owned: `scripts/launch-sim-check.mts`
 
-- [ ] 4.4 Planner release gate
+- [x] 4.4 Planner release gate
   - Full Done_Gate + `format:check` + `bun run build`; `bun run check:stocks`.
   - Smoke: `/stocks`, a ticker per issuer, `/issuers`, each issuer, `/swap`
     with a stock output, APIs 200; unknown ticker 404.
