@@ -30,6 +30,7 @@ import {
   QuickstartPage,
   SupportedAssetsPage,
 } from "@/components/marketing/docs/pages/start"
+import { TokenizedStocksPage } from "@/components/marketing/docs/pages/stocks"
 
 export const DOCS_CONTENT: Record<string, ComponentType> = {
   quickstart: QuickstartPage,
@@ -38,6 +39,7 @@ export const DOCS_CONTENT: Record<string, ComponentType> = {
   borrowing: BorrowingPage,
   swap: SwapPage,
   staking: StakingPage,
+  "tokenized-stocks": TokenizedStocksPage,
   "rate-basis": RateBasisPage,
   "health-liquidation": HealthLiquidationPage,
   "non-custodial": NonCustodialPage,

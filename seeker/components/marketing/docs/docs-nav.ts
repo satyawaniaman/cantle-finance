@@ -39,8 +39,15 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
         slug: "supported-assets",
         title: "Supported assets & venues",
         description:
-          "Kamino xStocks and Main, Jupiter Lend vaults and Earn, Jupiter Swap, Streamflow.",
-        keywords: ["kamino", "jupiter", "xstocks", "collateral", "streamflow"],
+          "Lending venues, multi-issuer stock trading, xStocks collateral, Jupiter Swap and Streamflow.",
+        keywords: [
+          "kamino",
+          "jupiter",
+          "xstocks",
+          "tokenized stocks",
+          "collateral",
+          "streamflow",
+        ],
       },
     ],
   },
@@ -62,7 +69,7 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
       {
         slug: "swap",
         title: "Swap",
-        description: "Swap tokens and buy xStocks through Jupiter.",
+        description: "Swap tokens and trade tokenized stocks through Jupiter.",
         keywords: ["swap", "buy", "jupiter", "slippage", "quote"],
       },
       {
@@ -82,6 +89,21 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
         description:
           "Why Jupiter Lend's nominal rate is converted to APY before any comparison — and how.",
         keywords: ["apy", "nominal", "basis points", "compounding"],
+      },
+      {
+        slug: "tokenized-stocks",
+        title: "Tokenized stocks and issuers",
+        description:
+          "Real assets, issuer variants, real shares, multipliers, verification and Solana execution.",
+        keywords: [
+          "tokenized stocks",
+          "issuers",
+          "xstocks",
+          "ondo",
+          "backpack",
+          "multiplier",
+          "real shares",
+        ],
       },
       {
         slug: "market-hours",
@@ -113,7 +135,7 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
         slug: "fees",
         title: "Fees",
         description:
-          "Cantle origination 0.10% and swap 0.20% at launch, venue fees, network fees.",
+          "Cantle origination 0.10% and pool swap 0.20% at launch, venue fees, network fees.",
         keywords: ["fee", "origination", "swap fee", "venue fee", "cost"],
       },
       {
@@ -139,7 +161,7 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
       {
         slug: "compliance",
         title: "Compliance & restricted regions",
-        description: "Blocked regions, xStock restrictions, screening, terms.",
+        description: "Blocked regions, issuer information, screening, terms.",
         keywords: ["region", "geo", "us", "sanctions", "terms"],
       },
       {

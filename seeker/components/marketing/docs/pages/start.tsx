@@ -192,7 +192,7 @@ export function SupportedAssetsPage() {
     <DocsArticle
       active="supported-assets"
       title="Supported assets & venues"
-      lead="Two lending venues in three pools, Jupiter for swaps, and Streamflow for $CANTLE staking."
+      lead="Two lending venues in three pools, multi-issuer tokenized-stock trading through Jupiter, and Streamflow for $CANTLE staking."
     >
       <H2>Venues</H2>
       <Table>
@@ -219,7 +219,7 @@ export function SupportedAssetsPage() {
           </TR>
           <TR>
             <TD className="font-medium">Jupiter Swap</TD>
-            <TD>Swaps and buying xStocks.</TD>
+            <TD>Swaps, including verified tokenized-stock variants.</TD>
           </TR>
           <TR>
             <TD className="font-medium">Streamflow</TD>
@@ -231,10 +231,21 @@ export function SupportedAssetsPage() {
       <H2>Kamino Main market</H2>
       <P>{KAMINO_MAIN_RESERVES.map((r) => r.symbol).join(", ")}.</P>
 
-      <H2>xStocks</H2>
+      <H2>Tokenized stocks</H2>
       <P>
-        Tokenized stocks issued by Backed Finance, {XSTOCKS.length} at launch.
-        Not offered to US persons or in Canada, the UK or Australia.
+        Cantle tracks tokenized stocks and ETFs from multiple issuers. One
+        real-world asset can have separate xStocks, Ondo and Backpack variants,
+        each with its own mint, decimals, liquidity and issuer terms. Only
+        verified executable Solana variants are offered for trading. See{" "}
+        <TextLink href="/docs/tokenized-stocks">
+          Tokenized stocks and issuers
+        </TextLink>
+        .
+      </P>
+      <P>
+        The lending collateral list below is xStocks-specific ({XSTOCKS.length}{" "}
+        tokens at launch); trading support and lending collateral support are
+        separate.
       </P>
       {XSTOCK_CATEGORIES.map((cat) => {
         const group = XSTOCKS.filter((x) => x.category === cat.id)

@@ -90,7 +90,7 @@ export function SwapPage() {
     <DocsArticle
       active="swap"
       title="Swap"
-      lead="Swap Solana tokens and buy xStocks through Jupiter's router, with the route, minimum received and every fee shown before you sign."
+      lead="Swap Solana tokens and trade verified tokenized-stock variants through Jupiter, with the route, minimum received and every fee shown before you sign."
     >
       <List>
         <ListItem>
@@ -101,8 +101,11 @@ export function SwapPage() {
           can be set up to 3%.
         </ListItem>
         <ListItem>
-          A 0.20% Cantle platform fee is included in the quote, in the token you
-          receive. A price impact above 1% is flagged.
+          Pool swaps include a 0.20% Cantle platform fee in the direction-aware
+          cash mint: input for stock buys and output for stock sells.
+          RFQ-managed stock orders currently carry no Cantle platform fee; any
+          Jupiter venue fee is a separate line and is not Cantle revenue. A
+          price impact above 1% is flagged.
         </ListItem>
         <ListItem>
           Review re-quotes on the server, builds the transaction and simulates
@@ -110,7 +113,10 @@ export function SwapPage() {
         </ListItem>
       </List>
       <P>
-        xStocks are not offered in restricted regions (see{" "}
+        Stock trades use verified Solana token variants from the multi-issuer
+        registry. Issuer eligibility and redemption information is disclosed,
+        but Cantle does not add issuer or geographic blocking to
+        secondary-market swaps beyond the whole-app compliance rules (see{" "}
         <TextLink href="/docs/compliance">Compliance</TextLink>).
       </P>
     </DocsArticle>

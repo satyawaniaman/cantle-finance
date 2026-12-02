@@ -39,9 +39,12 @@ export function FeesPage() {
           next to the net amount you receive.
         </ListItem>
         <ListItem>
-          <Strong>Swap fee: 0.20%</Strong> at launch, a Jupiter platform fee in
-          the token you receive. It is part of the quote, so the minimum you
-          receive already accounts for it.
+          <Strong>Pool swap fee: 0.20%</Strong> at launch, a Jupiter platform
+          fee in the direction-aware fee mint: the input cash token for stock
+          buys and the output cash token for stock sells. It is part of the
+          quote, so the preview accounts for it. RFQ-managed stock orders
+          currently carry no Cantle platform fee; any Jupiter venue fee is
+          listed separately and is not Cantle revenue.
         </ListItem>
         <ListItem>
           <Strong>Kamino referrer share.</Strong> Kamino can pay a referrer a
@@ -219,11 +222,13 @@ export function CompliancePage() {
         and Luhansk).
       </P>
 
-      <H2>xStocks</H2>
+      <H2>Tokenized-stock issuers</H2>
       <P>
-        xStocks are not offered to US persons or in the United States (including
-        its territories), Canada, the United Kingdom or Australia. Visitors
-        there do not see xStock markets and cannot build xStock transactions.
+        Issuers publish their own eligibility, offering and redemption rules.
+        Those issuer rules are shown as information; Cantle does not add issuer
+        or geographic blocking to secondary-market stock swaps or lending. The
+        whole-app sanctions block, wallet screening, terms gate and rate limits
+        still apply.
       </P>
 
       <H2>Screening and terms</H2>
@@ -269,8 +274,9 @@ export function RisksPage() {
           withdrawals can wait.
         </ListItem>
         <ListItem>
-          <Strong>Issuer and regulatory risk.</Strong> xStocks are issued by
-          Backed Finance; backing and availability can change.
+          <Strong>Issuer and regulatory risk.</Strong> Tokenized stocks are
+          issued by third parties; backing, redemption and availability can
+          change by issuer.
         </ListItem>
         <ListItem>
           <Strong>Token risk.</Strong> $CANTLE can lose all of its value.
@@ -321,9 +327,14 @@ export function GlossaryPage() {
           The price feed a venue reads. A stale oracle means Cantle will not
           build against that market.
         </Def>
-        <Def term="xStock">
-          A tokenized stock on Solana issued by Backed Finance, tracking a share
-          or an index fund.
+        <Def term="Tokenized stock">
+          A third-party token tracking a share, ETF or other real-world asset.
+          Cantle supports multiple issuers and treats each issuer&apos;s token
+          as a distinct variant.
+        </Def>
+        <Def term="Real shares">
+          The share quantity represented by a token balance after applying the
+          issuer&apos;s multiplier.
         </Def>
         <Def term="Venue">
           A third-party protocol Cantle builds transactions for: Kamino, Jupiter

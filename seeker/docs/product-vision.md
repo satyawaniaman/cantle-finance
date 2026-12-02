@@ -126,13 +126,16 @@ these as live features until they ship.
   not live at launch; don't describe them as features.
 
 ## Availability
-- Not available in sanctioned jurisdictions. Tokenized stocks are not
-  available to US persons or in Canada, the UK, or Australia.
+- Not available in sanctioned jurisdictions. Tokenized-stock issuer
+  eligibility/redemption rules are disclosed as issuer information, but Cantle
+  does not add issuer or geographic blocking to secondary-market swaps or
+  lending.
 
 ## Venues and issuers (verified 2026-10-12)
 - Lend and borrow venues: Kamino (xStocks and Main markets), Jupiter Lend.
-- Collateral on the xStocks markets: xStocks. The current registry is in
-  `lib/jupiter/xstocks.ts`. Derive counts from it and never hardcode them.
+- Collateral on the xStocks markets: xStocks. The lending registry is in
+  `lib/jupiter/xstocks.ts`; the multi-issuer stock-trading registry is separate.
+  Derive counts from the registries and never hardcode them.
   Badge rule: "Only on <venue>", derived from the registry.
 - Don't claim any tokenized-stock issuer other than xStocks is borrowable on
   Kamino or Jupiter Lend.
