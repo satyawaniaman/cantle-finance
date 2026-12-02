@@ -16,10 +16,12 @@ import {
   SwapPreview,
   SwapPreviewSkeleton,
 } from "@/components/swap/swap-preview"
+import { RoutesPanel } from "@/components/swap/routes-panel"
 import { TokenSelect } from "@/components/swap/token-select"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { balancesQueryKey, useBalances } from "@/hooks/use-balances"
+import { useStockRoutes } from "@/hooks/use-stock-routes"
 import {
   useSwapBuild,
   useSwapExecute,
@@ -33,7 +35,12 @@ import { useSignAndSend, useSignOnly } from "@/lib/privy/sign"
 import { useActiveSolanaWallet } from "@/lib/privy/wallet"
 import { SOLSCAN_TX_BASE } from "@/lib/solana/constants"
 import { rfqExpiryMs } from "@/lib/swap/rfq"
-import { visibleSwapTokens, WSOL_MINT, type SwapToken } from "@/lib/swap/tokens"
+import {
+  swapTokenByMint,
+  visibleSwapTokens,
+  WSOL_MINT,
+  type SwapToken,
+} from "@/lib/swap/tokens"
 import { bytesToBase64 } from "@/lib/solana/tx-bytes"
 
 // The swap card (design §13.3): Save's "In" / "Out" panels with a flip
@@ -104,6 +111,9 @@ export function SwapCard({
     setBuiltState(b ? { key: inputsKey, build: b } : null)
   const setError = (message: string | null) =>
     setErrorState(message ? { key: inputsKey, message } : null)
+  const [pinnedVariantMint, setPinnedVariantMint] = useState<string | null>(
+    null
+  )
   const [signature, setSignature] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [termsOpen, setTermsOpen] = useState(false)
@@ -132,6 +142,39 @@ export function SwapCard({
         }
       : null
   const quote = useSwapQuote(params)
+  const outputTicker = output.stock?.ticker ?? null
+  const compareParams =
+    outputTicker && amountAtomic !== null && amountAtomic > 0n
+      ? {
+          ticker: outputTicker,
+          mint: input.mint,
+          amountAtomic,
+          direction: "buy" as const,
+          slippageBps,
+        }
+      : null
+  const routeCompare = useStockRoutes(compareParams)
+  useEffect(() => {
+    const id = setTimeout(() => setPinnedVariantMint(null), 0)
+    return () => clearTimeout(id)
+  }, [input.mint, outputTicker])
+  useEffect(() => {
+    if (!routeCompare.data || pinnedVariantMint || !outputTicker) return
+    const best = routeCompare.data.routes.find(
+      (row) => row.best && row.status === "ok"
+    )
+    const token = best ? swapTokenByMint(best.mint) : undefined
+    const id = setTimeout(() => {
+      if (
+        token &&
+        token.mint !== output.mint &&
+        token.stock?.ticker === outputTicker
+      ) {
+        setOutput(token)
+      }
+    }, 0)
+    return () => clearTimeout(id)
+  }, [routeCompare.data, pinnedVariantMint, output.mint, outputTicker])
   const touchesXStock = input.xstock || output.xstock
 
   const lamports = balances.data?.lamports ?? null
@@ -329,17 +372,23 @@ export function SwapCard({
 
   const busy = build.isPending || sending
   const primary = !owner
-    ? { label: "Connect wallet", onClick: () => login(), disabled: !privyReady }
+    ? {
+        label: output.stock
+          ? `Connect wallet to buy ${output.symbol}`
+          : "Connect wallet",
+        onClick: () => login(),
+        disabled: !privyReady,
+      }
     : blocker
       ? { label: blocker, onClick: () => {}, disabled: true }
       : built
         ? {
-            label: sending ? "Confirm in wallet…" : "Swap",
+            label: sending ? "Confirm in wallet…" : `Swap ${output.symbol}`,
             onClick: () => void sign(),
             disabled: busy,
           }
         : {
-            label: build.isPending ? "Reviewing…" : "Review swap",
+            label: build.isPending ? "Reviewing…" : `Review ${output.symbol}`,
             onClick: () => withTerms(() => void runBuild()),
             disabled: busy,
           }
@@ -427,6 +476,22 @@ export function SwapCard({
             onChange={setOutput}
           />
         </div>
+
+        {output.stock && params ? (
+          <RoutesPanel
+            query={routeCompare}
+            input={input}
+            selectedMint={output.mint}
+            connected={owner !== null}
+            onConnect={() => login()}
+            onSelect={(row) => {
+              const token = swapTokenByMint(row.mint)
+              if (!token) return
+              setPinnedVariantMint(row.mint)
+              setOutput(token)
+            }}
+          />
+        ) : null}
 
         {quoted ? (
           <SwapPreview
