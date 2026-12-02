@@ -34,7 +34,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     q: "Which assets can I use?",
-    a: "The Kamino xStocks market (10 xStocks and USDC), the Kamino Main market (SOL, stablecoins, BTC, ETH and liquid staking tokens), and Jupiter Lend's xStock vaults and Earn. xStocks are not offered to US persons or in Canada, the UK or Australia.",
+    a: "The Kamino xStocks market (10 xStocks and USDC), the Kamino Main market (SOL, stablecoins, BTC, ETH and liquid staking tokens), Jupiter Lend's xStock vaults and Earn, and multi-issuer tokenized-stock swaps. Issuer eligibility rules are disclosed as issuer information; Cantle applies its sanctions compliance rules.",
     link: { href: "/docs/supported-assets", label: "Supported assets" },
   },
   {

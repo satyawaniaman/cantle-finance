@@ -164,11 +164,11 @@ export default function WhitepaperPage() {
 
         <H2>7. Compliance</H2>
         <P>
-          The app blocks sanctioned and occupied regions, hides and refuses
-          xStocks for the US (with its territories), Canada, the UK and
-          Australia, screens every wallet before building, and asks for Terms
-          acceptance before the first transaction. See{" "}
-          <TextLink href="/docs/compliance">Compliance</TextLink>.
+          The app blocks sanctioned and occupied regions, discloses
+          tokenized-stock issuer eligibility and redemption rules without adding
+          secondary-market issuer geo-blocks, screens every wallet before
+          building, and asks for Terms acceptance before the first transaction.
+          See <TextLink href="/docs/compliance">Compliance</TextLink>.
         </P>
 
         <H2>8. Risks</H2>

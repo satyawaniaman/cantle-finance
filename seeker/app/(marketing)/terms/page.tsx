@@ -73,10 +73,9 @@ export default function TermsPage() {
         transaction is built.
       </P>
       <P>
-        xStocks are not offered to US persons or to anyone in the United States
-        (including its territories), Canada, the United Kingdom or Australia.
-        You must not access xStock markets from those places or on behalf of
-        such persons.
+        Tokenized-stock issuers may impose their own eligibility, offering and
+        redemption rules. Cantle discloses those issuer rules as information;
+        Cantle&apos;s own geographic restrictions are the sanctions rules above.
       </P>
 
       <H2>4. No advice</H2>
