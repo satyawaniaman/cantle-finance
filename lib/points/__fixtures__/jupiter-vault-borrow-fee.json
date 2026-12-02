@@ -1,0 +1,57 @@
+{
+  "scenario": "jupiter-vault-borrow-fee",
+  "venue": "jupiter",
+  "market": "jupiter-lend",
+  "vaultId": 77,
+  "legs": [
+    {
+      "action": "borrow",
+      "amountAtomic": "2000000",
+      "max": false
+    }
+  ],
+  "simulatedTx0": {
+    "ok": true,
+    "unitsConsumed": 143919
+  },
+  "transactions": [
+    {
+      "label": "operate",
+      "bytes": 659,
+      "feePayer": "5wdmqko7pp5hUpR5QTpNZAanmRG8Sn1M7GduPYNwGHiP",
+      "programIds": [
+        "ComputeBudget111111111111111111111111111111",
+        "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+        "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "instructions": [
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "02801a0600"
+        },
+        {
+          "programId": "ComputeBudget111111111111111111111111111111",
+          "discriminator": "0310270000000000"
+        },
+        {
+          "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+          "discriminator": "01"
+        },
+        {
+          "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+          "discriminator": "01"
+        },
+        {
+          "programId": "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi",
+          "discriminator": "d96ad06374972a87"
+        },
+        {
+          "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "discriminator": "0cd0070000000000"
+        }
+      ],
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAFC0ltsN4HOvegOXWe5ZlHF9kB0uPIb9kGS1yenqxc0Bw4hjOBjLge+s1GRZZU3jcJvEB8ObjqDwApa9s+S+QkewdGscdhXdypWignuvdBqHW3ydWCm9CQdBm9UbuX7OfcCd09kNKA8ZTHAL7W9MmzlVmrZg0Gc1+gJlEgvReoeuZm3N5tzgRPzeYcpJCKMgN991Bt916hCsANfduxGJcb6cDVQIJvhFEfoHcKtmyAy7tU+os6q6UmCbeKbGZhoCPrxAMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAAjJclj04kifG7PRApFI4NgwtaE5na/xCEBI572Nvp+FkG3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8AqQr+H5Mip6HRw2YdZxeRypsw0yAvHh/Whzp3zNxxjxEzLyDTnoHSOrAas+adBp51ETSYuNFWR9wgtu3EjEpgC54Ar2/OFTtqYBMbn+96xXCX7axYtIkGPMJ0l37bULcPAQYGAAUCgBoGAAYACQMQJwAAAAAAAAcGAAEAFBUWAQEHBgACABcVCAEBCScAAQIJCQkYCxQXGQMKBAQFBQwNDg8QGhsREgkJHB0eFggHFR8MExMx2WrQY3SXKocAAAAAAAAAAAAAAAAAAAAAgIQeAAAAAAAAAAAAAAAAAAEBAwAAAAEBAggEAhcSAAoM0AcAAAAAAAAGAbB+FT9uzKWL/+Z6UvFRLyqcy5pls2c5WqvOkncMpgMMCQITBwgJCkBBOQwESk0FAQYLDA1CQ1A="
+    }
+  ]
+}
