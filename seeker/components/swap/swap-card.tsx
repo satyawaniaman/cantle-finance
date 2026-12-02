@@ -473,7 +473,10 @@ export function SwapCard({
             label="Receive"
             value={output}
             tokens={tokens.filter((t) => t.mint !== input.mint)}
-            onChange={setOutput}
+            onChange={(token) => {
+              setPinnedVariantMint(token.stock ? token.mint : null)
+              setOutput(token)
+            }}
           />
         </div>
 
