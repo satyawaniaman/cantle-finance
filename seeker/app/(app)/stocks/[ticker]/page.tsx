@@ -67,9 +67,16 @@ export default async function StockPage(props: StockPageProps) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <aside
           aria-label={`Trade ${asset.ticker}`}
-          className="min-w-0 self-start lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1"
+          className="min-w-0 self-start lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto"
         >
-          <StockTradeCard ticker={asset.ticker} />
+          {asset.executableVariantCount > 0 ? (
+            <StockTradeCard key={asset.ticker} ticker={asset.ticker} />
+          ) : (
+            <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+              {asset.ticker} has no executable verified Solana token variant
+              right now.
+            </div>
+          )}
           <p className="mt-3 text-xs text-muted-foreground">
             Market data updated {formatTime(updatedAt)}.
             {degraded.length > 0
