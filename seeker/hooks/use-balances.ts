@@ -19,6 +19,15 @@ const balancesResponseSchema = z.object({
       tokenProgram: z.enum(["token", "token-2022"]),
       amountAtomic: atomicString,
       usd: z.number(),
+      stock: z
+        .object({
+          variantId: z.string(),
+          ticker: z.string(),
+          issuer: z.string(),
+          multiplier: z.string().nullable(),
+          sharesScaled: z.string().nullable(),
+        })
+        .nullable(),
     })
   ),
 })
@@ -31,6 +40,13 @@ export interface WalletTokenBalance {
   amountAtomic: bigint
   /** Display only; 0 when the server had no price. */
   usd: number
+  stock: {
+    variantId: string
+    ticker: string
+    issuer: string
+    multiplier: string | null
+    sharesScaled: bigint | null
+  } | null
 }
 
 export interface BalancesData {
@@ -53,6 +69,14 @@ async function fetchBalances(owner: string): Promise<BalancesData> {
     tokens: body.tokens.map((t) => ({
       ...t,
       amountAtomic: BigInt(t.amountAtomic),
+      stock: t.stock
+        ? {
+            ...t.stock,
+            sharesScaled: t.stock.sharesScaled
+              ? BigInt(t.stock.sharesScaled)
+              : null,
+          }
+        : null,
     })),
   }
 }

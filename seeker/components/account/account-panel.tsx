@@ -11,6 +11,7 @@ import {
   PositionList,
   PositionRowsSkeleton,
 } from "@/components/account/position-list"
+import { StockHoldings } from "@/components/account/stock-holdings"
 import { WalletBalances } from "@/components/account/wallet-balances"
 import { POOL_LABELS, POOL_ORDER } from "@/components/dashboard/pool-tabs"
 import { EmptyState } from "@/components/shell/empty-state"
@@ -189,6 +190,11 @@ export function AccountPanel() {
             )}
           </TabsContent>
           <TabsContent value="wallet" className="pb-1">
+            <StockHoldings
+              balances={balances.data}
+              loading={balances.isPending}
+              failed={balances.isError}
+            />
             <WalletBalances
               balances={balances.data}
               loading={balances.isPending}
