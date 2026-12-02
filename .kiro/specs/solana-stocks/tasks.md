@@ -179,7 +179,7 @@ unless they start with `.kiro/`. Handoffs go to
 All screens follow `design.md` and the loading/connection rules in the
 spec design. Each card ships its own `loading.tsx`/skeletons.
 
-- [ ] 3.1 Stocks index `/stocks`                      Depends on: 2.1
+- [x] 3.1 Stocks index `/stocks`                      Depends on: 2.1
   - Owned: `app/(app)/stocks/page.tsx`, `app/(app)/stocks/loading.tsx`,
     `components/stocks/stocks-table.tsx`, `components/stocks/stock-filters.tsx`,
     `components/stocks/stock-search.tsx`, `components/stocks/variant-cluster.tsx`,
@@ -187,7 +187,7 @@ spec design. Each card ships its own `loading.tsx`/skeletons.
   - Acceptance: search + ⌘K, labelled chain/issuer filters with counts,
     empty state with reset, `—` for missing data, works disconnected.
 
-- [ ] 3.2 Asset detail sections                       Depends on: 2.1
+- [x] 3.2 Asset detail sections                       Depends on: 2.1
   - Owned: `components/stocks/asset-header.tsx`,
     `components/stocks/price-chart.tsx`, `components/stocks/every-token-table.tsx`,
     `components/stocks/not-quoted.tsx`, `components/stocks/asset-facts.tsx`
@@ -195,7 +195,7 @@ spec design. Each card ships its own `loading.tsx`/skeletons.
     time; every variant row incl. non-Solana marked "Solana only for now";
     explorer + copy; reasons in plain words.
 
-- [ ] 3.3 Issuers `/issuers`, `/issuers/[id]`         Depends on: 1.2, 2.1
+- [x] 3.3 Issuers `/issuers`, `/issuers/[id]`         Depends on: 1.2, 2.1
   - Owned: `app/(app)/issuers/page.tsx`, `app/(app)/issuers/[id]/page.tsx`,
     `app/(app)/issuers/loading.tsx`, `components/issuers/issuer-card.tsx`,
     `components/issuers/issuer-facts.tsx`, `components/issuers/issuer-assets.tsx`
@@ -203,7 +203,7 @@ spec design. Each card ships its own `loading.tsx`/skeletons.
     date; asset table by depth with "Priced now" filter; information-only
     eligibility/redemption note.
 
-- [ ] 3.4 Variant-aware swap and trade card           Depends on: 2.2, 2.3
+- [x] 3.4 Variant-aware swap and trade card           Depends on: 2.2, 2.3
   - Token picker: asset search, chain chips, variant rows (issuer, chain,
     truncated mint, check), "Your tokens" first when connected, "Popular"
     otherwise; issuer eligibility shown as information, never a geo block.
@@ -217,7 +217,7 @@ spec design. Each card ships its own `loading.tsx`/skeletons.
     `components/swap/swap-preview.tsx`, `components/swap/routes-panel.tsx`,
     `components/swap/stock-trade-card.tsx`, `hooks/use-swap.ts`
 
-- [ ] 3.5 Account holdings                            Depends on: 2.4
+- [x] 3.5 Account holdings                            Depends on: 2.4
   - Stock holdings grouped by real asset, shares + token amount per variant,
     USD; skeleton while loading; empty state with Buy link.
   - Owned: `components/account/wallet-balances.tsx`,
