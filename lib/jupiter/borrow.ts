@@ -599,7 +599,7 @@ export function positionNftStorageKey(
   walletAddress: string,
   vaultId: number
 ): string {
-  return `seeker:borrow:${walletAddress}:${vaultId}`
+  return `cantle:borrow:${walletAddress}:${vaultId}`
 }
 
 export function readStoredNftId(

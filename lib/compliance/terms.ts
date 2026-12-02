@@ -5,8 +5,8 @@
 /** Bump when the Terms, Privacy Policy, or Risk Disclosures change materially. */
 export const TERMS_VERSION = "2026-12-01"
 
-/** localStorage key holding a `TermsAcceptance` (the `seeker:` prefix is kept). */
-export const TERMS_STORAGE_KEY = "seeker:terms"
+/** localStorage key holding a `TermsAcceptance` (the `cantle:` prefix is kept). */
+export const TERMS_STORAGE_KEY = "cantle:terms"
 
 export interface TermsAcceptance {
   version: string

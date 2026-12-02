@@ -3,7 +3,7 @@ import "server-only"
 // Server capture path (Req 8.4, 8.6, 8.7, 8.8). Every call runs sanitizeProps,
 // attaches commonProps, and is a no-op without NEXT_PUBLIC_POSTHOG_KEY. Never
 // throws: analytics must not break a route. Identity comes from the
-// `x-seeker-*` headers the browser fetch helper sets (`analyticsHeaders`).
+// `x-cantle-*` headers the browser fetch helper sets (`analyticsHeaders`).
 //
 // posthog-node runs with `flushInterval: 0`, so nothing is sent on a timer.
 // Events are flushed once per request inside `after()` from `next/server`,

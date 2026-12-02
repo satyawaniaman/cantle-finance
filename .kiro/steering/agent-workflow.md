@@ -41,7 +41,7 @@ dependencies on other Task_Cards, and a Wave number. See
   Wave is also fine. Whoever the workflow assigns to commit does so; in a
   parallel Wave that is the Planner.
 - Put `package.json`/`bun.lock` changes in their own commit.
-- Never commit `.agents/`, `reference/`, `seeker/.agents/`,
+- Never commit `.agents/`, `reference/`, `.agents/`,
   `skills-lock.json`, or any `.env*` file other than `.env.example`.
 - Merging `foundation` into `main` locally is allowed when the user asks
   for it. Agents never push, never force-push, never rewrite history, never
@@ -50,7 +50,7 @@ dependencies on other Task_Cards, and a Wave number. See
 
 ## Executor read order
 
-Before starting a Task_Card, an Executor reads, in order: `seeker/AGENTS.md`,
+Before starting a Task_Card, an Executor reads, in order: `AGENTS.md`,
 the always-included Steering_Docs, the Steering_Docs matched for the files
 it's touching, the Task_Card itself, then the card's read-first files.
 

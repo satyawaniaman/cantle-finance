@@ -2,7 +2,7 @@
 
 export const REFERRAL_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 export const REFERRAL_CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/
-export const REFERRAL_STORAGE_KEY = "seeker:ref"
+export const REFERRAL_STORAGE_KEY = "cantle:ref"
 export const BIND_MAX_AGE_MS = 10 * 60 * 1000
 
 /** 8 chars from the alphabet; `random` fills a byte array (crypto.getRandomValues). */

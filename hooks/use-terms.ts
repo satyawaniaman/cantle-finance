@@ -1,6 +1,6 @@
 "use client"
 
-// The stored terms acceptance (design §16.4): `localStorage["seeker:terms"]`
+// The stored terms acceptance (design §16.4): `localStorage["cantle:terms"]`
 // read through `useSyncExternalStore`, so every component sees one value and
 // another tab's acceptance arrives through the `storage` event. Accepted =
 // the stored version equals TERMS_VERSION; a new version asks again.
@@ -14,7 +14,7 @@ import {
 } from "@/lib/compliance/terms"
 
 // Same-tab writes do not fire `storage`, so the hook dispatches this too.
-const LOCAL_EVENT = "seeker:terms-change"
+const LOCAL_EVENT = "cantle:terms-change"
 
 function subscribe(onChange: () => void): () => void {
   const onStorage = (e: StorageEvent) => {

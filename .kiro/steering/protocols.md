@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "seeker/{lib/kamino,lib/jupiter,lib/borrow,lib/solana,lib/swap,lib/token,lib/fees,lib/stocks,app/api,scripts}/**"
+fileMatchPattern: "{lib/kamino,lib/jupiter,lib/borrow,lib/solana,lib/swap,lib/token,lib/fees,lib/stocks,app/api,scripts}/**"
 ---
 
 # Protocol integration: Kamino, Jupiter, Streamflow
@@ -165,5 +165,5 @@ inside that composed-transaction path.
   (`lib/decimal.ts`, `lib/format.ts`).
 - Every builder prepends compute-budget ixs (`lib/solana/compute-budget.ts`)
   before any protocol instruction.
-- Storage keys for client-side position caches use the `seeker:` prefix
-  (e.g. `seeker:borrow:<wallet>:<vaultId>`), never `aeras:`.
+- Storage keys for client-side position caches use the `cantle:` prefix
+  (e.g. `cantle:borrow:<wallet>:<vaultId>`), never `aeras:`.

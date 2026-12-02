@@ -8,9 +8,9 @@ import type { ClientEnv } from "@/lib/env/schema"
 export type AppEnv = ClientEnv["NEXT_PUBLIC_APP_ENV"]
 
 /** Request header carrying `posthog.get_session_id()` from the browser. */
-export const SESSION_ID_HEADER = "x-seeker-session-id"
+export const SESSION_ID_HEADER = "x-cantle-session-id"
 /** Request header carrying `posthog.get_distinct_id()` from the browser. */
-export const DISTINCT_ID_HEADER = "x-seeker-distinct-id"
+export const DISTINCT_ID_HEADER = "x-cantle-distinct-id"
 
 export interface CommonContext {
   appEnv: AppEnv
@@ -42,7 +42,7 @@ export function commonProps(event: EventName, ctx: CommonContext): CommonProps {
   return props
 }
 
-/** Reads the `x-seeker-*` identity headers set by the client fetch helper. */
+/** Reads the `x-cantle-*` identity headers set by the client fetch helper. */
 export function readIdentityHeaders(headers: Headers): {
   sessionId: string | null
   distinctId: string | null

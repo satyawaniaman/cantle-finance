@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "seeker/{components,app}/**/*.{tsx,css}"
+fileMatchPattern: "{components,app}/**/*.{tsx,css}"
 ---
 
 # Design system
@@ -11,7 +11,7 @@ fileMatchPattern: "seeker/{components,app}/**/*.{tsx,css}"
 **one dark surface** for every route, product and content alike. There is no
 light theme, no theme toggle, and no `.dark` wrapper split.
 
-Tokens live in one set in `seeker/app/globals.css`. The four earlier themes
+Tokens live in one set in `app/globals.css`. The four earlier themes
 (app.0.xyz violet, cream/ink/orange, spruceid, the forced-light marketing
 surface) are retired. Use semantic utilities only. Literal hex is allowed
 in exactly two places: an OG image file, and

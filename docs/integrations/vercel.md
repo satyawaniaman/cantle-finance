@@ -2,12 +2,12 @@
 
 ## Project settings
 
-- **Root Directory: `seeker`.** The git root is the workspace root (`rwa-borrowing-solana/`), but Vercel's Project Root Directory must be set to `seeker` so it reads `seeker/vercel.json` and `seeker/bun.lock` from there, and runs the build inside `seeker/` (Req 9.4).
+- **Root Directory: repository root.** The Next.js app, `vercel.json`, and `bun.lock` all live at the repository root.
 - **Framework preset:** Next.js.
-- **Install command:** bun, matching `seeker/bun.lock`. Use `bun install --frozen-lockfile` (the same install command CI uses) so Preview/Production installs are reproducible.
-- **Ignored Build Step (optional):** since the Root Directory is `seeker`, consider setting this to skip builds when nothing under `seeker/` changed (mirrors the `paths` filter already used by `/.github/workflows/ci.yml`).
+- **Install command:** bun, matching `bun.lock`. Use `bun install --frozen-lockfile` (the same install command CI uses) so Preview/Production installs are reproducible.
+- **Ignored Build Step (optional):** the CI path filter already limits irrelevant runs.
 
-`seeker/vercel.json`:
+`vercel.json`:
 
 ```json
 { "$schema": "https://openapi.vercel.sh/vercel.json", "regions": ["iad1"] }

@@ -180,7 +180,8 @@ cdp.on((method, params) => {
   if (method === "Runtime.consoleAPICalled") {
     const type = params.type as string
     if (type !== "error" && type !== "warning") return
-    const args = (params.args as { value?: unknown; description?: string }[]) ?? []
+    const args =
+      (params.args as { value?: unknown; description?: string }[]) ?? []
     record(
       `[console.${type}] ${args
         .map((a) => String(a.value ?? a.description ?? ""))
@@ -191,7 +192,9 @@ cdp.on((method, params) => {
   if (method === "Log.entryAdded") {
     const entry = params.entry as { level: string; text: string; url?: string }
     if (entry.level !== "error" && entry.level !== "warning") return
-    record(`[log.${entry.level}] ${(entry.url ?? "") + " " + entry.text.slice(0, 300)}`)
+    record(
+      `[log.${entry.level}] ${(entry.url ?? "") + " " + entry.text.slice(0, 300)}`
+    )
   }
 })
 
@@ -255,10 +258,16 @@ async function key(
   }
   await cdp.send(
     "Input.dispatchKeyEvent",
-    text ? { type: "keyDown", ...base, text, unmodifiedText: text } : { type: "keyDown", ...base },
+    text
+      ? { type: "keyDown", ...base, text, unmodifiedText: text }
+      : { type: "keyDown", ...base },
     sessionId
   )
-  await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...base }, sessionId)
+  await cdp.send(
+    "Input.dispatchKeyEvent",
+    { type: "keyUp", ...base },
+    sessionId
+  )
   await sleep(150)
 }
 
@@ -342,8 +351,16 @@ async function checkStructure(path: string) {
     }
   })()`)
 
-  ok(`${path}: exactly one h1`, report.h1Count === 1, `h1=${report.h1Count} "${report.h1Text}"`)
-  ok(`${path}: no skipped heading level`, report.levelJumps.length === 0, report.levelJumps.join(", "))
+  ok(
+    `${path}: exactly one h1`,
+    report.h1Count === 1,
+    `h1=${report.h1Count} "${report.h1Text}"`
+  )
+  ok(
+    `${path}: no skipped heading level`,
+    report.levelJumps.length === 0,
+    report.levelJumps.join(", ")
+  )
   ok(
     `${path}: every <nav> has an aria-label`,
     report.unlabelledNavs === 0,
@@ -357,9 +374,15 @@ async function checkStructure(path: string) {
 
   // Skip link must be the first focusable element, and must leave sr-only on
   // focus.
-  await evaluate<boolean>(`(document.body.focus(), document.activeElement.blur(), true)`)
+  await evaluate<boolean>(
+    `(document.body.focus(), document.activeElement.blur(), true)`
+  )
   await pressTab()
-  const skip = await evaluate<{ text: string; width: number; position: string }>(
+  const skip = await evaluate<{
+    text: string
+    width: number
+    position: string
+  }>(
     `(() => {
       const el = document.activeElement
       const r = el.getBoundingClientRect()
@@ -426,11 +449,20 @@ async function waitlistFlow(label: string, pickExpression: string) {
   })()`)
 
   ok(`${label}: popup opens with role=dialog`, opened.hasPopup)
-  ok(`${label}: focus moves into the popup`, opened.activeInPopup, opened.active)
-  ok(`${label}: focus lands on the email input`, opened.activeIsEmail, opened.active)
+  ok(
+    `${label}: focus moves into the popup`,
+    opened.activeInPopup,
+    opened.active
+  )
+  ok(
+    `${label}: focus lands on the email input`,
+    opened.activeIsEmail,
+    opened.active
+  )
   ok(
     `${label}: aria-labelledby resolves to the visible title`,
-    opened.labelledByText === "Join the Cantle waitlist" && opened.labelledByVisible,
+    opened.labelledByText === "Join the Cantle waitlist" &&
+      opened.labelledByVisible,
     `"${opened.labelledByText}" visible=${opened.labelledByVisible}`
   )
   ok(
@@ -457,7 +489,11 @@ async function waitlistFlow(label: string, pickExpression: string) {
 
   await pressEscape()
   await sleep(400)
-  const closed = await evaluate<{ gone: boolean; backOnTrigger: boolean; active: string }>(
+  const closed = await evaluate<{
+    gone: boolean
+    backOnTrigger: boolean
+    active: string
+  }>(
     `(() => ({
       gone: !window.__popup(),
       backOnTrigger: document.activeElement === window.__trigger,
@@ -496,7 +532,11 @@ async function checkMobileNav() {
   await pressEnter()
   await sleep(400)
 
-  const open = await evaluate<{ hasPopup: boolean; activeInPopup: boolean; navLabel: string }>(
+  const open = await evaluate<{
+    hasPopup: boolean
+    activeInPopup: boolean
+    navLabel: string
+  }>(
     `(() => {
       const p = window.__popup()
       if (!p) return { hasPopup: false, activeInPopup: false, navLabel: '' }
@@ -510,7 +550,11 @@ async function checkMobileNav() {
   )
   ok("mobile nav: opens", open.hasPopup)
   ok("mobile nav: focus moves inside", open.activeInPopup)
-  ok("mobile nav: popup <nav> is labelled", open.navLabel === "Main", `"${open.navLabel}"`)
+  ok(
+    "mobile nav: popup <nav> is labelled",
+    open.navLabel === "Main",
+    `"${open.navLabel}"`
+  )
 
   await screenshot("mobile-nav-open-375")
   if (!open.hasPopup) return
@@ -545,7 +589,11 @@ async function checkMobileNav() {
   })()`)
 
   ok("mobile nav: anchor closes the menu", after.gone)
-  ok("mobile nav: page scroll is unlocked after the jump", after.overflow !== "hidden", `overflow=${after.overflow}`)
+  ok(
+    "mobile nav: page scroll is unlocked after the jump",
+    after.overflow !== "hidden",
+    `overflow=${after.overflow}`
+  )
   ok("mobile nav: hash is set", after.hash === "#how-it-works", after.hash)
   ok(
     "mobile nav: target heading clears the 57px sticky bar",
@@ -581,7 +629,11 @@ async function checkBreakpointSwitch() {
       state.burger === expectBurger,
       `burgerVisible=${state.burger}`
     )
-    ok(`${width}px: nav waitlist CTA present`, state.cta, `ctaVisible=${state.cta}`)
+    ok(
+      `${width}px: nav waitlist CTA present`,
+      state.cta,
+      `ctaVisible=${state.cta}`
+    )
   }
 }
 
@@ -755,9 +807,21 @@ async function checkNotFound() {
       navLabels: Array.from(document.querySelectorAll('nav')).map((n) => n.getAttribute('aria-label') || ''),
     }
   })()`)
-  ok("404: renders the branded heading", m.h1.startsWith("That page doesn"), `"${m.h1}"`)
-  ok("404: renders inside the marketing chrome", m.header && m.footer, `header=${m.header} footer=${m.footer}`)
-  ok("404: chrome navs are labelled", m.navLabels.every((l) => l.length > 0), `[${m.navLabels.join("|")}]`)
+  ok(
+    "404: renders the branded heading",
+    m.h1.startsWith("That page doesn"),
+    `"${m.h1}"`
+  )
+  ok(
+    "404: renders inside the marketing chrome",
+    m.header && m.footer,
+    `header=${m.header} footer=${m.footer}`
+  )
+  ok(
+    "404: chrome navs are labelled",
+    m.navLabels.every((l) => l.length > 0),
+    `[${m.navLabels.join("|")}]`
+  )
   await screenshot("not-found-1280")
 }
 

@@ -36,18 +36,18 @@ export default function CookiesPage() {
       </P>
       <List>
         <ListItem>
-          <InlineCode>seeker:terms</InlineCode> — the Terms version you accepted
+          <InlineCode>cantle:terms</InlineCode> — the Terms version you accepted
           and your region attestation, in localStorage. No expiry; a new Terms
           version asks again.
         </ListItem>
         <ListItem>
-          <InlineCode>seeker:ref</InlineCode> — a referral code from a{" "}
+          <InlineCode>cantle:ref</InlineCode> — a referral code from a{" "}
           <InlineCode>?ref=</InlineCode> link, in localStorage, until it is
           linked to your wallet.
         </ListItem>
         <ListItem>
-          <InlineCode>seeker:borrow:*</InlineCode> and{" "}
-          <InlineCode>seeker:points-settle:*</InlineCode> — your Jupiter
+          <InlineCode>cantle:borrow:*</InlineCode> and{" "}
+          <InlineCode>cantle:points-settle:*</InlineCode> — your Jupiter
           position ids and the last Rewards refresh time, in localStorage.
         </ListItem>
         <ListItem>

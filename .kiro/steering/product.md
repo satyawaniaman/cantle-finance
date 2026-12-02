@@ -5,8 +5,7 @@ inclusion: always
 # Product: Cantle
 
 Domain: `cantlefinance.xyz` (one app, one host; see `single-app.md`).
-"Cantle" replaced the working name "Seeker"; the `seeker/` app folder and
-`seeker-*` spec IDs keep their original names.
+"Cantle" replaced the working name "Seeker"; legacy `seeker-*` spec IDs keep their original names.
 
 Cantle is a non-custodial Solana lending app modelled on Save
 (save.finance) for product and UI, and on Project 0 (app.0.xyz) for
@@ -152,7 +151,7 @@ were removed on 2026-12-01.
 
 cantleSOL via Sanctum, Kamino Multiply/leverage, a curated Kamino vault,
 bridge-in (Mayan/deBridge), TP/SL orders, the Pools page, and
-Rewards/points (UI, API, cron). See `seeker/docs/roadmap.md`.
+Rewards/points (UI, API, cron). See `docs/roadmap.md`.
 
 ## Non-goals
 

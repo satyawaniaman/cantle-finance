@@ -70,7 +70,7 @@ stays wired so it pays out if Kamino raises the rate.
   Chainalysis key, and token env vars.
 - Split the Helius browser and server keys; add the apex to the Privy and
   Helius allowlists.
-- Create the Vercel project (root `seeker`) and attach the four hostnames.
+- Create the Vercel project at the repository root and attach the four hostnames.
 
 ## Fast-follow (after launch)
 

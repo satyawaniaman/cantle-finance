@@ -4,7 +4,7 @@
 // `/api/positions`, refetched every 60 s and invalidated on tx confirm. It
 // passes the Jupiter position NFT ids this browser remembers (`jnft`) so the
 // server can skip a discovery scan, and stores every returned id > 0 under
-// `positionNftStorageKey` (the `seeker:` prefix) for the next read.
+// `positionNftStorageKey` (the `cantle:` prefix) for the next read.
 import { useQuery } from "@tanstack/react-query"
 import { z } from "zod"
 

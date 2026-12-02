@@ -51,4 +51,4 @@ The typed catalog lives in `lib/analytics/events.ts` (`EventMap`, `EVENT_AREA`).
 
 ## Identity
 
-`identifyWallet(address, kind)` calls `posthog.identify(address)` once a wallet connects. The distinct id becomes the wallet address (or the Privy DID for embedded-only users before any wallet is resolved). On the server, `captureServer` reads identity from the `x-seeker-session-id` / `x-seeker-distinct-id` request headers, which the client fetch helper sets from `posthog.get_session_id()` / `posthog.get_distinct_id()`.
+`identifyWallet(address, kind)` calls `posthog.identify(address)` once a wallet connects. The distinct id becomes the wallet address (or the Privy DID for embedded-only users before any wallet is resolved). On the server, `captureServer` reads identity from the `x-cantle-session-id` / `x-cantle-distinct-id` request headers, which the client fetch helper sets from `posthog.get_session_id()` / `posthog.get_distinct_id()`.

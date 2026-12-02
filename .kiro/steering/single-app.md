@@ -4,14 +4,14 @@ inclusion: always
 
 # One app, one host
 
-Cantle is one Next.js app (`seeker/`) on one host: the apex
+Cantle is one Next.js app at the repository root on one host: the apex
 `cantlefinance.xyz`. There is no separate marketing site, app host, or
 waitlist host. This replaces the retired `marketing-app-split.md` (decided by
 the user on 2026-10-29).
 
 ## No user-owned paths
 
-The user gave agents full autonomy over the app. Any file under `seeker/`
+The user gave agents full autonomy over the app. Any file in the repository
 may be created, edited, renamed, deleted, formatted, and staged, including
 `app/layout.tsx`, `app/globals.css`, `proxy.ts`, `package.json`, the
 favicon/icon/OG files, and `public/brand/**`. The hard limits that remain are

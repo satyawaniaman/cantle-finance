@@ -54,7 +54,7 @@ tests or a simulation.
 
 ## Directory layout
 
-Paths below are relative to `seeker/`. One app on one host
+Paths below are relative to the repository root. One app on one host
 (`single-app.md`).
 
 ```

@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "seeker/{lib/analytics,app/api}/**"
+fileMatchPattern: "{lib/analytics,app/api}/**"
 ---
 
 # Analytics conventions (PostHog)
@@ -26,7 +26,7 @@ mapping, then call it. See `.kiro/skills/add-analytics-event/SKILL.md`.
 Every event gets `feature_area` (from `EVENT_AREA`, so callers never pass it
 manually), `app_env`, and identity (`$session_id` / `distinct_id`). On the
 client posthog-js supplies session/distinct id automatically. On the server,
-both come from the `x-seeker-session-id` / `x-seeker-distinct-id` request
+both come from the `x-cantle-session-id` / `x-cantle-distinct-id` request
 headers, set by the client fetch helper from
 `posthog.get_session_id()` / `posthog.get_distinct_id()`. This is implemented
 once in `lib/analytics/common.ts` (`commonProps`) — don't reimplement it at
