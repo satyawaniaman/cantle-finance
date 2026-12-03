@@ -71,6 +71,7 @@ stays wired so it pays out if Kamino raises the rate.
 - Split the Helius browser and server keys; add the apex to the Privy and
   Helius allowlists.
 - Create the Vercel project at the repository root and attach the four hostnames.
+- Run `bun run check:launch`; it validates production readiness without printing secrets.
 
 ## Fast-follow (after launch)
 

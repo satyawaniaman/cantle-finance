@@ -14,7 +14,7 @@ export const COMPANY = {
   securityEmail: "security@cantlefinance.xyz",
   // ISO "YYYY-MM-DD" — shown as "Last updated" on the legal documents.
   // Matches TERMS_VERSION in lib/compliance/terms.ts.
-  legalUpdated: "2026-10-30",
+  legalUpdated: "2026-12-01",
 } as const
 
 export const SOCIALS = [

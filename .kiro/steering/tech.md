@@ -4,7 +4,7 @@ inclusion: always
 
 # Tech stack and structure
 
-Next.js 16.3.4 (React 19.2.8), shadcn base-nova on Base UI, Tailwind 4, bun
+Next.js 16.5.0 (React 19.2.8), shadcn base-nova on Base UI, Tailwind 4, bun
 1.3.11. TypeScript throughout, no semicolons, double quotes, es5 trailing
 commas (Prettier + Tailwind plugin, unchanged config).
 
@@ -25,12 +25,19 @@ commas (Prettier + Tailwind plugin, unchanged config).
 | `decimal.js` | 10.6.0 |
 | `posthog-js` | 1.434.15 |
 | `posthog-node` | 5.54.1 |
-| `@tanstack/react-query` | 5.104.0 |
-| `zod` | 4.6.5 |
+| `@tanstack/react-query` | 5.108.4 |
+| `@tanstack/react-query-devtools` | 5.108.4 |
+| `zod` | 4.6.7 |
 | `server-only` | 0.0.1 |
 | `@neondatabase/serverless` | 1.1.0 |
 | `@streamflow/staking` | 13.4.0 |
 | `@streamflow/common` | 13.4.0 |
+
+Security overrides in `package.json` pin transitive `cross-spawn`,
+`follow-redirects`, `ws`, `decode-uri-component`, `stream-json`,
+`source-map-js`, `zod`, and `@modelcontextprotocol/sdk` to patched same-major
+versions. Remove an override only after the direct dependency chain requires
+the fixed version itself.
 
 `resend`, `next-themes`, and `motion` were removed with the waitlist and the
 landing page; no import of them remains.

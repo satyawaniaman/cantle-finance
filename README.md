@@ -28,6 +28,7 @@ bun run dev
 | `bun run format` / `format:check` | Prettier |
 | `bun test` | Tests (tx, fee, and math code) |
 | `bun run check:jupiter` / `check:kamino` | Live registry checks |
+| `bun run check:launch` | Production env/readiness preflight (prints no secrets) |
 | `bun run spike:check` | Kamino + Jupiter SDK compat spike |
 | `bun run migrate:*` | Database migrations. ⚠ They write to the database `DATABASE_URL` points at, which may be production. Ask first. |
 

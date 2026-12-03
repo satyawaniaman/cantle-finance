@@ -1,7 +1,7 @@
 "use client"
 
 import { QueryClientProvider } from "@tanstack/react-query"
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
+import dynamic from "next/dynamic"
 import posthog from "posthog-js"
 import { PostHogProvider } from "posthog-js/react"
 import { useEffect, useState, type ReactNode } from "react"
@@ -11,6 +11,12 @@ import { clientEnv } from "@/lib/env/client"
 import { PrivyAuthProvider } from "@/lib/privy/provider"
 import { makeQueryClient } from "@/lib/query/client"
 import { getClientMeter } from "@/lib/solana/connection"
+
+const ReactQueryDevtools = dynamic(
+  () =>
+    import("@tanstack/react-query-devtools").then((m) => m.ReactQueryDevtools),
+  { ssr: false }
+)
 
 const RPC_FLUSH_INTERVAL_MS = 60_000
 

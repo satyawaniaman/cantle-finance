@@ -36,7 +36,7 @@ Preview may point at a separate PostHog project so preview traffic doesn't pollu
 
 ## What's not covered by CI
 
-`next build` is not part of `/.github/workflows/ci.yml` because it needs real environment variables that CI doesn't have. Vercel's own Preview builds are what actually exercise `next build` on every PR — see `docs/integrations/compat-spike.md` for how the SDK-bundling checks factor into that.
+CI runs `next build` with non-secret placeholder environment variables. Vercel's own Preview builds remain the authoritative check that the real environment matrix boots — see `docs/integrations/compat-spike.md` for how the SDK-bundling checks factor into that.
 
 ## Domains: one app, one host
 
