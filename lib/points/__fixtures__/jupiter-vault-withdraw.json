@@ -6,22 +6,21 @@
   "legs": [
     {
       "action": "withdraw",
-      "amountAtomic": "19314237",
+      "amountAtomic": "97663",
       "max": false
     }
   ],
   "simulatedTx0": {
     "ok": true,
-    "unitsConsumed": 139060
+    "unitsConsumed": 103713
   },
   "transactions": [
     {
       "label": "operate",
-      "bytes": 611,
-      "feePayer": "5wdmqko7pp5hUpR5QTpNZAanmRG8Sn1M7GduPYNwGHiP",
+      "bytes": 560,
+      "feePayer": "8PfjuWNGJ5KGgqCTkNuf6XpreTwLKD4pZjYDVFrNfmfi",
       "programIds": [
         "ComputeBudget111111111111111111111111111111",
-        "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
         "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi"
       ],
       "instructions": [
@@ -34,19 +33,11 @@
           "discriminator": "0310270000000000"
         },
         {
-          "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
-          "discriminator": "01"
-        },
-        {
-          "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
-          "discriminator": "01"
-        },
-        {
           "programId": "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi",
           "discriminator": "d96ad06374972a87"
         }
       ],
-      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAECkltsN4HOvegOXWe5ZlHF9kB0uPIb9kGS1yenqxc0Bw4hjOBjLge+s1GRZZU3jcJvEB8ObjqDwApa9s+S+QkewdGscdhXdypWignuvdBqHW3ydWCm9CQdBm9UbuX7OfcCd09kNKA8ZTHAL7W9MmzlVmrZg0Gc1+gJlEgvReoeuZm3N5tzgRPzeYcpJCKMgN991Bt916hCsANfduxGJcb6cDVQIJvhFEfoHcKtmyAy7tU+os6q6UmCbeKbGZhoCPrxAMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAAjJclj04kifG7PRApFI4NgwtaE5na/xCEBI572Nvp+FkK/h+TIqeh0cNmHWcXkcqbMNMgLx4f1oc6d8zccY8RMy8g056B0jqwGrPmnQaedRE0mLjRVkfcILbtxIxKYAueHnL4co71PJkmJ+81BEOfCEjoDuXcQEViVYkBC5bplxgFBgAFAoAaBgAGAAkDECcAAAAAAAAHBgABABMUFQEBBwYAAgAWFBcBAQgnAAECCAgIGAoTFhkDCQQEBQULDA0ODxobEBEICBwdHhUXBxQfCxISMdlq0GN0lyqHw0nZ/v///////////////wAAAAAAAAAAAAAAAAAAAAABAQMAAAABAQIBsH4VP27MpYv/5npS8VEvKpzLmmWzZzlaq86SdwymAwwJAhMHCAkKQEE5DQRKTQVMAQYLDA1CQ1A="
+      "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQADCW3QY7NPxCJGxfvpjE6JqK1/qWtAcDiZngQJ2MT+c6pVucTOpLEk7QjJ0ut53gRPXaESehaLo694Yxqq6T28r6R/2sXjzyki7mqAkmweO2OT41Up9T2CwMUt4dtrawr78JrZRl2NL2A2Ad9YdEnxsk2XxbWFC5Q0GnTLF6RUgD2VZVvlwwwgnQ+REoC58PrlMOIF78w3YYj12G50wGrzFZSnn89soG3mUXKMqi5MMthQvT8uODjwNRlbh52tjwFkDwMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAACv4fkyKnodHDZh1nF5HKmzDTIC8eH9aHOnfM3HGPETPdb8u0Ry8Kw/yqFZD6vMNI85OVkIeeRQVIC06d+mCwqbGKfspRboYrT2qMbePUqFbs/QjdQEsk9hPAkjuBQdrVAwYABQKAGgYABgAJAxAnAAAAAAAABycAAQIHBwcSCRMUFQMIBAQFBQoLDA0OFhcPEAcHGBkaGxwdHh8KEREx2WrQY3SXKoeBgv7/////////////////AAAAAAAAAAAAAAAAAAAAAAEBAwAAAAEBAgGwfhU/bsyli//melLxUS8qnMuaZbNnOVqrzpJ3DKYDDAkCEwcICQpAQTkOAQQFBgsMDUJDTUxOSlA="
     }
   ]
 }
