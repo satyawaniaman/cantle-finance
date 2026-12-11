@@ -11,10 +11,10 @@ step.
 
 ## Roles
 
-| | Planner | Executor |
-|---|---|---|
-| Decides | Scope split, waves, file ownership, shared types, signatures, module boundaries, acceptance checks, merges | How to implement inside owned files, private helpers, test cases |
-| Must not | Implement Task_Cards while executors are active on the same wave | Edit files it doesn't own, change a contract, add dependencies, reorder waves |
+|          | Planner                                                                                                    | Executor                                                                      |
+| -------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Decides  | Scope split, waves, file ownership, shared types, signatures, module boundaries, acceptance checks, merges | How to implement inside owned files, private helpers, test cases              |
+| Must not | Implement Task_Cards while executors are active on the same wave                                           | Edit files it doesn't own, change a contract, add dependencies, reorder waves |
 
 ## Task_Card fields
 
@@ -32,6 +32,9 @@ dependencies on other Task_Cards, and a Wave number. See
   changes follow the pinning rules in `tech.md`.
 
 ## Git workflow
+
+Long Tail hackathon mode (until 16 Dec 2026): the branch-per-card PR flow in
+`AGENTS.md` and `.kiro/specs/long-tail/tasks.md` overrides the rules below.
 
 - Work happens on the existing branch `foundation`, in the existing
   worktree. Don't create new branches or worktrees unless the user asks.
@@ -79,6 +82,7 @@ Blocker reports go to the same path.
 
 ```markdown
 ## Handoff <task-id>
+
 - Files changed: <list>
 - Done_Gate: typecheck ✅/❌ · lint ✅/❌ · test ✅/❌/n.a. (<n> passed)
 - Deviations from card: none | <what and why>
@@ -92,6 +96,7 @@ ownership or a contract change. Stop; don't expand scope.
 
 ```markdown
 ## Blocker <task-id>
+
 - Needed: <file or contract change>
 - Why: <evidence>
 - Proposed resolution: <smallest change + owner>

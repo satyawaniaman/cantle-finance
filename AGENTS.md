@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -59,6 +59,11 @@ Work is planned into Task_Cards and run in waves with disjoint file ownership. S
 
 ### Git workflow
 
+**Long Tail hackathon mode (until 16 Dec 2026), overrides the list below:** work
+from `.kiro/specs/long-tail/`. One Task_Card per branch `lt/<card-id>` off
+`main`; push that branch and open a PR to `main`. Never push to `main`
+directly, never force-push, never merge your own PR. `foundation` is frozen.
+
 - Branch: `foundation`, in the existing worktree. No new branches or worktrees.
 - Commit per logical unit with a conventional message; `package.json`/`bun.lock` changes go in their own commit.
 - Never commit `.agents/`, `reference/`, `.agents/`, or `skills-lock.json`.
@@ -71,3 +76,11 @@ Work is planned into Task_Cards and run in waves with disjoint file ownership. S
 - Skills: `.kiro/skills/` (plan-tasks, execute-task, add-xstock-or-market, write-live-check-script, add-analytics-event)
 - Roadmap: `docs/roadmap.md`; public claims: `docs/product-vision.md`
 - Integration docs: `docs/integrations/`
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
