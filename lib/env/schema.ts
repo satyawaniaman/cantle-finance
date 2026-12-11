@@ -55,6 +55,8 @@ export const serverSchema = z.object({
   CHAINALYSIS_API_KEY: z.string().optional(),
   // `x-api-key` for api.jup.ag.
   JUPITER_API_KEY: z.string().optional(),
+  COINGECKO_API_KEY: z.string().optional(),
+  COINGECKO_API_BASE_URL: url.default("https://pro-api.coingecko.com/api/v3"),
   // Bearer secret for the points reconcile cron. Unset → the cron is off.
   CRON_SECRET: z.string().optional(),
 })

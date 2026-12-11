@@ -19,6 +19,8 @@ export const serverEnv = parseEnv(
     CANTLE_SWAP_FEE_BPS: process.env.CANTLE_SWAP_FEE_BPS,
     CHAINALYSIS_API_KEY: process.env.CHAINALYSIS_API_KEY,
     JUPITER_API_KEY: process.env.JUPITER_API_KEY,
+    COINGECKO_API_KEY: process.env.COINGECKO_API_KEY,
+    COINGECKO_API_BASE_URL: process.env.COINGECKO_API_BASE_URL,
     CRON_SECRET: process.env.CRON_SECRET,
   },
   "server"
@@ -36,5 +38,6 @@ registerSecretStrings([
   serverEnv.PRIVY_APP_SECRET,
   serverEnv.CHAINALYSIS_API_KEY,
   serverEnv.JUPITER_API_KEY,
+  serverEnv.COINGECKO_API_KEY,
   serverEnv.CRON_SECRET,
 ])
