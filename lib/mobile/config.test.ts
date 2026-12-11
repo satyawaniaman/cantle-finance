@@ -10,16 +10,14 @@ import {
 
 describe("inferMobileCluster", () => {
   it("infers devnet and testnet from the RPC host", () => {
-    expect(inferMobileCluster("https://devnet.helius-rpc.com/?api-key=x")).toBe(
-      "devnet"
-    )
+    expect(inferMobileCluster("https://devnet.helius-rpc.com/")).toBe("devnet")
     expect(inferMobileCluster("https://api.testnet.solana.com")).toBe("testnet")
   })
 
   it("defaults to mainnet-beta for mainnet or malformed input", () => {
-    expect(
-      inferMobileCluster("https://mainnet.helius-rpc.com/?api-key=x")
-    ).toBe("mainnet-beta")
+    expect(inferMobileCluster("https://mainnet.helius-rpc.com/")).toBe(
+      "mainnet-beta"
+    )
     expect(inferMobileCluster("not a url")).toBe("mainnet-beta")
   })
 })
@@ -30,7 +28,7 @@ describe("buildMobileConfig", () => {
   it("returns startup flags, terms, and display fee bps", () => {
     expect(
       buildMobileConfig({
-        serverRpcUrl: "https://mainnet.helius-rpc.com/?api-key=x",
+        serverRpcUrl: "https://mainnet.helius-rpc.com/",
         treasuryConfigured: true,
         borrowFeeBps: 10,
         swapFeeBps: 20,
@@ -60,7 +58,7 @@ describe("buildMobileConfig", () => {
 
   it("reports zero fee bps when the treasury is not configured", () => {
     const config = buildMobileConfig({
-      serverRpcUrl: "https://devnet.helius-rpc.com/?api-key=x",
+      serverRpcUrl: "https://devnet.helius-rpc.com/",
       treasuryConfigured: false,
       borrowFeeBps: 10,
       swapFeeBps: 20,

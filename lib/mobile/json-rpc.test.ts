@@ -389,24 +389,24 @@ describe("mobile relay constants", () => {
 
 describe("redactMobileRpcErrors", () => {
   it("redacts secret-looking upstream error text without touching results", () => {
+    const credential = "test-credential-123"
     registerSecretStrings([
-      "https://rpc.example.test/?api-key=supersecretkey",
-      "supersecretkey",
+      `https://rpc.example.test/?api-key=${credential}`,
+      credential,
     ])
     const payload = {
       jsonrpc: "2.0",
       id: 1,
       error: {
         code: -32000,
-        message:
-          "upstream https://rpc.example.test/?api-key=supersecretkey failed",
-        data: ["token=supersecretkey"],
+        message: `upstream https://rpc.example.test/?api-key=${credential} failed`,
+        data: [`token=${credential}`],
       },
     }
     const redacted = redactMobileRpcErrors(payload) as {
       error: { message: string; data: string[] }
     }
-    expect(redacted.error.message).not.toContain("supersecretkey")
-    expect(redacted.error.data[0]).not.toContain("supersecretkey")
+    expect(redacted.error.message).not.toContain(credential)
+    expect(redacted.error.data[0]).not.toContain(credential)
   })
 })
