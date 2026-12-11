@@ -124,6 +124,11 @@ test" section, no secrets, no `.env*` other than `.env.example`.
 ### M3 · Trade flow and sign-in · mobile
 
 - Owns: `src/features/trade/**`, `src/app/trade/**`, `src/features/auth/**`.
+- Connect: Seeker Connect (`@solana-mobile/seeker-connect-react-native`, provider
+  ported from the `expo-kit-minimal` template) as the primary button on a Seeker
+  (`expo-device` model check), the template's plain MWA connect everywhere else
+  (emulator + Fake Wallet, which judges may use). Both paths must sign. M3 owns
+  the dependency commit for this package.
 - Goal: connect → Sign-In-With-Solana message (judges can sign without
   funds) → trade bottom sheet: amount, quote from `/api/swap/quote`, preview
   (price, fees as separate lines, venue), build via `/api/swap/build`, sign via

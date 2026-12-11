@@ -79,6 +79,9 @@ Mobile, already in the template:
 - `uniwind` (Tailwind v4 for RN), `tailwind-variants`
 - `@wallet-ui/react-native-kit` (MWA connect, sign-in, sign-and-send), Solana Kit 8
 - `@solana-mobile/skr-genesis-token`, `@solana-mobile/skr-domain` (Seeker bonus, hooks exist)
+- Seeker Connect: `@solana-mobile/seeker-connect-react-native` (native branded
+  `SeekerConnectButton`, launches the Seeker wallet directly, no chooser). Port the
+  provider from the official `expo-kit-minimal` template; skill `seeker-connect`.
 - `@tanstack/react-query`, `react-native-mmkv`, `react-native-reanimated` 4, `expo-router`
 - Solana Mobile agent skills in `.agents/skills/` (solana-mobile, solana-mobile-wallet,
   seeker-*, solana-mobile-publishing) and Coingecko skills
