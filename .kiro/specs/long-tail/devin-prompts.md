@@ -4,6 +4,16 @@ Start one Devin session per card. Paste the template below and replace `<CARD>`
 and `<REPO>`. Launch all cards of a wave at once; start the next wave after
 the previous wave's PRs merge (mobile cards can start earlier in fixtures mode).
 
+## Local mode (Devin runs on this Mac)
+
+Each parallel web session gets its own worktree, so sessions never switch
+branches under each other:
+`git -C ~/Desktop/cantle-finance worktree add ../cantle-finance-<card> -b lt/<card> main`
+then symlink `.env` and `.env.local` from the main checkout and `bun install`.
+Secrets are already in `~/Desktop/cantle-finance/.env.local`; no Devin secrets
+needed. Mobile runs one session at a time in `~/Desktop/cantle-mobile`.
+Remove a worktree after its PR merges: `git worktree remove ../cantle-finance-<card>`.
+
 ## Template
 
 ```
