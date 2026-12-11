@@ -17,11 +17,12 @@ import {
   validateMobileRpcPayload,
 } from "@/lib/mobile/json-rpc"
 import { registerSecretStrings } from "@/lib/errors/redact"
+import { TOKEN_PROGRAM_ID, USDC_MINT } from "@/lib/solana/constants"
 import { bytesToBase64, MAX_TX_BYTES } from "@/lib/solana/tx-bytes"
 
 const OWNER = "54MJ9TPtt58CVK7Vehhc9UFpkmJb9Ua9DAkztWnC8zFf"
-const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
-const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+const USDC = USDC_MINT
+const TOKEN_PROGRAM = TOKEN_PROGRAM_ID
 const SIGNATURE = bs58.encode(new Uint8Array(64).fill(1))
 
 const payer = Keypair.generate()
