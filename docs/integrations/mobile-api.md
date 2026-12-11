@@ -256,15 +256,18 @@ blockhash-window verdict, not bare signature confirmation:
 | `failed`    | The chain status carries an execution error                              |
 | `expired`   | No confirmed/finalized status after `lastValidBlockHeight` has passed    |
 
+Substitute the base58 signature returned by `sendTransaction` for
+`<transaction-signature>`.
+
 ```bash
-curl -sS 'https://cantlefinance.xyz/api/tx/status?sig=2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2&lastValidBlockHeight=458220778'
+curl -sS 'https://cantlefinance.xyz/api/tx/status?sig=<transaction-signature>&lastValidBlockHeight=458220778'
 ```
 
 Example response:
 
 ```json
 {
-  "signature": "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+  "signature": "<transaction-signature>",
   "status": "expired",
   "confirmationStatus": null,
   "slot": null,
@@ -927,7 +930,7 @@ Example response:
 ```json
 {
   "status": "Success",
-  "signature": "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3R4kUhXRVdtSXFXMheka4Rc4P2",
+  "signature": "<transaction-signature>",
   "slot": "480213100",
   "error": null,
   "code": 0,
