@@ -4,11 +4,9 @@ import {
   IconBrandTelegram,
   IconBrandX,
   IconChevronDown,
-  IconMenu2,
 } from "@tabler/icons-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useState } from "react"
 
 import { CantleMark } from "@/components/marketing/cantle-mark"
 import { SOCIALS } from "@/components/marketing/company"
@@ -16,7 +14,6 @@ import { NetworkStatus } from "@/components/shell/network-status"
 import { isNavActive, NAV, RESOURCES } from "@/components/shell/nav"
 import { RefreshButton } from "@/components/shell/refresh-button"
 import { WalletButton } from "@/components/shell/wallet-button"
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,20 +21,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 
 // The top nav (design.md "Layout"): the Cantle mark, primary app links,
 // and a "Resources" menu with Security, Docs, the content routes and the
 // X / Telegram links. The active link is brighter text, with no pill. On the
-// right: refresh, network status and the wallet button. Below lg every
-// route moves into a left sheet; the network status joins it below sm.
+// right: refresh, network status and the wallet button. Below lg the routes
+// live in the bottom tab bar (mobile-tab-bar.tsx); the network status joins
+// the header from sm.
 
 const LINK =
   "rounded-md px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
@@ -103,67 +94,10 @@ function ResourcesMenu({ pathname }: { pathname: string }) {
 
 export function SiteNav() {
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <div className="lg:hidden">
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger
-              render={
-                <Button variant="ghost" size="icon-lg" aria-label="Open menu" />
-              }
-            >
-              <IconMenu2 aria-hidden />
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72">
-              <SheetHeader>
-                <SheetTitle className="flex items-center gap-2">
-                  <CantleMark className="size-6 text-brand" />
-                  Cantle
-                </SheetTitle>
-              </SheetHeader>
-              <nav aria-label="Main" className="flex flex-col gap-1 px-2">
-                {NAV.map((item) => {
-                  const active = isNavActive(pathname, item.href)
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setOpen(false)}
-                      className={cn(LINK, "py-3 text-base", linkTone(active))}
-                    >
-                      {item.label}
-                    </Link>
-                  )
-                })}
-                <p className="px-3 pt-4 pb-1 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                  Resources
-                </p>
-                {RESOURCES.map((item) => {
-                  const active = isNavActive(pathname, item.href)
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setOpen(false)}
-                      className={cn(LINK, "py-3 text-base", linkTone(active))}
-                    >
-                      {item.label}
-                    </Link>
-                  )
-                })}
-              </nav>
-              <div className="px-4 sm:hidden">
-                <NetworkStatus />
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2 rounded-md text-lg font-medium tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"

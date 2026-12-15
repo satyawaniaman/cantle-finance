@@ -131,7 +131,7 @@ export function ActionDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? undefined : close())}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[92svh] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))] sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {market ? <TokenIcon token={market.token} size={24} /> : null}

@@ -80,8 +80,10 @@ slides.
   the X / Telegram links. The active link is brighter text
   (`text-foreground font-medium`) with no pill. Right side: refresh,
   network/RPC status, and the wallet button (mono "Connect wallet", then a
-  truncated mono address with a dropdown). The mobile sheet lists every
-  route.
+  truncated mono address with a dropdown). On phones (under `lg`) the primary
+  routes move to a fixed bottom tab bar - Dashboard, Stocks, Swap, $CANTLE
+  and More - where More opens the sheet listing every route and the network
+  status; the shell reserves the bar's height above the footer.
 - **Page structure**: one idea per surface. A `PageHeader`
   (`components/shell/page-header.tsx`: title, optional one-line subtitle,
   optional meta line, right-aligned actions), then one main card, then
@@ -109,7 +111,8 @@ slides.
 - **Main column** plus a **right-rail account panel** on wide screens
   (`minmax(0,1fr) 320px`, sticky from lg): the account overview, then
   "Positions | Wallet" underline tabs. On narrow screens the rail stacks
-  below the table.
+  below the table, with a compact account summary strip (net value, lowest
+  health factor) above the table that jumps to it.
 - **Status footer**: "Cantle <year>", TVL, TPS, and X/Telegram links.
 - **Dashboard**: underline pool tabs with the asset search, the KPI cells
   (total deposits, total borrows, TVL) as the card's header row, then the
