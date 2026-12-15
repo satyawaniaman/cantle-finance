@@ -79,7 +79,7 @@ export function CookieConsent() {
       hidden
       role="region"
       aria-label="Cookie preferences"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-sm animate-in rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg duration-250 ease-(--ease-out) fade-in slide-in-from-bottom-4 motion-reduce:animate-none sm:right-6 sm:bottom-6 sm:left-auto sm:mx-0"
+      className="fixed inset-x-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm animate-in rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg duration-250 ease-(--ease-out) fade-in slide-in-from-bottom-4 motion-reduce:animate-none sm:right-6 sm:left-auto sm:mx-0 lg:bottom-6"
     >
       <div className="flex flex-col gap-4 p-5">
         <div className="flex flex-col gap-1.5">

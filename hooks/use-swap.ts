@@ -4,6 +4,7 @@
 // while the tab is visible; the build is a mutation that re-quotes on the
 // server, so the quote shown here is display only.
 import { useMutation, useQuery } from "@tanstack/react-query"
+import { useEffect, useState } from "react"
 import { z } from "zod"
 
 import { LendBuildError } from "@/hooks/use-lend-build"
@@ -78,7 +79,7 @@ async function fetchQuote(p: SwapParams): Promise<SwapQuoteDto> {
 }
 
 export function useSwapQuote(p: SwapParams | null) {
-  return useQuery({
+  const query = useQuery({
     queryKey: p ? swapQuoteKey(p) : ["jupiter", "quote", "none"],
     queryFn: () => fetchQuote(p!),
     enabled: p !== null && p.amountAtomic > 0n,
@@ -86,6 +87,19 @@ export function useSwapQuote(p: SwapParams | null) {
     refetchIntervalInBackground: false,
     retry: false,
   })
+  // Seconds until the next 15 s refresh, shown with the quote so a number is
+  // never mistaken for live (same pattern as useStockRoutes).
+  const [refreshIn, setRefreshIn] = useState(15)
+  useEffect(() => {
+    const tick = () => {
+      const elapsed = Date.now() - (query.dataUpdatedAt || Date.now())
+      setRefreshIn(Math.max(0, Math.ceil((15_000 - elapsed) / 1000)))
+    }
+    tick()
+    const id = setInterval(tick, 1_000)
+    return () => clearInterval(id)
+  }, [query.dataUpdatedAt])
+  return { ...query, refreshIn }
 }
 
 export interface SwapBuild {

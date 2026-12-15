@@ -67,12 +67,15 @@ export function SwapPreview({
   lines,
   input,
   output,
+  refreshIn,
 }: {
   quote: SwapQuoteDto
   /** Server lines after review; null before. */
   lines: FeeLineDto[] | null
   input: SwapToken
   output: SwapToken
+  /** Seconds until the quote refreshes; only shown before review. */
+  refreshIn: number
 }) {
   const inAmount = atomicToNumber(BigInt(quote.inAmountAtomic), input.decimals)
   const outAmount = atomicToNumber(
@@ -115,6 +118,14 @@ export function SwapPreview({
 
   return (
     <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm">
+      {lines === null ? (
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-1.5 text-xs text-muted-foreground">
+          <span>Quote</span>
+          <span className="font-mono tabular-nums">
+            refresh in {refreshIn}s
+          </span>
+        </div>
+      ) : null}
       <dl className="divide-y divide-border">
         <Row label="Rate">
           1 {input.symbol} ≈ {formatTokenAmount(rate)} {output.symbol}

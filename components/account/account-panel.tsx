@@ -45,7 +45,7 @@ const VENUES: { value: VenueFilter; label: string }[] = [
 ]
 
 const RAIL =
-  "flex min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto"
+  "flex min-w-0 scroll-mt-24 flex-col gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto"
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
@@ -63,7 +63,7 @@ export function AccountPanel() {
 
   if (owner === null) {
     return (
-      <aside aria-labelledby="account-heading" className={RAIL}>
+      <aside id="account" aria-labelledby="account-heading" className={RAIL}>
         <Card>
           <h2 id="account-heading" className="px-4 pt-3 text-lg font-medium">
             Account
@@ -83,7 +83,7 @@ export function AccountPanel() {
   const degraded = positions.data?.degraded ?? []
 
   return (
-    <aside aria-labelledby="account-heading" className={RAIL}>
+    <aside id="account" aria-labelledby="account-heading" className={RAIL}>
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
           <h2 id="account-heading" className="text-lg font-medium">

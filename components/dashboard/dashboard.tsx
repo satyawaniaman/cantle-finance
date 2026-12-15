@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
 import { AccountPanel } from "@/components/account/account-panel"
+import { AccountSummaryStrip } from "@/components/account/account-summary-strip"
 import { ActionDialog } from "@/components/action/action-dialog"
 import { MarketTable } from "@/components/dashboard/market-table"
 import {
@@ -52,6 +53,7 @@ export function Dashboard() {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <AccountSummaryStrip />
       <section
         aria-labelledby="dashboard-heading"
         className="min-w-0 rounded-xl border border-border bg-card"

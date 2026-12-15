@@ -20,6 +20,30 @@ function lowest(values: (bigint | null)[]): bigint | null {
 
 const LABELS = ["Net value", "Total deposits", "Total borrows"] as const
 
+export interface AccountSummary {
+  net: number
+  deposits: number
+  borrows: number
+  lowestHf: bigint | null
+}
+
+/** Net value, deposits, borrows and the lowest health factor, in one place. */
+export function summarizeAccount(
+  positions: readonly VenuePosition[]
+): AccountSummary {
+  const net = positions.reduce((s, p) => s + p.netValueUsd, 0)
+  const deposits = positions.reduce(
+    (s, p) => s + p.deposits.reduce((t, l) => t + legUsd(l), 0),
+    0
+  )
+  const borrows = positions.reduce(
+    (s, p) => s + p.borrows.reduce((t, l) => t + legUsd(l), 0),
+    0
+  )
+  const lowestHf = lowest(positions.map((p) => p.healthFactorBps))
+  return { net, deposits, borrows, lowestHf }
+}
+
 /** The overview's shape with real labels and placeholder values. */
 export function OverviewSkeleton() {
   return (
@@ -45,16 +69,7 @@ export function OverviewSkeleton() {
 }
 
 export function OverviewCard({ positions }: { positions: VenuePosition[] }) {
-  const net = positions.reduce((s, p) => s + p.netValueUsd, 0)
-  const deposits = positions.reduce(
-    (s, p) => s + p.deposits.reduce((t, l) => t + legUsd(l), 0),
-    0
-  )
-  const borrows = positions.reduce(
-    (s, p) => s + p.borrows.reduce((t, l) => t + legUsd(l), 0),
-    0
-  )
-  const lowestHf = lowest(positions.map((p) => p.healthFactorBps))
+  const { net, deposits, borrows, lowestHf } = summarizeAccount(positions)
 
   const values = [net, deposits, borrows]
   const stats = LABELS.map((label, i) => ({

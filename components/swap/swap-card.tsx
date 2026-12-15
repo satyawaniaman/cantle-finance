@@ -502,6 +502,7 @@ export function SwapCard({
             lines={built ? built.preview.lines : null}
             input={input}
             output={output}
+            refreshIn={quote.refreshIn}
           />
         ) : quoting ? (
           <SwapPreviewSkeleton />
