@@ -44,3 +44,4 @@ next-env.d.ts
 reference/
 skills-lock.json
 *.code-workspace
+.vercel
