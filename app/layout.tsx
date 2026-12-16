@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
+import { Analytics } from "@vercel/analytics/next"
 
 import "./globals.css"
 import { Providers } from "@/app/providers"
@@ -70,6 +71,7 @@ export default function RootLayout({
           <AppShell>{children}</AppShell>
           <CookieConsent />
         </Providers>
+        <Analytics />
       </body>
     </html>
   )
