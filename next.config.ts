@@ -24,6 +24,33 @@ const nextConfig: NextConfig = {
   // live in proxy.ts because they depend on the Host header.
   async redirects() {
     return [
+      // Mobile APK download. v0.10.0 is the URL already submitted to
+      // Superteam Earn; alias it to the published v1.0.0 asset. The generic
+      // pattern serves future releases named cantle-mobile-<version>.apk.
+      {
+        source: "/app-release/v0.10.0",
+        destination:
+          "https://github.com/satyawaniaman/cantle-mobile/releases/download/v1.0.0/cantle-mobile-v1.0.0.apk",
+        permanent: false,
+      },
+      {
+        source: "/app-release/v0.10.0/",
+        destination:
+          "https://github.com/satyawaniaman/cantle-mobile/releases/download/v1.0.0/cantle-mobile-v1.0.0.apk",
+        permanent: false,
+      },
+      {
+        source: "/app-release/:version",
+        destination:
+          "https://github.com/satyawaniaman/cantle-mobile/releases/download/:version/cantle-mobile-:version.apk",
+        permanent: false,
+      },
+      {
+        source: "/app-release/:version/",
+        destination:
+          "https://github.com/satyawaniaman/cantle-mobile/releases/download/:version/cantle-mobile-:version.apk",
+        permanent: false,
+      },
       { source: "/waitlist", destination: "/", permanent: true },
       { source: "/waitlist/status", destination: "/", permanent: true },
       { source: "/join", destination: "/", permanent: true },
